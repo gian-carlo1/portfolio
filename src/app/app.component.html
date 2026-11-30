@@ -1,17 +1,126 @@
 <header class="site-header">
   <nav aria-label="Primary navigation" class="container nav-bar">
-    <a href="/" class="brand">{{ title() }}</a>
+    <a href="/" class="brand">{{ profile.brand }}</a>
+
+    <button
+      type="button"
+      class="theme-toggle"
+      [attr.aria-pressed]="isDarkTheme()"
+      [attr.aria-label]="isDarkTheme() ? 'Dark theme, switch to light' : 'Light theme, switch to dark'"
+      (click)="toggleTheme()">
+      <span aria-hidden="true">{{ isDarkTheme() ? '🌙' : '☀️' }}</span>
+      <span>{{ isDarkTheme() ? 'Dark' : 'Light' }}</span>
+    </button>
   </nav>
 </header>
 
-<main id="main-content" class="container hero">
-  <h1>{{ title() }}</h1>
-  <p class="subtitle">{{ role() }}</p>
-  <p>Welcome! This Angular + Cloudflare portfolio is ready for AI-assisted feature development.</p>
-  <p>Test changes!</p>
+<main id="main-content" class="container studio-main">
+  <section class="monograph-hero" aria-labelledby="hero-heading">
+    <p class="eyebrow">{{ profile.eyebrow }}</p>
+    <h1 id="hero-heading">
+      {{ profile.headlinePrimary }}<br />
+      <span class="headline-accent">{{ profile.headlineAccent }}</span>
+    </h1>
+    <p class="summary">{{ profile.summary }}</p>
+  </section>
+
+  <section class="studio-workspace" aria-label="Engineering overview">
+    <div class="tab-strip" role="tablist" aria-label="Portfolio sections">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="tab-button"
+          [id]="'tab-' + tab.id"
+          [attr.aria-selected]="activeTab() === tab.id"
+          [attr.aria-controls]="'panel-' + tab.id"
+          [class.is-active]="activeTab() === tab.id"
+          (click)="selectTab(tab.id)">
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    <div
+      class="tab-panel"
+      role="tabpanel"
+      [id]="'panel-' + activeTab()"
+      [attr.aria-labelledby]="'tab-' + activeTab()">
+      @switch (activeTab()) {
+        @case ('philosophy') {
+          <div class="matrix-grid">
+            <article class="studio-card">
+              <h2 class="card-eyebrow tone-primary">Human Expertise (Non-Negotiable)</h2>
+              <ul class="point-list">
+                @for (point of humanPoints; track point) {
+                  <li>
+                    <span class="marker tone-primary" aria-hidden="true">→</span>
+                    <span>{{ point }}</span>
+                  </li>
+                }
+              </ul>
+            </article>
+
+            <article class="studio-card">
+              <h2 class="card-eyebrow tone-secondary">AI as an Instrument</h2>
+              <ul class="point-list muted-list">
+                @for (point of aiPoints; track point) {
+                  <li>
+                    <span class="marker tone-secondary" aria-hidden="true">✓</span>
+                    <span>{{ point }}</span>
+                  </li>
+                }
+              </ul>
+            </article>
+          </div>
+        }
+
+        @case ('pipeline') {
+          <div class="studio-card pipeline-card">
+            <div class="stage-strip" role="group" aria-label="CI/CD pipeline stages">
+              @for (stage of pipelineStages; track stage.step; let i = $index) {
+                <button
+                  type="button"
+                  class="stage-button"
+                  [attr.aria-pressed]="activeStageIndex() === i"
+                  [class.is-active]="activeStageIndex() === i"
+                  (click)="selectStage(i)">
+                  {{ stage.step }}. {{ stage.title }}
+                </button>
+              }
+            </div>
+
+            <div class="stage-detail">
+              <p class="stage-file">{{ activeStage().file }}</p>
+              <p class="stage-human">{{ activeStage().human }}</p>
+              <p class="stage-ai">{{ activeStage().ai }}</p>
+            </div>
+          </div>
+        }
+
+        @case ('stack') {
+          <div class="stack-grid">
+            @for (card of stackCards; track card.title) {
+              <article class="studio-card">
+                <p
+                  class="card-eyebrow"
+                  [class.tone-primary]="card.tone === 'primary'"
+                  [class.tone-secondary]="card.tone === 'secondary'">
+                  {{ card.eyebrow }}
+                </p>
+                <h2 class="card-title">{{ card.title }}</h2>
+                <p class="card-copy">{{ card.description }}</p>
+              </article>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+
   <router-outlet />
 </main>
 
 <footer class="site-footer container">
-  <p>Built with Angular SSR &amp; Cloudflare Workers</p>
+  <p>{{ profile.footerText }}</p>
 </footer>

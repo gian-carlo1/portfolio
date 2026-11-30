@@ -1,13 +1,34 @@
-:root {
-  --color-bg: #0f172a;
-  --color-surface: #1e293b;
-  --color-text: #f8fafc;
-  --color-text-muted: #cbd5e1;
-  --color-accent: #38bdf8;
-  --color-border: #334155;
+:root,
+[data-theme='dark'] {
+  --color-bg: #13111c;
+  --color-surface: #1b1826;
+  --color-surface-elevated: #242033;
+  --color-text: #ede9fe;
+  --color-text-muted: #a5a1b8;
+  --color-accent: #c084fc;
+  --color-accent-soft: rgba(192, 132, 252, 0.14);
+  --color-accent-secondary: #34d399;
+  --color-border: #2e2940;
+}
 
+[data-theme='light'] {
+  --color-bg: #faf9f6;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f3f1ec;
+  --color-text: #1e1b2e;
+  --color-text-muted: #5b5770;
+  --color-accent: #6d28d9;
+  --color-accent-soft: rgba(109, 40, 217, 0.1);
+  --color-accent-secondary: #047857;
+  --color-border: #e6e2d8;
+}
+
+:root {
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --radius-md: 0.5rem;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --space-xs: 0.5rem;
   --space-sm: 0.75rem;
   --space-md: 1.5rem;
   --space-lg: 3rem;
@@ -31,6 +52,10 @@ body {
 
 a {
   color: var(--color-accent);
+}
+
+button {
+  font-family: inherit;
 }
 
 :focus-visible {
