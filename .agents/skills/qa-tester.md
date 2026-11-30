@@ -2,6 +2,15 @@
 
 Use this skill when writing or running unit, E2E, and accessibility tests, or when verifying a Pull Request.
 
+## Prerequisites — Read Before Starting
+
+1. **Always read** `AGENTS.md` and `.agents/rules/architecture.md` for project guardrails.
+2. **Read the Angular testing references** in the [`angular-developer`](angular-developer/SKILL.md) skill:
+   - [`testing-fundamentals.md`](angular-developer/references/testing-fundamentals.md) — unit testing best practices, async patterns, `TestBed`.
+   - [`component-harnesses.md`](angular-developer/references/component-harnesses.md) — robust component interaction patterns.
+   - [`router-testing.md`](angular-developer/references/router-testing.md) — testing navigation with `RouterTestingHarness`.
+   - [`e2e-testing.md`](angular-developer/references/e2e-testing.md) — end-to-end test setup and patterns.
+
 ## Verification Order
 
 Always run checks in this exact order:
@@ -18,8 +27,13 @@ Always run checks in this exact order:
 
 ## Test Authoring Guidelines
 
-- **Unit Tests (`*.spec.ts`):** Test behavior and rendered DOM rather than private implementation details. Mock browser-only APIs if needed.
+- **Unit Tests (`*.spec.ts`):**
+  - Test behavior and rendered DOM rather than private implementation details. Mock browser-only APIs if needed.
+  - Use `TestBed` and signal-based patterns as described in the Angular testing references.
+  - Use Component Harnesses for robust interaction testing when available.
 - **Playwright Tests (`tests/*.spec.ts`):**
   - Assert meaningful user-visible outcomes (headings, navigation, filter states, keyboard focus).
   - Run `new AxeBuilder({ page }).analyze()` and assert `violations` is empty (or document any justified exclusions).
   - Check that no console errors or uncaught page errors occur during navigation.
+  - Verify Bootstrap theme-class rendering (e.g., `.theme-primary` elements render correctly in both color modes).
+  - Test with `prefers-reduced-motion: reduce` to ensure animations degrade gracefully.
