@@ -36,7 +36,7 @@ jobs:
       - name: Run Feature Developer Agent
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             You are the Feature Developer Agent for this repository.
             1. Read AGENTS.md, .agents/rules/architecture.md, and .agents/skills/feature-dev.md.

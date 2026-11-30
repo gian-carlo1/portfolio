@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-and-test
     env:
-      HAS_ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+      HAS_CLAUDE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
 
     steps:
       - name: Checkout repository
@@ -67,10 +67,10 @@ jobs:
           fi
 
       - name: AI Architecture & Diff Review
-        if: env.HAS_ANTHROPIC_KEY == 'true'
+        if: env.HAS_CLAUDE_OAUTH_TOKEN == 'true'
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             Read AGENTS.md, .agents/rules/architecture.md, and .agents/skills/pr-auditor.md.
             Review the Pull Request diff against main. Check for:
