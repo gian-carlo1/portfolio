@@ -1,0 +1,35 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Angular & build outputs
+/dist
+/.angular
+/tmp
+/out-tsc
+/bazel-out
+
+# Cloudflare / Wrangler
+/.wrangler
+.dev.vars
+
+# Testing & coverage
+/coverage
+/playwright-report
+/test-results
+/blob-report
+/playwright/.cache
+
+# IDE & OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.*.local

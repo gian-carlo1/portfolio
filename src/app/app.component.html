@@ -1,0 +1,16 @@
+<header class="site-header">
+  <nav aria-label="Primary navigation" class="container nav-bar">
+    <a href="/" class="brand">{{ title() }}</a>
+  </nav>
+</header>
+
+<main id="main-content" class="container hero">
+  <h1>{{ title() }}</h1>
+  <p class="subtitle">{{ role() }}</p>
+  <p>Welcome! This Angular + Cloudflare portfolio is ready for AI-assisted feature development.</p>
+  <router-outlet />
+</main>
+
+<footer class="site-footer container">
+  <p>Built with Angular SSR &amp; Cloudflare Workers</p>
+</footer>

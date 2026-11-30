@@ -1,0 +1,78 @@
+name: PR Verify & Audit
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  build-and-test:
+    name: Build, Unit & Playwright E2E/A11y
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Production build & bundle budgets
+        run: npm run build
+
+      - name: Run Angular unit tests
+        run: npm test
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E & axe-core accessibility tests
+        run: npx playwright test
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  hygiene-and-ai-review:
+    name: PR Hygiene & Architecture Audit
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for missing image alt attributes in templates
+        run: |
+          if grep -rnE "<img(?![^>]*\balt=)[^>]*>" src/; then
+            echo "::error::Found <img> tag(s) missing an alt attribute."
+            exit 1
+          fi
+
+      - name: AI Architecture & Diff Review
+        if: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Read AGENTS.md, .agents/rules/architecture.md, and .agents/skills/pr-auditor.md.
+            Review the Pull Request diff against main. Check for:
+            1. Standalone Components, Signals, and strict TypeScript compliance.
+            2. SSR safety (no unguarded window, document, or localStorage in constructors or ngOnInit).
+            3. Accessibility, SEO metadata, and bundle hygiene.
+            Post a concise, structured audit summary comment on the PR.
