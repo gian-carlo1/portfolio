@@ -8,6 +8,7 @@
     "directory": "./dist/portfolio/browser",
     "binding": "ASSETS"
   },
+  "previews": {},
   "observability": {
     "enabled": true
   }

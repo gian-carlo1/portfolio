@@ -18,4 +18,7 @@ Use this skill when implementing new features, UI components, pages, or bug fixe
    - Run `npm run build` (must pass bundle size budgets and AOT/SSR prerender).
    - Run `npm test` (`ng test --watch=false`).
    - Run `npx playwright test`.
-6. **Open PR:** Fill out `.github/pull_request_template.md` completely with a concise summary and verification results.
+6. **Commit, Push & Open PR on GitHub:**
+   - Stage and commit your changes on the `feat/*` or `fix/*` branch, then push it: `git push -u origin <branch-name>`.
+   - Open a Pull Request targeting `main` using GitHub CLI (`gh pr create --base main --title "<concise title>" --body "<filled .github/pull_request_template.md with summary and verification results>"`).
+   - Share the created PR URL with the user so they can review the Cloudflare Preview URL and merge.
