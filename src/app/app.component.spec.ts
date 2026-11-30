@@ -13,29 +13,24 @@ describe('AppComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render the Precision Studio heading', () => {
+  it('should render Gian Carlo Guidotti hero heading', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Built with Expertise.');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Gian Carlo Guidotti');
   });
 
-  it('should switch tabs and pipeline stages', () => {
+  it('should render About, Experience & Education, and Projects sections from CV data', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const pipelineTab = compiled.querySelector('#tab-pipeline') as HTMLButtonElement;
-    pipelineTab.click();
-    fixture.detectChanges();
-
-    expect(compiled.textContent).toContain('AGENTS.md + architecture.md');
-
-    const stageButtons = compiled.querySelectorAll('.stage-button');
-    (stageButtons[3] as HTMLButtonElement).click();
-    fixture.detectChanges();
-
-    expect(compiled.textContent).toContain('wrangler.jsonc + @angular/ssr');
+    expect(compiled.textContent).toContain('About me');
+    expect(compiled.textContent).toContain('Experience & education');
+    expect(compiled.textContent).toContain('Latest projects');
+    expect(compiled.textContent).toContain('Experis S.r.l. — DXC Technology');
+    expect(compiled.textContent).toContain('La Sapienza');
+    expect(compiled.textContent).toContain('Sports Illicit Reporting Portal');
   });
 
   it('should toggle the color theme button state', () => {

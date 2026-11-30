@@ -1,26 +1,24 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test.describe('Precision Studio Portfolio', () => {
-  test('renders main heading, landmarks, and interactive tabs without console errors', async ({ page }) => {
+test.describe('Gian Carlo Guidotti Portfolio', () => {
+  test('renders hero, landmarks, CV sections, and projects without console errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { level: 1, name: /Built with Expertise\./ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Gian Carlo Guidotti' })).toBeVisible();
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
 
-    await page.getByRole('tab', { name: 'Cloudflare & CI/CD' }).click();
-    await expect(page.getByText('AGENTS.md + architecture.md')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'About me' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Experience & education' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Latest projects' })).toBeVisible();
 
-    await page.getByRole('button', { name: /04\. Cloudflare Edge Deploy/ }).click();
-    await expect(page.getByText('wrangler.jsonc + @angular/ssr')).toBeVisible();
-
-    await page.getByRole('tab', { name: 'Angular + Fullstack' }).click();
-    await expect(page.getByRole('heading', { level: 2, name: 'Angular & Frontend' })).toBeVisible();
+    await expect(page.getByText('Experis S.r.l. — DXC Technology').first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'Sports Illicit Reporting Portal' })).toBeVisible();
 
     expect(errors).toEqual([]);
   });

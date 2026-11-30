@@ -1,14 +1,14 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { afterNextRender, Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ThemeService } from './core/services/theme.service';
 import {
-  AI_TOOL_POINTS,
-  HUMAN_EXPERTISE_POINTS,
-  PIPELINE_STAGES,
+  EDUCATION_HIGHLIGHTS,
+  FEATURED_PROJECTS,
+  NAV_LINKS,
   PORTFOLIO_PROFILE,
-  STACK_CARDS,
-  STUDIO_TABS,
-  StudioTabId,
+  TECH_SKILLS,
+  TIMELINE_ENTRIES,
 } from './data/portfolio-content';
 
 @Component({
@@ -18,26 +18,62 @@ import {
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly document = inject(DOCUMENT);
   readonly themeService = inject(ThemeService);
 
   readonly profile = PORTFOLIO_PROFILE;
-  readonly tabs = STUDIO_TABS;
-  readonly humanPoints = HUMAN_EXPERTISE_POINTS;
-  readonly aiPoints = AI_TOOL_POINTS;
-  readonly pipelineStages = PIPELINE_STAGES;
-  readonly stackCards = STACK_CARDS;
+  readonly navLinks = NAV_LINKS;
+  readonly educationHighlights = EDUCATION_HIGHLIGHTS;
+  readonly techSkills = TECH_SKILLS;
+  readonly timelineEntries = TIMELINE_ENTRIES;
+  readonly featuredProjects = FEATURED_PROJECTS;
 
-  readonly activeTab = signal<StudioTabId>('philosophy');
-  readonly activeStageIndex = signal(0);
-  readonly activeStage = computed(() => this.pipelineStages[this.activeStageIndex()]);
+  readonly activeSection = signal<string>('about');
+  readonly spotlightX = signal<number>(0);
+  readonly spotlightY = signal<number>(0);
+  readonly spotlightVisible = signal<boolean>(false);
   readonly isDarkTheme = computed(() => this.themeService.theme() === 'dark');
 
-  selectTab(tabId: StudioTabId): void {
-    this.activeTab.set(tabId);
+  constructor() {
+    afterNextRender(() => {
+      if (!isPlatformBrowser(this.platformId)) {
+        return;
+      }
+
+      const sections = this.document.querySelectorAll<HTMLElement>('main section[id]');
+      if ('IntersectionObserver' in window && sections.length > 0) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.filter((entry) => entry.isIntersecting);
+            if (visible.length === 0) {
+              return;
+            }
+            const topEntry = visible.reduce((best, current) =>
+              current.intersectionRatio > best.intersectionRatio ? current : best
+            );
+            if (topEntry.target.id) {
+              this.activeSection.set(topEntry.target.id);
+            }
+          },
+          { rootMargin: '-40% 0px -45% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] }
+        );
+
+        sections.forEach((section) => observer.observe(section));
+      }
+    });
   }
 
-  selectStage(index: number): void {
-    this.activeStageIndex.set(index);
+  onPointerMove(event: PointerEvent): void {
+    this.spotlightX.set(event.clientX);
+    this.spotlightY.set(event.clientY);
+    if (!this.spotlightVisible()) {
+      this.spotlightVisible.set(true);
+    }
+  }
+
+  onPointerLeave(): void {
+    this.spotlightVisible.set(false);
   }
 
   toggleTheme(): void {

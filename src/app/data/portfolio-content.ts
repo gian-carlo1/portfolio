@@ -1,110 +1,276 @@
-export type StudioTabId = 'philosophy' | 'pipeline' | 'stack';
-
-export interface StudioTab {
-  readonly id: StudioTabId;
+export interface NavLink {
+  readonly id: string;
   readonly label: string;
+  readonly href: string;
 }
 
-export interface PipelineStage {
-  readonly step: string;
+export interface EducationHighlight {
   readonly title: string;
-  readonly file: string;
-  readonly human: string;
-  readonly ai: string;
+  readonly institution: string;
+  readonly period: string;
+  readonly location: string;
+  readonly badge: string;
 }
 
-export interface StackCard {
-  readonly eyebrow: string;
+export interface TechSkill {
+  readonly name: string;
+  readonly category: 'frontend' | 'architecture' | 'backend' | 'tooling';
+}
+
+export interface TimelineEntry {
+  readonly id: string;
+  readonly organization: string;
+  readonly role: string;
+  readonly period: string;
+  readonly active: boolean;
+  readonly kind: 'work' | 'education';
+  readonly summary: string;
+  readonly highlights?: readonly string[];
+  readonly stack?: readonly string[];
+}
+
+export interface FeaturedProject {
+  readonly id: string;
   readonly title: string;
+  readonly client: string;
+  readonly period: string;
   readonly description: string;
-  readonly tone: 'primary' | 'secondary';
+  readonly tags: readonly string[];
+  readonly accentLabel: string;
 }
 
 export const PORTFOLIO_PROFILE = {
-  brand: 'Precision Studio',
-  eyebrow: 'Frontend Engineer · 5 Years Angular · Fullstack Context',
-  headlinePrimary: 'Built with Expertise.',
-  headlineAccent: 'Accelerated by AI.',
-  summary:
-    'A portfolio engineered like a production system: strict TypeScript, Angular SSR prerendering, automated accessibility gates, and Cloudflare Edge previews on every Pull Request.',
-  footerText: 'Built with Angular SSR & Cloudflare Workers · AI-assisted, human-architected',
+  name: 'Gian Carlo Guidotti',
+  initials: 'GG',
+  badge: 'Middle/Senior Frontend Developer',
+  greeting: 'Hi 👋 my name is',
+  headlineRole: 'Frontend Developer',
+  headlineExperience: '+5 years',
+  headlineSuffix: 'of experience building Angular enterprise applications & micro-frontend architectures.',
+  workingAt: 'Experis S.r.l. (DXC Technology)',
+  studyingAt: 'La Sapienza — Computer Science',
+  location: 'Rome, Italy',
+  email: 'g.guidotti2000@gmail.com',
+  phone: '+39 3665041324',
+  phoneHref: 'tel:+393665041324',
+  emailHref: 'mailto:g.guidotti2000@gmail.com',
+  bioPrimary:
+    'Frontend Developer with 5+ years of experience (since 2021), currently working as Middle/Senior Frontend Developer at Experis S.r.l. (DXC Technology). Specialized in Angular (v12–v19), TypeScript, Signals, Micro-frontends with Module Federation, RxJS, and Angular Material.',
+  bioSecondary:
+    'Computer Science student at Università degli Studi di Roma "La Sapienza" based in Rome, Italy. Experienced in leading frontend architecture from scratch, integrating OpenAPI-generated clients, Keycloak JWT authentication, and collaborating across Java/Spring and SQL backends.',
+  projectsIntro:
+    'Selected enterprise platforms and architectures delivered across law enforcement, OSInt, energy, banking, and public-sector domains.',
+  footerCopyright: 'Gian Carlo Guidotti © 2026',
+  footerTech: 'Built with Angular SSR & Bootstrap 6',
 } as const;
 
-export const STUDIO_TABS: readonly StudioTab[] = [
-  { id: 'philosophy', label: 'Human vs. AI Matrix' },
-  { id: 'pipeline', label: 'Cloudflare & CI/CD' },
-  { id: 'stack', label: 'Angular + Fullstack' },
+export const NAV_LINKS: readonly NavLink[] = [
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'experience', label: 'Experience', href: '#experience' },
+  { id: 'work', label: 'Projects', href: '#work' },
 ];
 
-export const HUMAN_EXPERTISE_POINTS: readonly string[] = [
-  'Defining Angular Signals, SSR hydration boundaries & bundle budgets',
-  'Designing accessible semantic HTML & keyboard-first UX',
-  'Understanding backend APIs, auth flows & database trade-offs',
-  'Reviewing every PR diff & Cloudflare preview URL before merging to main',
-];
-
-export const AI_TOOL_POINTS: readonly string[] = [
-  'Drafting feature branches from scoped GitHub Issues (ai-task)',
-  'Scaffolding unit tests & Playwright + axe-core accessibility specs',
-  'Running automated PR architecture audits against AGENTS.md',
-  'Freeing human focus for UX, architecture & product polish',
-];
-
-export const PIPELINE_STAGES: readonly PipelineStage[] = [
+export const EDUCATION_HIGHLIGHTS: readonly EducationHighlight[] = [
   {
-    step: '01',
-    title: 'Rules & Guardrails',
-    file: 'AGENTS.md + architecture.md',
-    human:
-      'Defined strict Angular Standalone, Signals, SSR safety (afterNextRender / isPlatformBrowser), and bundle size budgets.',
-    ai: 'Reads repository rules and skills before writing a single line of code.',
+    title: 'B.Sc. in Computer Science',
+    institution: 'Università "La Sapienza"',
+    period: '2023 – Present',
+    location: 'Rome, Italy',
+    badge: 'DEGREE',
   },
   {
-    step: '02',
-    title: 'Issue-to-PR Agent',
-    file: '.github/workflows/ai-implement.yml',
-    human:
-      'Scopes the feature in a GitHub Issue labeled ai-task — never allowing agents to push directly to main.',
-    ai: 'Creates a feat/* branch, implements components + tests, and opens a Pull Request.',
+    title: 'Full-Stack Programming Course',
+    institution: 'TSI S.r.l.',
+    period: 'May 2021 – Aug 2021',
+    location: 'Rome, Italy',
+    badge: 'TRAINING',
   },
   {
-    step: '03',
-    title: 'Automated Quality Gate',
-    file: '.github/workflows/pr-verify.yml',
-    human:
-      'Configured production build budgets, Karma/Jasmine, Playwright E2E, axe-core WCAG checks, and PR diff audits.',
-    ai: 'Audits the PR diff for SSR leaks, missing alt tags, and Signal compliance.',
+    title: 'Micro-Frontend & Security',
+    institution: 'Module Federation · Keycloak · OpenAPI',
+    period: 'Enterprise Architecture',
+    location: 'Angular 19 + Signals',
+    badge: 'FOCUS',
   },
   {
-    step: '04',
-    title: 'Cloudflare Edge Deploy',
-    file: 'wrangler.jsonc + @angular/ssr',
-    human:
-      'Configured neutral-platform prerendering so every PR gets an isolated Cloudflare Preview URL before merge.',
-    ai: 'Zero manual deploys — merging an approved PR ships deterministically to production.',
+    title: 'Direct Contact',
+    institution: 'g.guidotti2000@gmail.com',
+    period: '(+39) 3665041324',
+    location: 'Rome, Italy',
+    badge: 'CONTACT',
   },
 ];
 
-export const STACK_CARDS: readonly StackCard[] = [
+export const TECH_SKILLS: readonly TechSkill[] = [
+  { name: 'Angular', category: 'frontend' },
+  { name: 'TypeScript', category: 'frontend' },
+  { name: 'RxJS', category: 'frontend' },
+  { name: 'Signals', category: 'frontend' },
+  { name: 'HTML', category: 'frontend' },
+  { name: 'CSS', category: 'frontend' },
+  { name: 'JavaScript', category: 'frontend' },
+  { name: 'Angular Material', category: 'frontend' },
+  { name: 'Bootstrap', category: 'frontend' },
+  { name: 'Reactive Forms', category: 'frontend' },
+  { name: 'NgRx', category: 'architecture' },
+  { name: 'Module Federation', category: 'architecture' },
+  { name: 'OpenAPI', category: 'architecture' },
+  { name: 'Keycloak / JWT Auth', category: 'architecture' },
+  { name: 'PrimeNG', category: 'frontend' },
+  { name: 'QuillJS', category: 'frontend' },
+  { name: 'Leaflet', category: 'frontend' },
+  { name: 'Java / Spring', category: 'backend' },
+  { name: 'PostgreSQL / MySQL', category: 'backend' },
+  { name: 'OracleSQL', category: 'backend' },
+  { name: 'Git', category: 'tooling' },
+  { name: 'DevTools / VSCode', category: 'tooling' },
+];
+
+export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
   {
-    eyebrow: 'Primary · 5 Years',
-    title: 'Angular & Frontend',
+    id: 'experis-dxc',
+    organization: 'Experis S.r.l. — DXC Technology',
+    role: 'Middle/Senior Frontend Developer',
+    period: 'May 2025 — Present',
+    active: true,
+    kind: 'work',
+    summary:
+      'Primary frontend architect for a law-enforcement portal dedicated to reporting illicit activities at sporting events, owning architecture and engineering standards from inception.',
+    highlights: [
+      'Adopted Angular 19 with Signals for modern reactive state management',
+      'Designed micro-frontend architecture using Module Federation',
+      'Integrated internal UI component library based on Angular Material',
+      'Built auto-generated OpenAPI frontend integration library synced with backend specs',
+      'Designed Keycloak JWT authentication flow and a custom Keycloak login styling library',
+    ],
+    stack: ['Angular 19', 'Signals', 'Module Federation', 'Keycloak', 'OpenAPI', 'QuillJS', 'Leaflet'],
+  },
+  {
+    id: 'tsi-telsy',
+    organization: 'TSI S.r.l. — Telsy (Consultant)',
+    role: 'Frontend Developer',
+    period: 'Oct 2024 — May 2025',
+    active: false,
+    kind: 'work',
+    summary:
+      'Frontend development on an OSInt platform, handling bugfixing and new feature integration including an automated search reporting system and result templating.',
+    stack: ['Angular 15', 'RxJS', 'Angular Material', 'PrimeNG', 'PrimeFlex', 'NgRx'],
+  },
+  {
+    id: 'tsi-enterprise',
+    organization: 'TSI S.r.l.',
+    role: 'Front-end Developer',
+    period: 'Sep 2024 — Oct 2024',
+    active: false,
+    kind: 'work',
+    summary:
+      'Frontend development on a corporate management suite covering timesheets, employee records, contract generation, and attendance clocking.',
+    stack: ['Angular 16', 'RxJS', 'Angular Material', 'NgRx'],
+  },
+  {
+    id: 'tsi-reply-energy',
+    organization: 'TSI S.r.l. — Reply (Consultant)',
+    role: 'Frontend Developer',
+    period: 'Jun 2024 — Sep 2024',
+    active: false,
+    kind: 'work',
+    summary:
+      'Greenfield frontend development for energy-sector clients: a mobile app for national electrical substation management and two tightly coupled energy optimization portals sharing a custom Angular library.',
+    stack: ['Angular 17', 'Angular 18', 'Angular Google Maps', 'Custom Library'],
+  },
+  {
+    id: 'tsi-lead',
+    organization: 'TSI S.r.l.',
+    role: 'Full-stack Developer / Frontend Team Lead',
+    period: 'Jan 2024 — Jun 2024',
+    active: false,
+    kind: 'work',
+    summary:
+      'Development and maintenance of an internal corporate management platform across Angular, Java, Spring, and MySQL, taking on the Frontend Team Lead role in the final phases.',
+    stack: ['Angular', 'Java', 'Spring', 'MySQL'],
+  },
+  {
+    id: 'tsi-infocamere',
+    organization: 'TSI S.r.l. — Infocamere (Consultant)',
+    role: 'Frontend Developer',
+    period: 'Feb 2023 — Dec 2023',
+    active: false,
+    kind: 'work',
+    summary:
+      'Development and maintenance of regional business incentive portals for economic operators across Italy, including PostgreSQL data inspection via DBeaver and Git/WinSCP release workflows.',
+    stack: ['Angular 12.2', 'Git', 'PostgreSQL', 'DBeaver', 'WinSCP'],
+  },
+  {
+    id: 'tsi-reply-poste',
+    organization: 'TSI S.r.l. — Reply (Consultant)',
+    role: 'Frontend Developer',
+    period: 'Dec 2021 — Jan 2023',
+    active: false,
+    kind: 'work',
+    summary:
+      'Development and maintenance of Poste Italiane in-app customer funnel portals for initiating and progressing user applications, plus micro-frontend/aggregator work in Vue and Vuex.',
+    stack: ['Angular', 'RxJS', 'Vue', 'Vuex'],
+  },
+  {
+    id: 'tsi-internship',
+    organization: 'TSI S.r.l.',
+    role: 'Full-Stack Internship',
+    period: 'Sep 2021 — Dec 2021',
+    active: false,
+    kind: 'work',
+    summary:
+      'Post-training internship building an autonomous CRUD management application with Angular frontend, Java Spring Boot & Spring Security backend, OracleSQL database, and email-verified registration.',
+    stack: ['Angular', 'Java', 'Spring Boot', 'Spring Security', 'OracleSQL'],
+  },
+  {
+    id: 'sapienza',
+    organization: 'Università degli Studi di Roma "La Sapienza"',
+    role: 'B.Sc. in Computer Science (Informatica)',
+    period: 'Oct 2023 — Present',
+    active: true,
+    kind: 'education',
+    summary: 'Undergraduate degree in Computer Science in Rome, Italy, pursued alongside full-time engineering work.',
+  },
+  {
+    id: 'tsi-course',
+    organization: 'TSI S.r.l.',
+    role: 'Full-Stack Programming Course',
+    period: 'May 2021 — Aug 2021',
+    active: false,
+    kind: 'education',
+    summary: 'Intensive full-stack software development program in Rome, Italy.',
+  },
+];
+
+export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
+  {
+    id: 'sports-illicit-portal',
+    title: 'Sports Illicit Reporting Portal',
+    client: 'DXC Technology · Experis S.r.l.',
+    period: '2025 — Present',
     description:
-      'Standalone components, Signals, RxJS, SSR prerendering, design tokens, and strict TypeScript.',
-    tone: 'primary',
+      'Greenfield law-enforcement portal built with Angular 19 Signals, Module Federation micro-frontends, auto-generated OpenAPI clients, and custom Keycloak JWT authentication.',
+    tags: ['Angular 19', 'Module Federation', 'Keycloak', 'OpenAPI'],
+    accentLabel: 'Architecture Lead',
   },
   {
-    eyebrow: 'Fullstack Course',
-    title: 'Backend & Databases',
+    id: 'osint-reporting-suite',
+    title: 'OSInt Automated Reporting System',
+    client: 'Telsy · TSI S.r.l.',
+    period: '2024 — 2025',
     description:
-      'RESTful API design, relational schemas, SQL querying, and end-to-end data flow awareness.',
-    tone: 'secondary',
+      'Enterprise intelligence platform featuring automated search report generation, custom result templating, and complex state management with NgRx and PrimeNG.',
+    tags: ['Angular 15', 'NgRx', 'PrimeNG', 'RxJS'],
+    accentLabel: 'Enterprise OSInt',
   },
   {
-    eyebrow: 'Delivery',
-    title: 'CI/CD & Cloudflare',
+    id: 'energy-grid-suite',
+    title: 'Energy Grid & Substation Suite',
+    client: 'Reply · TSI S.r.l.',
+    period: '2024',
     description:
-      'GitHub Actions verification, Playwright + axe-core gates, and deterministic Cloudflare Workers deploys.',
-    tone: 'primary',
+      'Nationwide electrical substation mobile app with Angular Google Maps plus two coupled energy optimization portals powered by a shared custom Angular library.',
+    tags: ['Angular 17/18', 'Google Maps', 'Custom Library'],
+    accentLabel: 'Energy Domain',
   },
 ];
