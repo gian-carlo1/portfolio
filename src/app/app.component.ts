@@ -35,7 +35,7 @@ export class AppComponent {
   readonly spotlightVisible = signal<boolean>(false);
   readonly isDarkTheme = computed(() => this.themeService.theme() === 'dark');
 
-  private copyTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private readonly copyTimeouts = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
 
   constructor() {
     afterNextRender(() => {
@@ -78,24 +78,59 @@ export class AppComponent {
     this.spotlightVisible.set(false);
   }
 
-  toggleTheme(): void {
-    this.themeService.toggleTheme();
+  onNavClick(sectionId: string, event: MouseEvent): void {
+    this.activeSection.set(sectionId);
+    this.releasePointerFocus(event);
   }
 
-  copyToClipboard(text: string): void {
+  toggleTheme(event?: MouseEvent): void {
+    this.themeService.toggleTheme();
+    if (event) {
+      this.releasePointerFocus(event);
+    }
+  }
+
+  copyToClipboard(text: string, event?: MouseEvent): void {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
 
-    navigator.clipboard.writeText(text).then(() => {
-      const btn = this.document.activeElement as HTMLElement | null;
-      if (btn) {
-        btn.classList.add('copied');
-        if (this.copyTimeoutId) {
-          clearTimeout(this.copyTimeoutId);
+    const button = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    if (event) {
+      this.releasePointerFocus(event);
+    }
+
+    navigator.clipboard.writeText(text).then(
+      () => {
+        if (!button) {
+          return;
         }
-        this.copyTimeoutId = setTimeout(() => btn.classList.remove('copied'), 1500);
+        button.classList.add('copied');
+        const pending = this.copyTimeouts.get(button);
+        if (pending) {
+          clearTimeout(pending);
+        }
+        this.copyTimeouts.set(
+          button,
+          setTimeout(() => {
+            button.classList.remove('copied');
+            this.copyTimeouts.delete(button);
+          }, 1500)
+        );
+      },
+      () => {
+        // Clipboard access denied or unavailable; nothing to show.
       }
-    });
+    );
+  }
+
+  /**
+   * Drops focus after a mouse/touch click so the control does not stay highlighted.
+   * Keyboard activation (event.detail === 0) keeps focus for accessibility.
+   */
+  private releasePointerFocus(event: MouseEvent): void {
+    if (event.detail > 0 && event.currentTarget instanceof HTMLElement) {
+      event.currentTarget.blur();
+    }
   }
 }

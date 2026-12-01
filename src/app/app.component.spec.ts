@@ -29,7 +29,7 @@ describe('AppComponent', () => {
     expect(compiled.textContent).toContain('Experience & education');
     expect(compiled.textContent).toContain('Latest projects');
     expect(compiled.textContent).toContain('Experis S.r.l. — DXC Technology');
-    expect(compiled.textContent).toContain('La Sapienza');
+    expect(compiled.textContent).toContain('Università Telematica Pegaso');
     expect(compiled.textContent).toContain('Sports Illicit Reporting Portal');
   });
 

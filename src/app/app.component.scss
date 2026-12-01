@@ -23,15 +23,27 @@
 }
 
 .nav-link {
+  padding: 0.3rem 0.65rem;
+  border-radius: 0.5rem;
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--color-text);
   white-space: nowrap;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 
-  &:hover,
   &.is-active {
     color: var(--color-accent);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-accent);
+      background-color: var(--color-accent-soft);
+    }
+  }
+
+  &:active {
+    background-color: var(--color-surface-hover);
   }
 }
 
@@ -48,10 +60,20 @@
   font-weight: 700;
   text-transform: uppercase;
   cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 
-  &:hover {
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background-color: var(--color-accent-soft);
+    }
+  }
+
+  &:active {
     border-color: var(--color-accent);
     color: var(--color-accent);
+    background-color: var(--color-surface-hover);
   }
 }
 
@@ -172,35 +194,15 @@
   margin-block-start: 0.5rem;
 }
 
-.pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 1.15rem;
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--color-border-strong);
-  color: var(--color-text);
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: color 0.25s ease, border-color 0.25s ease;
-
-  &:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-  }
-}
-
-.pill-btn-accent {
-  border-color: var(--color-accent);
-}
-
 .scroll-down {
   margin-block-start: 1.5rem;
   color: var(--color-text-subtle);
   animation: bounce-arrow 1.4s infinite;
 
-  &:hover {
-    color: var(--color-accent);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-accent);
+    }
   }
 }
 
@@ -229,10 +231,6 @@
   display: flex;
   gap: 1rem;
   color: var(--color-text-subtle);
-
-  a:hover {
-    color: var(--color-accent);
-  }
 }
 
 @media (min-width: 768px) {
