@@ -74,6 +74,12 @@ html {
   }
 }
 
+/* JS section scroller (desktop) drives its own eased transitions */
+html.section-scroll {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
 html,
 body {
   margin: 0;

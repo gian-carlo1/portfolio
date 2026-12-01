@@ -1,6 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { afterNextRender, Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, inject, PLATFORM_ID, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { SectionScroller } from './core/section-scroller';
 import { ThemeService } from './core/services/theme.service';
 import {
   EDUCATION_HIGHLIGHTS,
@@ -20,6 +21,7 @@ import {
 export class AppComponent {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   readonly themeService = inject(ThemeService);
 
   readonly profile = PORTFOLIO_PROFILE;
@@ -81,6 +83,41 @@ export class AppComponent {
           .querySelectorAll<HTMLElement>('.section-block .reveal, .timeline')
           .forEach((el) => revealObserver.observe(el));
       }
+
+      this.setUpSectionScrolling();
+    });
+  }
+
+  /**
+   * Eased, deliberate section-to-section scrolling for mouse/trackpad users on larger screens.
+   * Touch devices and reduced-motion users keep native scrolling with CSS snap.
+   */
+  private setUpSectionScrolling(): void {
+    const view = this.document.defaultView;
+    if (!view?.matchMedia) {
+      return;
+    }
+
+    const query = view.matchMedia(
+      '(hover: hover) and (pointer: fine) and (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)'
+    );
+    let scroller: SectionScroller | null = null;
+    const sync = (): void => {
+      if (query.matches && !scroller) {
+        scroller = new SectionScroller(view, this.document, () =>
+          Array.from(this.document.querySelectorAll<HTMLElement>('main > section[id]'))
+        );
+      } else if (!query.matches && scroller) {
+        scroller.destroy();
+        scroller = null;
+      }
+    };
+
+    sync();
+    query.addEventListener('change', sync);
+    this.destroyRef.onDestroy(() => {
+      query.removeEventListener('change', sync);
+      scroller?.destroy();
     });
   }
 
