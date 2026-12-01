@@ -80,6 +80,8 @@ test.describe('Gian Carlo Guidotti Portfolio', () => {
   });
 
   test('chips highlight on hover without waiting for their reveal delay', async ({ page }) => {
+    // Tall enough for all of About, whatever the fonts, so its skills card is revealed.
+    await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Primary navigation' });
     const fill = (chip: Locator) => chip.evaluate((el) => getComputedStyle(el).backgroundColor);
