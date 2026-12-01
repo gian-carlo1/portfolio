@@ -62,7 +62,6 @@ export const PORTFOLIO_PROFILE = {
   projectsIntro:
     'Selected enterprise platforms and architectures delivered across law enforcement, OSInt, energy, banking, and public-sector domains.',
   footerCopyright: 'Gian Carlo Guidotti © 2026',
-  footerTech: 'Built with Angular SSR & Bootstrap 6',
 } as const;
 
 export const NAV_LINKS: readonly NavLink[] = [
