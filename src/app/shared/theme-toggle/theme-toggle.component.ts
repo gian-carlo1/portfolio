@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
 import { ThemeService } from '../../core/services/theme.service';
 
-/** Dark mode switch: `<button appThemeToggle></button>`. */
+/** Light/dark theme switch: `<button appThemeToggle></button>`. */
 @Component({
   selector: 'button[appThemeToggle]',
   template: `
-    <span class="theme-label">Dark mode</span>
+    <span class="theme-label">{{ isDark() ? 'Dark mode' : 'Light mode' }}</span>
     <span class="theme-switch" aria-hidden="true">
       <span class="theme-thumb">
         @if (isDark()) {
@@ -26,10 +26,10 @@ import { ThemeService } from '../../core/services/theme.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     type: 'button',
-    role: 'switch',
     class: 'theme-toggle',
     '[class.is-dark]': 'isDark()',
-    '[attr.aria-checked]': 'isDark()',
+    // Starts with the visible label so voice control matches it.
+    '[attr.aria-label]': "isDark() ? 'Dark mode, switch to light mode' : 'Light mode, switch to dark mode'",
     '(click)': 'toggle($event)',
   },
 })

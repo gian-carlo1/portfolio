@@ -49,17 +49,17 @@ describe('AppComponent', () => {
     expect(compiled.textContent).toContain('Sports Illicit Reporting Portal');
   });
 
-  it('should flip the dark mode switch state', () => {
+  it('should flip the theme switch and keep its visible label in its name', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     const toggle = compiled.querySelector('.theme-toggle') as HTMLButtonElement;
-    const initialChecked = toggle.getAttribute('aria-checked');
+    const initialLabel = toggle.getAttribute('aria-label');
 
     toggle.click();
     fixture.detectChanges();
 
-    expect(toggle.getAttribute('role')).toBe('switch');
-    expect(toggle.getAttribute('aria-checked')).not.toBe(initialChecked);
+    expect(toggle.getAttribute('aria-label')).not.toBe(initialLabel);
+    expect(toggle.getAttribute('aria-label')).toContain(toggle.querySelector('.theme-label')!.textContent!.trim());
   });
 });
