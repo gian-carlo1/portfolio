@@ -1,7 +1,4 @@
-/**
- * Build-time environment for the `develop` Cloudflare worker
- * (`npm run build:develop` → `ng build --configuration production,develop`).
- */
+/** Environment for the develop worker (`npm run build:develop`). */
 export const environment = {
   /** Shows the "DEV ENVIRONMENT" badge when true. */
   showDevBadge: true,

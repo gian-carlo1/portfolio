@@ -2,9 +2,7 @@ import { AngularAppEngine, createRequestHandler } from '@angular/ssr';
 
 const angularApp = new AngularAppEngine();
 
-/**
- * Platform-agnostic request handler compatible with Cloudflare Workers.
- */
+/** Platform-agnostic request handler for Cloudflare Workers. */
 export async function netlifyOrEdgeHandler(request: Request): Promise<Response> {
   const response = await angularApp.handle(request);
   return response ?? new Response('Not Found', { status: 404 });

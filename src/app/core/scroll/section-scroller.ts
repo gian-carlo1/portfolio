@@ -1,9 +1,9 @@
 export interface SectionScrollerOptions {
   /** Duration of an animated section change, in ms. */
   readonly durationMs: number;
-  /** Accumulated wheel distance (px) needed at a section edge before changing section. */
+  /** Wheel distance (px) needed at a section edge to change section. */
   readonly threshold: number;
-  /** How far the page follows the wheel while pushing past an edge (1 = 1:1). */
+  /** Page travel per wheel px while pushing past an edge. */
   readonly resistance: number;
   /** Smoothing time constant (ms) for wheel scrolling; higher is floatier. */
   readonly smoothing: number;
@@ -18,9 +18,9 @@ const DEFAULT_OPTIONS: SectionScrollerOptions = {
 
 /** Tolerance (px) when comparing scroll positions. */
 const EDGE = 2;
-/** A push that pauses this long (ms) without reaching the threshold springs back. */
+/** Pause (ms) after which an unfinished push springs back. */
 const PUSH_RELEASE_MS = 300;
-/** After arriving at a tall section's edge, further scrolling that way waits for the wheel to pause this long (ms). */
+/** Wheel pause (ms) required to scroll on past a tall section's edge. */
 const IDLE_UNLOCK_MS = 200;
 /** Arrow-key scroll step inside tall sections (px). */
 const ARROW_STEP = 140;
@@ -30,7 +30,7 @@ const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 
 type Easing = (t: number) => number;
 
 const easeInOutCubic: Easing = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-/** Used when re-targeting mid-flight, so the page keeps its momentum instead of stalling. */
+/** Used when re-targeting mid-flight, to keep momentum. */
 const easeOutCubic: Easing = (t) => 1 - Math.pow(1 - t, 3);
 
 interface Push {
@@ -45,16 +45,7 @@ interface Push {
 }
 
 /**
- * Full-page section scrolling with smooth, deliberate transitions.
- *
- * - Wheel input is smoothed: the page glides toward a desired position each frame.
- * - The page always rests "in frame": aligned to a section, or to the top/bottom of a tall section.
- * - At a section edge the wheel visibly pulls the page toward the next section; past `threshold`
- *   it completes the move, otherwise it springs back.
- * - One continuous wheel gesture moves at most one section: after a section change (or arriving
- *   at a tall section's edge), the rest of that gesture is absorbed until the wheel pauses.
- * - In-page anchor links and keyboard navigation use the same transitions.
- *
+ * Full-page section scrolling: smoothed wheel, push-to-advance at edges, one section per gesture.
  * Browser-only: construct inside `afterNextRender`.
  */
 export class SectionScroller {
@@ -80,7 +71,7 @@ export class SectionScroller {
   private push: Push | null = null;
   private pushTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** On reaching a tall section's edge, wheel input in that direction is swallowed until it pauses. */
+  /** Direction swallowed until the wheel pauses, after reaching a tall section's edge. */
   private lockedDirection = 0;
   private unlockTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -118,7 +109,7 @@ export class SectionScroller {
     return Math.max(0, this.doc.documentElement.scrollHeight - this.win.innerHeight);
   }
 
-  /** Snap positions: each section's top, plus the page bottom (footer) when it is past the last section. */
+  /** Snap positions: section tops, plus the page bottom if past the last section. */
   private stops(): number[] {
     const max = this.maxScroll();
     const tops = this.getSections().map((section) =>
@@ -154,7 +145,7 @@ export class SectionScroller {
     return i > 0 ? this.regionEnd(stops, i - 1) : null;
   }
 
-  /** The next resting position from `y` in `direction`: a tall section's other edge, or the neighbouring section. */
+  /** Next resting position: a tall section's other edge, or the neighbouring section. */
   private nextFrame(y: number, direction: number): number | null {
     const stops = this.stops();
     const i = this.indexAt(stops, y);
@@ -167,10 +158,7 @@ export class SectionScroller {
     return this.neighbourTarget(stops, i, direction);
   }
 
-  /**
-   * Scrolling during a section change: input in the same direction belongs to the gesture that
-   * started it and is swallowed (one gesture moves one section); scrolling the other way turns back.
-   */
+  /** During a section change, same-direction input is swallowed; the opposite direction turns back. */
   private steerAnimation(delta: number): void {
     const direction = Math.sign(delta);
     if (direction === this.animationDirection) {
@@ -274,7 +262,7 @@ export class SectionScroller {
     if (push.amount >= this.options.threshold) {
       this.push = null;
       this.animateTo(push.target);
-      // The rest of this gesture (including trackpad momentum) must not start another change.
+      // Absorb the rest of the gesture, including trackpad momentum.
       this.lockDirection(push.direction);
       return;
     }
@@ -340,7 +328,14 @@ export class SectionScroller {
   }
 
   private onClick(event: MouseEvent): void {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
       return;
     }
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
@@ -356,7 +351,7 @@ export class SectionScroller {
     this.win.history.pushState(null, '', `#${id}`);
     const top = Math.min(Math.round(target.getBoundingClientRect().top + this.win.scrollY), this.maxScroll());
     this.animateTo(top, () => {
-      // Move the reading position for keyboard and assistive tech users, as native anchors do.
+      // Move focus like native anchors do, for keyboard and assistive tech users.
       if (!target.hasAttribute('tabindex')) {
         target.setAttribute('tabindex', '-1');
       }

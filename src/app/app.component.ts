@@ -13,7 +13,7 @@ import { ExperienceSectionComponent } from './sections/experience/experience-sec
 import { HeroSectionComponent } from './sections/hero/hero-section.component';
 import { ProjectsSectionComponent } from './sections/projects/projects-section.component';
 
-/** App shell: lays out the page and wires the browser-only scroll behaviours once everything has rendered. */
+/** App shell: page layout plus the browser-only scroll behaviours. */
 @Component({
   selector: 'app-root',
   imports: [

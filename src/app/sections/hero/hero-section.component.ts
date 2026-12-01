@@ -3,7 +3,7 @@ import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { CopyToClipboardDirective } from '../../shared/copy-to-clipboard/copy-to-clipboard.directive';
 import { IconComponent } from '../../shared/icon/icon.component';
 
-/** Full-screen hero: avatar, role badge, name (the page's single `<h1>`), and quick contact actions. */
+/** Full-screen hero with the page's single `<h1>` and quick contact actions. */
 @Component({
   selector: 'section[appHeroSection]',
   imports: [CopyToClipboardDirective, IconComponent],

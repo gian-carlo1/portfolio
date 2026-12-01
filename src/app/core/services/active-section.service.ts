@@ -1,8 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-/**
- * Tracks which page section is currently in view, shared by the primary nav and the section dots.
- */
+/** Tracks which section is in view, shared by the primary nav and the section dots. */
 @Injectable({ providedIn: 'root' })
 export class ActiveSectionService {
   private readonly activeId = signal<string>('about');
@@ -14,11 +12,7 @@ export class ActiveSectionService {
     this.activeId.set(sectionId);
   }
 
-  /**
-   * Follows the section that fills most of the middle of the viewport.
-   *
-   * Browser-only: call inside `afterNextRender`. Returns a cleanup function.
-   */
+  /** Follows the section filling most of the viewport middle. Browser-only (call in `afterNextRender`); returns a cleanup function. */
   observe(doc: Document, selector = 'main section[id]'): () => void {
     const view = doc.defaultView;
     const sections = doc.querySelectorAll<HTMLElement>(selector);
