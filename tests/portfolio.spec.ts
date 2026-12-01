@@ -4,7 +4,8 @@ import type { Page } from '@playwright/test';
 
 /**
  * Waits until no CSS transitions or finite CSS animations (e.g. the hero reveal) are running,
- * so axe samples final, not interpolated, colors. Infinite decorative loops are ignored.
+ * so axe samples final, not interpolated, colors. Infinite decorative loops and
+ * scroll-driven animations are ignored.
  */
 async function waitForTransitionsToSettle(page: Page): Promise<void> {
   await page.waitForFunction(() =>
@@ -13,6 +14,8 @@ async function waitForTransitionsToSettle(page: Page): Promise<void> {
       .every(
         (animation) =>
           animation.playState === 'finished' ||
+          // Scroll-driven animations track scroll position, never time.
+          !(animation.timeline instanceof DocumentTimeline) ||
           (!(animation instanceof CSSTransition) && animation.effect?.getTiming().iterations === Infinity)
       )
   );

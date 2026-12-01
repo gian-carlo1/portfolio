@@ -24,6 +24,7 @@ export class AppComponent {
 
   readonly profile = PORTFOLIO_PROFILE;
   readonly navLinks = NAV_LINKS;
+  readonly sectionDots = [{ id: 'home', label: 'Home' }, ...NAV_LINKS];
   readonly educationHighlights = EDUCATION_HIGHLIGHTS;
   readonly techSkills = TECH_SKILLS;
   readonly timelineEntries = TIMELINE_ENTRIES;
@@ -63,7 +64,7 @@ export class AppComponent {
 
         sections.forEach((section) => observer.observe(section));
 
-        // Reveal each section's content once, the first time it scrolls into view.
+        // Reveal each element once, the first time it scrolls into view.
         const revealObserver = new IntersectionObserver(
           (entries, obs) => {
             for (const entry of entries) {
@@ -73,10 +74,12 @@ export class AppComponent {
               }
             }
           },
-          { rootMargin: '0px 0px -15% 0px', threshold: 0.05 }
+          { rootMargin: '0px 0px -12% 0px', threshold: 0.1 }
         );
         this.document.documentElement.classList.add('reveal-ready');
-        sections.forEach((section) => revealObserver.observe(section));
+        this.document
+          .querySelectorAll<HTMLElement>('.section-block .reveal, .timeline')
+          .forEach((el) => revealObserver.observe(el));
       }
     });
   }
