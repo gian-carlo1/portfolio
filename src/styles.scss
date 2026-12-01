@@ -865,6 +865,11 @@ button {
 
   .section-heading {
     margin-block-end: 1.5rem;
+
+    /* The header shows the current section's number instead. */
+    .section-index {
+      display: none;
+    }
   }
 
   .surface-card:not(.project-card),

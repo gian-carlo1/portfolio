@@ -66,44 +66,12 @@
 }
 
 .nav-brand,
-.nav-menu-toggle,
-.nav-progress {
+.nav-current,
+.nav-menu-toggle {
   display: none;
 }
 
-/* Below the side dots' breakpoint, the bar's bottom edge shows section progress instead. */
-@media (max-width: 1099.98px) {
-  .glass-nav {
-    position: relative;
-  }
-
-  .nav-progress {
-    position: absolute;
-    inset-inline: 1rem;
-    inset-block-end: -1px;
-    display: flex;
-    gap: 0.3rem;
-    height: 3px;
-    transition: opacity 0.2s ease;
-  }
-
-  .nav-progress-step {
-    flex: 1;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-border-strong);
-    transition: background-color 0.4s ease;
-
-    &.is-reached {
-      background-color: var(--color-accent);
-    }
-  }
-
-  .is-open .nav-progress {
-    opacity: 0;
-  }
-}
-
-/* Small screens: brand, theme toggle and menu button on one bar; links drop down below it. */
+/* Small screens: brand, current section and menu button on one bar; links and theme drop down below it. */
 @media (max-width: 767.98px) {
   :host {
     inset-block-start: 0.75rem;
@@ -114,8 +82,8 @@
     flex: 1;
     display: grid;
     grid-template:
-      'brand theme menu' auto
-      'panel panel panel' auto / 1fr auto auto;
+      'brand current menu' auto
+      'panel panel panel' auto / auto 1fr auto;
     gap: 0 0.5rem;
     padding: 0.4rem;
     max-width: 30rem;
@@ -125,7 +93,6 @@
     grid-area: brand;
     display: inline-grid;
     place-items: center;
-    justify-self: start;
     min-width: 2.75rem;
     height: 2.75rem;
     padding-inline: 0.5rem;
@@ -135,9 +102,40 @@
     color: var(--color-accent);
   }
 
+  .nav-current {
+    grid-area: current;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .nav-current-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--color-text-strong);
+    white-space: nowrap;
+    animation: nav-current-in 0.45s var(--ease-out-soft) both;
+
+    .section-index {
+      padding: 0.1rem 0.45rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  .nav-theme {
+    margin-block-start: 0.4rem;
+    padding-block-start: 0.4rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
   .theme-toggle {
-    grid-area: theme;
+    display: flex;
+    justify-content: center;
+    width: 100%;
     min-height: 2.75rem;
+    font-size: 0.8rem;
   }
 
   .nav-menu-toggle {
@@ -237,5 +235,12 @@
     &.is-active {
       background-color: var(--color-accent-soft);
     }
+  }
+}
+
+@keyframes nav-current-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
   }
 }

@@ -112,10 +112,12 @@ test.describe('Mobile', () => {
     expect(navBox!.x).toBeGreaterThanOrEqual(0);
     expect(navBox!.x + navBox!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     await expect(nav.getByRole('link', { name: 'Experience' })).toBeHidden();
+    await expect(page.locator('.theme-toggle')).toBeHidden();
 
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await expect(nav.getByRole('link', { name: 'Experience' })).toBeVisible();
+    await expect(page.locator('.theme-toggle')).toBeVisible();
     await waitForTransitionsToSettle(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
@@ -127,6 +129,10 @@ test.describe('Mobile', () => {
     await nav.getByRole('link', { name: 'Projects' }).click();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect.poll(() => scrollY(page)).toBe(await sectionTop(page, 'work'));
+
+    // The section number moves from above the heading into the header.
+    await expect(page.locator('.nav-current')).toHaveText(/03\.\s*Projects/);
+    await expect(page.locator('#work .section-index')).toBeHidden();
   });
 
   test('touch screens get call and email links, and the browser bar follows the theme', async ({ page }) => {
@@ -139,7 +145,10 @@ test.describe('Mobile', () => {
     await expect(page.locator('#contact a[href^="tel:"]')).toBeVisible();
 
     const themeColor = page.locator('meta[name="theme-color"]');
+    const menu = page.getByRole('button', { name: 'Menu' });
+    await menu.click();
     await page.locator('.theme-toggle').click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
     const theme = await page.locator('html').getAttribute('data-theme');
     await expect(themeColor).toHaveAttribute('content', theme === 'dark' ? '#13111c' : '#faf9f6');
   });

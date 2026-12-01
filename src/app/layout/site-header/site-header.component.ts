@@ -12,10 +12,11 @@ import {
 import { environment } from '../../../environments/environment';
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
 import { ActiveSectionService } from '../../core/services/active-section.service';
-import { NAV_LINKS, PORTFOLIO_PROFILE, SECTION_DOTS } from '../../data/portfolio-content';
+import { NAV_LINKS, PORTFOLIO_PROFILE } from '../../data/portfolio-content';
+import { formatSectionIndex } from '../../shared/section-heading/section-heading.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 
-/** Floating site header: primary navigation (a collapsible menu on small screens), theme toggle, and the develop-only badge. */
+/** Floating site header: primary navigation and theme toggle (in a collapsible menu on small screens), and the develop-only badge. */
 @Component({
   selector: 'header[appSiteHeader]',
   imports: [ThemeToggleComponent],
@@ -41,9 +42,11 @@ export class SiteHeaderComponent {
   protected readonly initials = PORTFOLIO_PROFILE.initials;
   protected readonly navLinks = NAV_LINKS;
   protected readonly activeSection = this.activeSectionService.activeSection;
-  /** Decorative progress line for screens without the side dots; the links carry the same state. */
-  protected readonly progressSections = SECTION_DOTS;
-  protected readonly activeIndex = computed(() => SECTION_DOTS.findIndex((s) => s.id === this.activeSection()));
+  /** Numbered section in view, as a 0–1 item list so a change re-runs its enter animation. */
+  protected readonly currentSection = computed(() => {
+    const i = NAV_LINKS.findIndex((link) => link.id === this.activeSection());
+    return i < 0 ? [] : [{ id: NAV_LINKS[i].id, label: NAV_LINKS[i].label, index: formatSectionIndex(i + 1) }];
+  });
   /** Small-screen menu state; desktop always shows the links. */
   protected readonly menuOpen = signal(false);
 

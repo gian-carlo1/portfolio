@@ -46,6 +46,26 @@ describe('SiteHeaderComponent', () => {
     expect(TestBed.inject(ActiveSectionService).activeSection()).toBe('contact');
   });
 
+  it('should show the numbered section in view, and nothing on the hero', () => {
+    const fixture = render();
+    const service = TestBed.inject(ActiveSectionService);
+    const current = (fixture.nativeElement as HTMLElement).querySelector('.nav-current')!;
+
+    service.set('experience');
+    fixture.detectChanges();
+    expect(current.querySelector('.section-index')?.textContent).toBe('02.');
+    expect(current.textContent).toContain('Experience');
+
+    service.set('home');
+    fixture.detectChanges();
+    expect(current.textContent?.trim()).toBe('');
+  });
+
+  it('should keep the theme toggle inside the navigation list', () => {
+    const fixture = render();
+    expect((fixture.nativeElement as HTMLElement).querySelector('#primary-nav-links .theme-toggle')).not.toBeNull();
+  });
+
   it('should open and close the small-screen menu', () => {
     const fixture = render();
     const compiled = fixture.nativeElement as HTMLElement;
