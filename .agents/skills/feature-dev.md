@@ -27,10 +27,12 @@ Use this skill when implementing new features, UI components, pages, or bug fixe
    - Keep semantic HTML, keyboard navigation, ARIA attributes, and image `alt` texts intact. Use Bootstrap's `.visually-hidden` for accessible names on icon-only controls.
    - For custom interactive widgets, consider Angular ARIA headless components (see `angular-developer/references/angular-aria.md`).
    - Update `src/app/app.routes.ts` and `src/app/app.routes.server.ts` (`RenderMode.Prerender`) if adding new routes.
+   - Keep comments to one line (two only if absolutely necessary), explaining why rather than what. See [`architecture.md` → Code Style & Comments](../rules/architecture.md#6-code-style--comments).
 3. **Test:**
    - Add or update unit tests (`*.spec.ts`) alongside modified components/services.
    - Add or update Playwright E2E and `@axe-core/playwright` accessibility tests in `tests/`.
 4. **Verify Locally:**
+   - Run `npm run format` (Prettier), then confirm `npm run format:check` passes.
    - Run `npm run build` (must pass bundle size budgets and AOT/SSR prerender).
    - Run `npm test` (`ng test --watch=false`).
    - Run `npx playwright test`.
@@ -39,6 +41,7 @@ Use this skill when implementing new features, UI components, pages, or bug fixe
    - Tell the user the change is ready and ask whether to merge it into `develop`.
 6. **Merge into `develop`. Only after the user confirms. No PR:**
    - Follow the merge steps in [`AGENTS.md` → Branch Workflow](../../AGENTS.md#branch-workflow): fast-forward local `develop` to `origin/develop`, `git merge --no-ff <branch-name>`, re-run verification, then `git push origin develop`.
+   - Delete the merged branch right after the push: `git branch -d <branch-name>` and `git push origin --delete <branch-name>`. Start any further work on a new branch from `origin/develop`.
    - The develop Cloudflare worker redeploys automatically. Its pages show the "DEV ENVIRONMENT" badge.
 7. **Release to `main`. Only when the user explicitly asks:**
    - Open a PR from `develop` to `main`: `gh pr create --base main --head develop --title "<release title>" --body "<filled .github/pull_request_template.md>"`.

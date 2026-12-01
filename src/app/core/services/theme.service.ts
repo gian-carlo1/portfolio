@@ -5,9 +5,7 @@ export type ThemeMode = 'dark' | 'light';
 
 const STORAGE_KEY = 'portfolio-theme';
 
-/**
- * Manages the application's dark/light color theme in an SSR-safe manner.
- */
+/** SSR-safe dark/light theme manager. */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly platformId = inject(PLATFORM_ID);

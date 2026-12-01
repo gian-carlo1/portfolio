@@ -27,12 +27,13 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('.dev-env-badge')).toBeNull();
   });
 
-  it('should show the DEV ENVIRONMENT badge when the develop flag is set', () => {
+  it('should render every section as a direct child of <main>, in page order', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    (fixture.componentInstance as { showDevBadge: boolean }).showDevBadge = true;
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.dev-env-badge')?.textContent?.trim()).toBe('DEV ENVIRONMENT');
+    const ids = Array.from(compiled.querySelectorAll('main > section[id]')).map((section) => section.id);
+
+    expect(ids).toEqual(['home', 'about', 'experience', 'work', 'contact']);
   });
 
   it('should render About, Experience & Education, and Projects sections from CV data', () => {

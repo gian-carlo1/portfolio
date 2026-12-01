@@ -12,7 +12,9 @@
     "test:e2e": "playwright test",
     "preview:cf": "wrangler dev",
     "deploy:cf": "wrangler deploy",
-    "deploy:cf:develop": "wrangler deploy --env develop"
+    "deploy:cf:develop": "wrangler deploy --env develop",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@angular/common": "^22.3.0",
@@ -42,6 +44,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "prettier": "3.10.1",
     "typescript": "~6.0.3",
     "wrangler": "^4.0.0"
   }

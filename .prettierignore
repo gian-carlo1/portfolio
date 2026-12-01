@@ -1,0 +1,5 @@
+package-lock.json
+skills-lock.json
+
+# Vendored skill packs (hash-locked in skills-lock.json)
+.agents/skills/*/

@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check Prettier formatting
+        run: npm run format:check
+
       - name: Production build & bundle budgets
         run: npm run build
 
