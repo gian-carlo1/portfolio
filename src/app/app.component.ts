@@ -35,6 +35,8 @@ export class AppComponent {
   readonly spotlightVisible = signal<boolean>(false);
   readonly isDarkTheme = computed(() => this.themeService.theme() === 'dark');
 
+  private copyTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
   constructor() {
     afterNextRender(() => {
       if (!isPlatformBrowser(this.platformId)) {
@@ -78,5 +80,22 @@ export class AppComponent {
 
   toggleTheme(): void {
     this.themeService.toggleTheme();
+  }
+
+  copyToClipboard(text: string): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = this.document.activeElement as HTMLElement | null;
+      if (btn) {
+        btn.classList.add('copied');
+        if (this.copyTimeoutId) {
+          clearTimeout(this.copyTimeoutId);
+        }
+        this.copyTimeoutId = setTimeout(() => btn.classList.remove('copied'), 1500);
+      }
+    });
   }
 }

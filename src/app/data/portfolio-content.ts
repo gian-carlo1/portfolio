@@ -27,6 +27,7 @@ export interface TimelineEntry {
   readonly summary: string;
   readonly highlights?: readonly string[];
   readonly stack?: readonly string[];
+  readonly children?: readonly TimelineEntry[];
 }
 
 export interface FeaturedProject {
@@ -42,22 +43,22 @@ export interface FeaturedProject {
 export const PORTFOLIO_PROFILE = {
   name: 'Gian Carlo Guidotti',
   initials: 'GG',
-  badge: 'Middle/Senior Frontend Developer',
+  badge: 'Senior Frontend Developer',
   greeting: 'Hi 👋 my name is',
   headlineRole: 'Frontend Developer',
   headlineExperience: '+5 years',
   headlineSuffix: 'of experience building Angular enterprise applications & micro-frontend architectures.',
   workingAt: 'Experis S.r.l. (DXC Technology)',
-  studyingAt: 'La Sapienza — Computer Science',
+  studyingAt: 'Università Telematica Pegaso — Computer Science',
   location: 'Rome, Italy',
   email: 'g.guidotti2000@gmail.com',
   phone: '+39 3665041324',
   phoneHref: 'tel:+393665041324',
   emailHref: 'mailto:g.guidotti2000@gmail.com',
   bioPrimary:
-    'Frontend Developer with 5+ years of experience (since 2021), currently working as Middle/Senior Frontend Developer at Experis S.r.l. (DXC Technology). Specialized in Angular (v12–v19), TypeScript, Signals, Micro-frontends with Module Federation, RxJS, and Angular Material.',
+    'Frontend Developer with 5+ years of experience (since 2021), currently working as Senior Frontend Developer at Experis S.r.l. (DXC Technology). Specialized in Angular (v12–v19), TypeScript, Signals, Micro-frontends with Module Federation, RxJS, and Angular Material.',
   bioSecondary:
-    'Computer Science student at Università degli Studi di Roma "La Sapienza" based in Rome, Italy. Experienced in leading frontend architecture from scratch, integrating OpenAPI-generated clients, Keycloak JWT authentication, and collaborating across Java/Spring and SQL backends.',
+    'Computer Science student at Università Telematica Pegaso based in Rome, Italy. Experienced in leading frontend architecture from scratch, integrating OpenAPI-generated clients, Keycloak JWT authentication, and collaborating across Java/Spring and SQL backends.',
   projectsIntro:
     'Selected enterprise platforms and architectures delivered across law enforcement, OSInt, energy, banking, and public-sector domains.',
   footerCopyright: 'Gian Carlo Guidotti © 2026',
@@ -68,13 +69,14 @@ export const NAV_LINKS: readonly NavLink[] = [
   { id: 'about', label: 'About', href: '#about' },
   { id: 'experience', label: 'Experience', href: '#experience' },
   { id: 'work', label: 'Projects', href: '#work' },
+  { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
 export const EDUCATION_HIGHLIGHTS: readonly EducationHighlight[] = [
   {
     title: 'B.Sc. in Computer Science',
-    institution: 'Università "La Sapienza"',
-    period: '2023 – Present',
+    institution: 'Università Telematica Pegaso',
+    period: '2026 – Present',
     location: 'Rome, Italy',
     badge: 'DEGREE',
   },
@@ -130,7 +132,7 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
   {
     id: 'experis-dxc',
     organization: 'Experis S.r.l. — DXC Technology',
-    role: 'Middle/Senior Frontend Developer',
+    role: 'Senior Frontend Developer',
     period: 'May 2025 — Present',
     active: true,
     kind: 'work',
@@ -146,87 +148,100 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
     stack: ['Angular 19', 'Signals', 'Module Federation', 'Keycloak', 'OpenAPI', 'QuillJS', 'Leaflet'],
   },
   {
-    id: 'tsi-telsy',
-    organization: 'TSI S.r.l. — Telsy (Consultant)',
-    role: 'Frontend Developer',
-    period: 'Oct 2024 — May 2025',
-    active: false,
-    kind: 'work',
-    summary:
-      'Frontend development on an OSInt platform, handling bugfixing and new feature integration including an automated search reporting system and result templating.',
-    stack: ['Angular 15', 'RxJS', 'Angular Material', 'PrimeNG', 'PrimeFlex', 'NgRx'],
-  },
-  {
-    id: 'tsi-enterprise',
+    id: 'tsi-group',
     organization: 'TSI S.r.l.',
-    role: 'Front-end Developer',
-    period: 'Sep 2024 — Oct 2024',
+    role: 'Frontend Developer → Frontend Team Lead',
+    period: 'Sep 2021 — May 2025',
     active: false,
     kind: 'work',
     summary:
-      'Frontend development on a corporate management suite covering timesheets, employee records, contract generation, and attendance clocking.',
-    stack: ['Angular 16', 'RxJS', 'Angular Material', 'NgRx'],
+      'Grew from intern to Frontend Team Lead across 3+ years of consulting engagements spanning OSInt, energy, banking, public-sector, and corporate management domains.',
+    stack: ['Angular 12–18', 'RxJS', 'NgRx', 'Angular Material', 'PrimeNG', 'Java', 'Spring', 'PostgreSQL'],
+    children: [
+      {
+        id: 'tsi-telsy',
+        organization: 'Telsy (Consultant)',
+        role: 'Frontend Developer',
+        period: 'Oct 2024 — May 2025',
+        active: false,
+        kind: 'work',
+        summary:
+          'OSInt platform: bugfixing and new feature integration including an automated search reporting system and result templating.',
+        stack: ['Angular 15', 'RxJS', 'Angular Material', 'PrimeNG', 'PrimeFlex', 'NgRx'],
+      },
+      {
+        id: 'tsi-enterprise',
+        organization: 'TSI S.r.l.',
+        role: 'Front-end Developer',
+        period: 'Sep 2024 — Oct 2024',
+        active: false,
+        kind: 'work',
+        summary:
+          'Corporate management suite covering timesheets, employee records, contract generation, and attendance clocking.',
+        stack: ['Angular 16', 'RxJS', 'Angular Material', 'NgRx'],
+      },
+      {
+        id: 'tsi-reply-energy',
+        organization: 'Reply (Consultant)',
+        role: 'Frontend Developer',
+        period: 'Jun 2024 — Sep 2024',
+        active: false,
+        kind: 'work',
+        summary:
+          'Greenfield energy-sector apps: a mobile app for national electrical substation management and two coupled energy optimization portals sharing a custom Angular library.',
+        stack: ['Angular 17', 'Angular 18', 'Angular Google Maps', 'Custom Library'],
+      },
+      {
+        id: 'tsi-lead',
+        organization: 'TSI S.r.l.',
+        role: 'Full-stack Developer / Frontend Team Lead',
+        period: 'Jan 2024 — Jun 2024',
+        active: false,
+        kind: 'work',
+        summary:
+          'Internal corporate management platform across Angular, Java, Spring, and MySQL; promoted to Frontend Team Lead.',
+        stack: ['Angular', 'Java', 'Spring', 'MySQL'],
+      },
+      {
+        id: 'tsi-infocamere',
+        organization: 'Infocamere (Consultant)',
+        role: 'Frontend Developer',
+        period: 'Feb 2023 — Dec 2023',
+        active: false,
+        kind: 'work',
+        summary:
+          'Regional business incentive portals for economic operators across Italy, with PostgreSQL inspection and Git/WinSCP release workflows.',
+        stack: ['Angular 12.2', 'Git', 'PostgreSQL', 'DBeaver', 'WinSCP'],
+      },
+      {
+        id: 'tsi-reply-poste',
+        organization: 'Reply (Consultant)',
+        role: 'Frontend Developer',
+        period: 'Dec 2021 — Jan 2023',
+        active: false,
+        kind: 'work',
+        summary:
+          'Poste Italiane in-app customer funnel portals plus micro-frontend/aggregator work in Vue and Vuex.',
+        stack: ['Angular', 'RxJS', 'Vue', 'Vuex'],
+      },
+      {
+        id: 'tsi-internship',
+        organization: 'TSI S.r.l.',
+        role: 'Full-Stack Internship',
+        period: 'Sep 2021 — Dec 2021',
+        active: false,
+        kind: 'work',
+        summary:
+          'Post-training internship building a CRUD management app with Angular, Java Spring Boot & Spring Security, OracleSQL, and email-verified registration.',
+        stack: ['Angular', 'Java', 'Spring Boot', 'Spring Security', 'OracleSQL'],
+      },
+    ],
   },
   {
-    id: 'tsi-reply-energy',
-    organization: 'TSI S.r.l. — Reply (Consultant)',
-    role: 'Frontend Developer',
-    period: 'Jun 2024 — Sep 2024',
-    active: false,
-    kind: 'work',
-    summary:
-      'Greenfield frontend development for energy-sector clients: a mobile app for national electrical substation management and two tightly coupled energy optimization portals sharing a custom Angular library.',
-    stack: ['Angular 17', 'Angular 18', 'Angular Google Maps', 'Custom Library'],
-  },
-  {
-    id: 'tsi-lead',
-    organization: 'TSI S.r.l.',
-    role: 'Full-stack Developer / Frontend Team Lead',
-    period: 'Jan 2024 — Jun 2024',
-    active: false,
-    kind: 'work',
-    summary:
-      'Development and maintenance of an internal corporate management platform across Angular, Java, Spring, and MySQL, taking on the Frontend Team Lead role in the final phases.',
-    stack: ['Angular', 'Java', 'Spring', 'MySQL'],
-  },
-  {
-    id: 'tsi-infocamere',
-    organization: 'TSI S.r.l. — Infocamere (Consultant)',
-    role: 'Frontend Developer',
-    period: 'Feb 2023 — Dec 2023',
-    active: false,
-    kind: 'work',
-    summary:
-      'Development and maintenance of regional business incentive portals for economic operators across Italy, including PostgreSQL data inspection via DBeaver and Git/WinSCP release workflows.',
-    stack: ['Angular 12.2', 'Git', 'PostgreSQL', 'DBeaver', 'WinSCP'],
-  },
-  {
-    id: 'tsi-reply-poste',
-    organization: 'TSI S.r.l. — Reply (Consultant)',
-    role: 'Frontend Developer',
-    period: 'Dec 2021 — Jan 2023',
-    active: false,
-    kind: 'work',
-    summary:
-      'Development and maintenance of Poste Italiane in-app customer funnel portals for initiating and progressing user applications, plus micro-frontend/aggregator work in Vue and Vuex.',
-    stack: ['Angular', 'RxJS', 'Vue', 'Vuex'],
-  },
-  {
-    id: 'tsi-internship',
-    organization: 'TSI S.r.l.',
-    role: 'Full-Stack Internship',
-    period: 'Sep 2021 — Dec 2021',
-    active: false,
-    kind: 'work',
-    summary:
-      'Post-training internship building an autonomous CRUD management application with Angular frontend, Java Spring Boot & Spring Security backend, OracleSQL database, and email-verified registration.',
-    stack: ['Angular', 'Java', 'Spring Boot', 'Spring Security', 'OracleSQL'],
-  },
-  {
-    id: 'sapienza',
-    organization: 'Università degli Studi di Roma "La Sapienza"',
+    id: 'pegaso',
+    organization: 'Università Telematica Pegaso',
     role: 'B.Sc. in Computer Science (Informatica)',
-    period: 'Oct 2023 — Present',
+    period: 'Jan 2026 — Present',
     active: true,
     kind: 'education',
     summary: 'Undergraduate degree in Computer Science in Rome, Italy, pursued alongside full-time engineering work.',

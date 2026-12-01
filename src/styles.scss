@@ -448,6 +448,141 @@ button {
   color: var(--color-text-muted);
 }
 
+/* Grouped timeline children (TSI sub-entries) */
+.timeline-children {
+  margin-block-start: 1.25rem;
+  padding-inline-start: 1.5rem;
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.25rem;
+    inset-block-end: 0.25rem;
+    width: 2px;
+    background-color: var(--color-border-strong);
+  }
+}
+
+.timeline-child {
+  position: relative;
+
+  h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-text-strong);
+  }
+
+  .timeline-summary {
+    font-size: 0.9rem;
+  }
+}
+
+.timeline-child-marker {
+  position: absolute;
+  inset-inline-start: -1.75rem;
+  inset-block-start: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--color-text-subtle);
+  background-color: var(--color-bg);
+}
+
+.has-children > .tag-row {
+  margin-block-end: 0.25rem;
+}
+
+/* Contact section */
+.contact-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: 2rem 1.5rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-strong);
+  }
+}
+
+.contact-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background-color: var(--color-surface-elevated);
+  color: var(--color-accent);
+}
+
+.contact-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  &.copied {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  &.copied .copy-icon {
+    opacity: 1;
+  }
+}
+
+.copy-icon {
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+}
+
+.contact-location {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+/* Footer buttons */
+.footer-links button {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+
+  &:hover,
+  &.copied {
+    color: var(--color-accent);
+  }
+}
+
 @media (min-width: 768px) {
   .bio-columns,
   .status-grid {
@@ -461,6 +596,10 @@ button {
   }
 
   .projects-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .contact-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
