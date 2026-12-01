@@ -1,0 +1,32 @@
+@let item = entry();
+
+<div class="timeline-marker" [class.is-active]="item.active" aria-hidden="true"></div>
+<div class="timeline-header">
+  <div>
+    <h3>{{ item.organization }}</h3>
+    <p class="timeline-role" [class.text-accent]="item.active">{{ item.role }}</p>
+  </div>
+  <span class="timeline-period" [class.is-active]="item.active">{{ item.period }}</span>
+</div>
+
+<p class="timeline-summary">{{ item.summary }}</p>
+
+@if (item.highlights?.length) {
+  <ul class="timeline-highlights">
+    @for (point of item.highlights; track point) {
+      <li>{{ point }}</li>
+    }
+  </ul>
+}
+
+@if (item.stack?.length) {
+  <div appTagList [tags]="item.stack ?? []"></div>
+}
+
+@if (hasChildren()) {
+  <div class="timeline-children">
+    @for (child of item.children; track child.id) {
+      <article appTimelineChild [entry]="child" [style.--i]="($index % 2) + 1"></article>
+    }
+  </div>
+}

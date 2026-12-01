@@ -1,0 +1,18 @@
+@if (showDevBadge) {
+  <p class="dev-env-badge">DEV ENVIRONMENT</p>
+}
+
+<nav aria-label="Primary navigation" class="glass-nav">
+  @for (link of navLinks; track link.id) {
+    <a
+      [href]="link.href"
+      class="nav-link"
+      [class.is-active]="activeSection() === link.id"
+      [attr.aria-current]="activeSection() === link.id ? 'location' : null"
+      (click)="onNavClick(link.id, $event)">
+      {{ link.label }}
+    </a>
+  }
+
+  <button appThemeToggle></button>
+</nav>
