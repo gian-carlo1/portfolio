@@ -131,7 +131,7 @@ test.describe('Mobile', () => {
     await expect.poll(() => scrollY(page)).toBe(await sectionTop(page, 'work'));
 
     // The section number moves from above the heading into the header.
-    await expect(page.locator('.nav-current')).toHaveText(/03\.\s*Projects/);
+    await expect(page.locator('.nav-current')).toHaveText(/03 \/ 04\s*Projects/);
     await expect(page.locator('#work .section-index')).toBeHidden();
   });
 

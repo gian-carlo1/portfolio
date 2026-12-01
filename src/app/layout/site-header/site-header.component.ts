@@ -13,8 +13,9 @@ import { environment } from '../../../environments/environment';
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
 import { ActiveSectionService } from '../../core/services/active-section.service';
 import { NAV_LINKS, PORTFOLIO_PROFILE } from '../../data/portfolio-content';
-import { formatSectionIndex } from '../../shared/section-heading/section-heading.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
+
+const padSectionNumber = (n: number): string => String(n).padStart(2, '0');
 
 /** Floating site header: primary navigation and theme toggle (in a collapsible menu on small screens), and the develop-only badge. */
 @Component({
@@ -45,7 +46,8 @@ export class SiteHeaderComponent {
   /** Numbered section in view, as a 0–1 item list so a change re-runs its enter animation. */
   protected readonly currentSection = computed(() => {
     const i = NAV_LINKS.findIndex((link) => link.id === this.activeSection());
-    return i < 0 ? [] : [{ id: NAV_LINKS[i].id, label: NAV_LINKS[i].label, index: formatSectionIndex(i + 1) }];
+    const index = `${padSectionNumber(i + 1)} / ${padSectionNumber(NAV_LINKS.length)}`;
+    return i < 0 ? [] : [{ id: NAV_LINKS[i].id, label: NAV_LINKS[i].label, index }];
   });
   /** Small-screen menu state; desktop always shows the links. */
   protected readonly menuOpen = signal(false);

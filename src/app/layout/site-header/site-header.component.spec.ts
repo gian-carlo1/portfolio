@@ -53,7 +53,7 @@ describe('SiteHeaderComponent', () => {
 
     service.set('experience');
     fixture.detectChanges();
-    expect(current.querySelector('.section-index')?.textContent).toBe('02.');
+    expect(current.querySelector('.section-index')?.textContent).toBe('02 / 04');
     expect(current.textContent).toContain('Experience');
 
     service.set('home');
