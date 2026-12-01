@@ -53,6 +53,8 @@
   --radius-pill: 9999px;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --header-clearance: 6rem;
+  /* Space below the experience timeline; also how far above the viewport bottom its rail is drawn to. */
+  --experience-end-space: 8rem;
   --reveal-step: 110ms;
   --footer-height: 4.5rem;
 }
@@ -178,7 +180,7 @@ button {
 
 /* Tall sections keep breathing room below their last item, so reading to the end never runs into the next page */
 #experience {
-  padding-block-end: 8rem;
+  padding-block-end: var(--experience-end-space);
 }
 
 /* Last page shares the screen with the footer, so the footer is not a stop of its own */
@@ -977,9 +979,11 @@ button {
       transition: none;
       animation: rail-grow linear both;
       animation-timeline: view();
-      /* Finish once the timeline's end enters the viewport: the section scroller rests with
-         the section bottom at the viewport bottom, so a later end point would never be reached. */
-      animation-range: cover 40vh cover calc(100% - 100vh);
+      /* The rail's tip follows a line --experience-end-space above the viewport bottom. The section
+         scroller rests with the section bottom at the viewport bottom, and #experience pads its end
+         by that same space, so the rail always completes at rest without running ahead of the reader. */
+      animation-range: cover var(--experience-end-space)
+        cover calc(100% - 100vh + var(--experience-end-space));
     }
 
     .hero-inner,
