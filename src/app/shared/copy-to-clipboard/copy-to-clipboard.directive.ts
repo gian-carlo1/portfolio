@@ -2,13 +2,10 @@ import { DestroyRef, Directive, inject, input, signal } from '@angular/core';
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
 import { ClipboardService } from '../../core/services/clipboard.service';
 
-/** How long (ms) the `copied` feedback class stays on after a successful copy. */
+/** How long (ms) the `copied` class stays on. */
 export const COPIED_FEEDBACK_MS = 300;
 
-/**
- * Copies the bound text on click and briefly adds the `copied` class as visual feedback.
- * `<button type="button" [appCopyToClipboard]="profile.email">…</button>`
- */
+/** Copies the bound text on click and briefly adds the `copied` class. */
 @Directive({
   selector: '[appCopyToClipboard]',
   host: {

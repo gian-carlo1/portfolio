@@ -1,10 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ICON_PATHS, IconName } from './icon-paths';
 
-/**
- * Decorative inline SVG icon. Applied to an `<svg>` so callers keep control of its class and size:
- * `<svg appIcon="email" class="btn-icon" width="18" height="18"></svg>`.
- */
+/** Decorative inline SVG icon: `<svg appIcon="email" class="btn-icon" width="18" height="18"></svg>`. */
 @Component({
   selector: 'svg[appIcon]',
   template: `<svg:path fill="currentColor" [attr.d]="path()" />`,

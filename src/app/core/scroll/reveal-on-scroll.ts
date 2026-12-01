@@ -1,8 +1,6 @@
 /**
- * Reveals each matching element once, the first time it scrolls into view, by adding `is-inview`.
- * Marks `<html>` with `reveal-ready` so the hidden-until-revealed styles only apply when JS runs.
- *
- * Browser-only: call inside `afterNextRender`. Returns a cleanup function.
+ * Adds `is-inview` to each element on first view, and `reveal-ready` to `<html>`.
+ * Browser-only (call in `afterNextRender`); returns a cleanup function.
  */
 export function observeReveals(doc: Document, selector: string): () => void {
   const view = doc.defaultView;

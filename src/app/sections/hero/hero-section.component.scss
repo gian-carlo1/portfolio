@@ -1,4 +1,4 @@
-/* Class-qualified so this keeps precedence over the global `.hero-section` rules, as before the split. */
+/* Class-qualified to outrank the global `.hero-section` rules. */
 :host(.hero-section) {
   position: relative;
   min-height: 100vh;
@@ -48,7 +48,12 @@
 .conic-spin {
   position: absolute;
   inset: -1000%;
-  background: conic-gradient(from 90deg at 50% 50%, var(--color-accent) 0%, var(--color-accent-dim) 50%, var(--color-accent) 100%);
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    var(--color-accent) 0%,
+    var(--color-accent-dim) 50%,
+    var(--color-accent) 100%
+  );
   animation: spin-border 3s linear infinite;
 }
 

@@ -9,7 +9,8 @@
       class="nav-link"
       [class.is-active]="activeSection() === link.id"
       [attr.aria-current]="activeSection() === link.id ? 'location' : null"
-      (click)="onNavClick(link.id, $event)">
+      (click)="onNavClick(link.id, $event)"
+    >
       {{ link.label }}
     </a>
   }

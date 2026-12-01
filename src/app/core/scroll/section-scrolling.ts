@@ -5,11 +5,8 @@ const SECTION_SCROLL_MEDIA =
   '(hover: hover) and (pointer: fine) and (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)';
 
 /**
- * Eased, deliberate section-to-section scrolling for mouse/trackpad users on larger screens.
- * Touch devices and reduced-motion users keep native scrolling with CSS snap.
- * The scroller is created and destroyed as the media query starts or stops matching.
- *
- * Browser-only: call inside `afterNextRender`. Returns a cleanup function.
+ * Runs the section scroller while the media query matches; others keep native CSS snap.
+ * Browser-only (call in `afterNextRender`); returns a cleanup function.
  */
 export function enableSectionScrolling(doc: Document, sectionSelector = 'main > section[id]'): () => void {
   const view = doc.defaultView;

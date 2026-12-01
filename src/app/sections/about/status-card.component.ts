@@ -8,7 +8,7 @@ export interface StatusItem {
   readonly value: string;
 }
 
-/** Icon + label/value card, e.g. "Working at …": `<article appStatusCard [item]="item"></article>`. */
+/** Icon + label/value card: `<article appStatusCard [item]="item"></article>`. */
 @Component({
   selector: 'article[appStatusCard]',
   imports: [IconComponent],

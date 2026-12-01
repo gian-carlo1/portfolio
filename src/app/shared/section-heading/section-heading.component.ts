@@ -5,10 +5,7 @@ export function formatSectionIndex(index: number): string {
   return `${String(index).padStart(2, '0')}.`;
 }
 
-/**
- * Numbered section heading. The `<h2>` is projected so its id stays next to the section's `aria-labelledby`:
- * `<div appSectionHeading [index]="1"><h2 id="about-heading">About me</h2></div>`
- */
+/** Numbered section heading; the `<h2>` is projected so its id stays by the section's `aria-labelledby`. */
 @Component({
   selector: 'div[appSectionHeading]',
   template: `

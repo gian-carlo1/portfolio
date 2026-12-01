@@ -12,6 +12,8 @@ Closes #
 
 ## Verification Checklist
 
+- [ ] `npm run format:check` (Prettier) passes
+- [ ] Comments are one line (two only if absolutely necessary)
 - [ ] `npm run build` (`ng build --configuration production`) passes within bundle budgets
 - [ ] `npm test` (`ng test --watch=false`) passes
 - [ ] `npx playwright test` (E2E & `@axe-core/playwright` accessibility) passes

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TimelineEntry } from '../../data/portfolio-content';
 import { TagListComponent } from '../../shared/tag-list/tag-list.component';
 
-/** A nested engagement under a timeline entry: `<article appTimelineChild [entry]="child"></article>`. */
+/** Nested timeline engagement: `<article appTimelineChild [entry]="child"></article>`. */
 @Component({
   selector: 'article[appTimelineChild]',
   imports: [TagListComponent],

@@ -221,8 +221,7 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
         period: 'Dec 2021 — Jan 2023',
         active: false,
         kind: 'work',
-        summary:
-          'Poste Italiane in-app customer funnel portals plus micro-frontend/aggregator work in Vue and Vuex.',
+        summary: 'Poste Italiane in-app customer funnel portals plus micro-frontend/aggregator work in Vue and Vuex.',
         stack: ['Angular', 'RxJS', 'Vue', 'Vuex'],
       },
       {

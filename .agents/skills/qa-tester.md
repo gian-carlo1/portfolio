@@ -15,6 +15,9 @@ Use this skill when writing or running unit, E2E, and accessibility tests, or wh
 
 Always run checks in this exact order:
 
+0. **Formatting:**
+   `npm run format:check`
+   - Verifies every file matches the Prettier config. Fix with `npm run format`.
 1. **Production Build & Budgets:**
    `npm run build` (`ng build --configuration production`)
    - Verifies strict TypeScript, AOT compilation, `@angular/ssr` prerendering, and bundle size budgets.

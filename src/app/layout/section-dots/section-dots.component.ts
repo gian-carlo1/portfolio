@@ -3,10 +3,7 @@ import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
 import { ActiveSectionService } from '../../core/services/active-section.service';
 import { SECTION_DOTS } from '../../data/portfolio-content';
 
-/**
- * Decorative section position indicator (wide screens). Hidden from assistive tech and the tab order;
- * the primary navigation provides the same links accessibly.
- */
+/** Decorative section indicator, hidden from assistive tech; the primary nav has the same links. */
 @Component({
   selector: 'div[appSectionDots]',
   template: `
@@ -16,7 +13,8 @@ import { SECTION_DOTS } from '../../data/portfolio-content';
         class="section-dot"
         tabindex="-1"
         [class.is-active]="activeSection() === dot.id"
-        (click)="onDotClick(dot.id, $event)">
+        (click)="onDotClick(dot.id, $event)"
+      >
         <span class="section-dot-label">{{ dot.label }}</span>
       </a>
     }
