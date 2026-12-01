@@ -39,4 +39,10 @@
     <span class="nav-menu-icon" aria-hidden="true"></span>
     <span class="visually-hidden">Menu</span>
   </button>
+
+  <div class="nav-progress" aria-hidden="true">
+    @for (section of progressSections; track section.id; let i = $index) {
+      <span class="nav-progress-step" [class.is-reached]="i <= activeIndex()"></span>
+    }
+  </div>
 </nav>

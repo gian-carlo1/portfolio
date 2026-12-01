@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   Injector,
@@ -11,7 +12,7 @@ import {
 import { environment } from '../../../environments/environment';
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
 import { ActiveSectionService } from '../../core/services/active-section.service';
-import { NAV_LINKS, PORTFOLIO_PROFILE } from '../../data/portfolio-content';
+import { NAV_LINKS, PORTFOLIO_PROFILE, SECTION_DOTS } from '../../data/portfolio-content';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 
 /** Floating site header: primary navigation (a collapsible menu on small screens), theme toggle, and the develop-only badge. */
@@ -40,6 +41,9 @@ export class SiteHeaderComponent {
   protected readonly initials = PORTFOLIO_PROFILE.initials;
   protected readonly navLinks = NAV_LINKS;
   protected readonly activeSection = this.activeSectionService.activeSection;
+  /** Decorative progress line for screens without the side dots; the links carry the same state. */
+  protected readonly progressSections = SECTION_DOTS;
+  protected readonly activeIndex = computed(() => SECTION_DOTS.findIndex((s) => s.id === this.activeSection()));
   /** Small-screen menu state; desktop always shows the links. */
   protected readonly menuOpen = signal(false);
 

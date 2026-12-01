@@ -9,6 +9,8 @@ export interface ContactItem {
   readonly value: string;
   /** Accessible name of the copy button; when omitted the value is shown as plain text. */
   readonly copyLabel?: string;
+  /** `mailto:`/`tel:` link that replaces the copy button on touch-only devices. */
+  readonly href?: string;
 }
 
 /** Contact method card: `<article appContactCard [item]="item"></article>`. */
@@ -21,10 +23,19 @@ export interface ContactItem {
     </div>
     <h3>{{ item().label }}</h3>
     @if (item().copyLabel; as copyLabel) {
-      <button type="button" class="contact-value" [appCopyToClipboard]="item().value" [attr.aria-label]="copyLabel">
+      <button
+        type="button"
+        class="contact-value"
+        [class.pointer-only]="!!item().href"
+        [appCopyToClipboard]="item().value"
+        [attr.aria-label]="copyLabel"
+      >
         {{ item().value }}
         <svg appIcon="copy" class="copy-icon" width="16" height="16"></svg>
       </button>
+      @if (item().href; as href) {
+        <a class="contact-value touch-only" [href]="href">{{ item().value }}</a>
+      }
     } @else {
       <p class="contact-location">{{ item().value }}</p>
     }

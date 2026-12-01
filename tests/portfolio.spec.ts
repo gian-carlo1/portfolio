@@ -73,6 +73,10 @@ test.describe('Gian Carlo Guidotti Portfolio', () => {
       .first()
       .evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(pillBg).toBe('rgba(0, 0, 0, 0)');
+
+    // Mouse users copy contact details; the call/email links are for touch screens.
+    await expect(page.locator('.hero-actions').getByRole('button', { name: 'Copy email address' })).toBeVisible();
+    await expect(page.locator('.hero-actions').getByRole('link', { name: 'Email' })).toHaveCount(0);
   });
 });
 
@@ -123,6 +127,21 @@ test.describe('Mobile', () => {
     await nav.getByRole('link', { name: 'Projects' }).click();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect.poll(() => scrollY(page)).toBe(await sectionTop(page, 'work'));
+  });
+
+  test('touch screens get call and email links, and the browser bar follows the theme', async ({ page }) => {
+    await page.goto('/');
+    const hero = page.locator('.hero-actions');
+
+    await expect(hero.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);
+    await expect(hero.getByRole('link', { name: /^Call / })).toHaveAttribute('href', /^tel:\+\d+$/);
+    await expect(hero.getByRole('button', { name: /^Copy / })).toHaveCount(0);
+    await expect(page.locator('#contact a[href^="tel:"]')).toBeVisible();
+
+    const themeColor = page.locator('meta[name="theme-color"]');
+    await page.locator('.theme-toggle').click();
+    const theme = await page.locator('html').getAttribute('data-theme');
+    await expect(themeColor).toHaveAttribute('content', theme === 'dark' ? '#13111c' : '#faf9f6');
   });
 
   test('a swipe changes one section; a short pull springs back', async ({ page, context }) => {

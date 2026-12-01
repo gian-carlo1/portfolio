@@ -66,8 +66,41 @@
 }
 
 .nav-brand,
-.nav-menu-toggle {
+.nav-menu-toggle,
+.nav-progress {
   display: none;
+}
+
+/* Below the side dots' breakpoint, the bar's bottom edge shows section progress instead. */
+@media (max-width: 1099.98px) {
+  .glass-nav {
+    position: relative;
+  }
+
+  .nav-progress {
+    position: absolute;
+    inset-inline: 1rem;
+    inset-block-end: -1px;
+    display: flex;
+    gap: 0.3rem;
+    height: 3px;
+    transition: opacity 0.2s ease;
+  }
+
+  .nav-progress-step {
+    flex: 1;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-border-strong);
+    transition: background-color 0.4s ease;
+
+    &.is-reached {
+      background-color: var(--color-accent);
+    }
+  }
+
+  .is-open .nav-progress {
+    opacity: 0;
+  }
 }
 
 /* Small screens: brand, theme toggle and menu button on one bar; links drop down below it. */
