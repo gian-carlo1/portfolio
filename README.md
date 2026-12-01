@@ -1,6 +1,10 @@
 # Portfolio Web App
 
-AI-integrated personal CV portfolio built with **Angular** (`@angular/ssr` with prerendering), **Playwright** + **axe-core** for E2E & accessibility testing, and **Cloudflare Workers** for preview & production hosting.
+AI-integrated personal CV portfolio built with **Angular** (`@angular/ssr` with prerendering), **Playwright** + **axe-core** for E2E & accessibility testing, and **Cloudflare Workers** for hosting (production worker follows `main`, develop worker follows `develop`).
+
+## Branch Flow
+
+`feat/*` / `fix/*` → merged into `develop` (no PR, after confirmation) → PR from `develop` into `main` (on request). See [`AGENTS.md`](AGENTS.md#branch-workflow).
 
 ## Architecture & Agentic Workflow
 
@@ -8,7 +12,7 @@ AI-integrated personal CV portfolio built with **Angular** (`@angular/ssr` with 
 - **`.agents/rules/architecture.md`**: Stack rules, Angular SSR guardrails, design tokens, and performance/SEO budgets.
 - **`.agents/skills/`**: Role-specific instructions (`feature-dev.md`, `qa-tester.md`, `pr-auditor.md`).
 - **`.github/workflows/`**:
-  - `ai-implement.yml`: Issue-to-PR automation triggered by the `ai-task` label.
+  - `ai-implement.yml`: Issue-to-feature-branch automation triggered by the `ai-task` label.
   - `pr-verify.yml`: Runs `ng build --configuration production`, `ng test --watch=false`, `npx playwright test`, and PR audit checks.
 
 ## Local Development
@@ -26,4 +30,5 @@ npx playwright install --with-deps chromium
 - `npm run build` — Production build with bundle budgets (`ng build --configuration production`)
 - `npm test` — Run unit tests (`ng test --watch=false`)
 - `npm run test:e2e` — Run Playwright E2E and axe-core accessibility tests (`npx playwright test`)
+- `npm run build:develop` — Production build for the develop worker, with the "DEV ENVIRONMENT" badge (`ng build --configuration production,develop`)
 - `npm run preview:cf` — Preview the production build locally via Cloudflare Wrangler (`npx wrangler dev`)

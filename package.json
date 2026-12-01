@@ -6,11 +6,13 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build --configuration production",
+    "build:develop": "ng build --configuration production,develop",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false --browsers=ChromeHeadless",
     "test:e2e": "playwright test",
     "preview:cf": "wrangler dev",
-    "deploy:cf": "wrangler deploy"
+    "deploy:cf": "wrangler deploy",
+    "deploy:cf:develop": "wrangler deploy --env develop"
   },
   "dependencies": {
     "@angular/common": "^22.3.0",

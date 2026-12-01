@@ -40,6 +40,9 @@ test.describe('Gian Carlo Guidotti Portfolio', () => {
     await expect(page.getByText('Experis S.r.l. — DXC Technology').first()).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Sports Illicit Reporting Portal' })).toBeVisible();
 
+    // The DEV ENVIRONMENT badge belongs to the develop worker build only.
+    await expect(page.getByText('DEV ENVIRONMENT')).toHaveCount(0);
+
     expect(errors).toEqual([]);
   });
 
