@@ -46,6 +46,8 @@ There are no Worker preview deployments. Two Workers build from Git:
 
 The badge is controlled at build time by `src/environments/environment*.ts` through the `develop` configuration in `angular.json`. Never enable it in the default `environment.ts`.
 
+Each Worker has **non-production branch builds disabled** in its Cloudflare build settings. Each one builds only its own branch. If that setting is turned back on, the Worker runs `npx wrangler preview` on every other branch. That fails on purpose, because `wrangler.jsonc` has no `previews` block. Do not add a `previews` block to make such a check pass. Turn the setting off instead.
+
 ## Repository Agent Structure
 
 Read the relevant rule and skill files before starting work:
