@@ -3,7 +3,7 @@ import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { CopyToClipboardDirective } from '../../shared/copy-to-clipboard/copy-to-clipboard.directive';
 import { IconComponent } from '../../shared/icon/icon.component';
 
-/** Site footer with copyright, quick copy-to-clipboard contact buttons, and tech credits. */
+/** Site footer with copyright and quick copy-to-clipboard contact buttons. */
 @Component({
   selector: 'footer[appSiteFooter]',
   imports: [CopyToClipboardDirective, IconComponent],
@@ -19,8 +19,6 @@ import { IconComponent } from '../../shared/icon/icon.component';
           <svg appIcon="phone" width="18" height="18"></svg>
         </button>
       </div>
-
-      <p class="footer-tech">{{ profile.footerTech }}</p>
     </div>
   `,
   styleUrl: './site-footer.component.scss',
