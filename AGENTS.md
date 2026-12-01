@@ -4,13 +4,47 @@ Universal repository instructions for all AI coding agents (local CLI/IDE agents
 
 ## Hard Rules (Non-Negotiable)
 
-1. **Never commit directly to `main`.** Always create and work on a `feat/*` or `fix/*` branch, and open a Pull Request targeting `main`.
-2. **Never force-push or deploy to production directly.** Production deployment is handled deterministically by Cloudflare Workers/Pages when a PR is approved and merged into `main`.
-3. **Run verification before opening a PR:**
+1. **All work happens on a `feat/*` or `fix/*` branch created from `develop`.** Commit and push that branch after every verified change.
+2. **Never commit or push directly to `develop` or `main`.** No commits authored on those branches, no cherry-picks, no force-pushes, no deploying by hand.
+3. **`develop` only receives merges from `feat/*` / `fix/*` branches, and only after the user confirms.** No PR is needed. Merge with `--no-ff` and push `develop` (see [Branch Workflow](#branch-workflow)).
+4. **`main` only receives Pull Requests from `develop`, and only when the user asks for one.** Never open a PR to `main` from a `feat/*` or `fix/*` branch. Never open one on your own initiative.
+5. **Run verification before merging into `develop` and before opening a PR to `main`:**
    - `npm run build` (`ng build --configuration production`)
    - `npm test` (`ng test --watch=false`)
    - `npx playwright test` (E2E & accessibility checks)
-4. **Enforce SSR-safe Angular code:** Never access `window`, `document`, `localStorage`, or `sessionStorage` directly in component constructors or `ngOnInit`. Wrap browser-only DOM code in `afterNextRender()` or guard it with `isPlatformBrowser(this.platformId)`.
+6. **Enforce SSR-safe Angular code:** Never access `window`, `document`, `localStorage`, or `sessionStorage` directly in component constructors or `ngOnInit`. Wrap browser-only DOM code in `afterNextRender()` or guard it with `isPlatformBrowser(this.platformId)`.
+
+## Branch Workflow
+
+```
+feat/* or fix/*  ──(user confirms, merge --no-ff)──▶  develop  ──(PR on request)──▶  main
+                                                  develop worker                 production worker
+```
+
+1. **Start:** `git fetch origin && git switch -c feat/<short-name> origin/develop`
+2. **Work:** commit and push the feature branch (`git push -u origin feat/<short-name>`) after each verified change.
+3. **Merge to `develop`. Only after the user confirms:**
+   ```bash
+   git fetch origin
+   git switch develop && git merge --ff-only origin/develop
+   git merge --no-ff feat/<short-name>
+   npm run build && npm test && npx playwright test
+   git push origin develop
+   git switch feat/<short-name>
+   ```
+   If the merge conflicts, stop and resolve it on the feature branch: merge `origin/develop` into the feature branch, verify, push, then retry.
+4. **Release to `main`. Only when the user asks:** `gh pr create --base main --head develop --title "<release title>" --body "<filled .github/pull_request_template.md>"`. The user reviews and merges it on GitHub.
+
+## Cloudflare Environments
+
+There are no Worker preview deployments. Two Workers build from Git:
+
+| Worker | Branch | Build command | Deploy command | Notes |
+| --- | --- | --- | --- | --- |
+| `portfolio` (production) | `main` | `npm run build` | `npx wrangler deploy` | |
+| `portfolio-develop` (develop) | `develop` | `npm run build:develop` | `npx wrangler deploy --env develop` | Shows a "DEV ENVIRONMENT" badge, top right |
+
+The badge is controlled at build time by `src/environments/environment*.ts` through the `develop` configuration in `angular.json`. Never enable it in the default `environment.ts`.
 
 ## Repository Agent Structure
 
@@ -47,5 +81,5 @@ Official skill packs loaded from upstream repositories via `npx skills add`. Rea
 - **Framework:** Angular 22 (Standalone Components, Signals, strict TypeScript)
 - **UI Library:** Bootstrap 6 (`bootstrap@^6.0.0-alpha.2`) — CSS token maps, theme classes, utility API
 - **Rendering & SEO:** `@angular/ssr` with `RenderMode.Prerender` and `"platform": "neutral"` for Cloudflare edge compatibility
-- **Hosting & Previews:** Cloudflare (`wrangler.jsonc`, assets at `dist/portfolio/browser`)
+- **Hosting:** Cloudflare Workers. Production follows `main` and develop follows `develop` (`wrangler.jsonc` with `env.develop`; assets at `dist/portfolio/browser`).
 - **Testing:** Angular unit tests (`ng test --watch=false`) + Playwright E2E & `@axe-core/playwright` accessibility checks (`tests/`)

@@ -1,4 +1,8 @@
 <header class="floating-header">
+  @if (showDevBadge) {
+    <p class="dev-env-badge">DEV ENVIRONMENT</p>
+  }
+
   <nav aria-label="Primary navigation" class="glass-nav">
     @for (link of navLinks; track link.id) {
       <a

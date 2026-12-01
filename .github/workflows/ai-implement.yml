@@ -19,6 +19,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: develop
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -40,10 +41,11 @@ jobs:
           prompt: |
             You are the Feature Developer Agent for this repository.
             1. Read AGENTS.md, .agents/rules/architecture.md, and .agents/skills/feature-dev.md.
-            2. Create a new feat/* branch from main (never commit to main).
+            2. Create a new feat/* branch from develop (never commit or push to develop or main).
             3. Implement the requested feature or change described in GitHub Issue #${{ github.event.issue.number }}:
                Title: ${{ github.event.issue.title }}
                Body: ${{ github.event.issue.body }}
             4. Add or update unit tests (*.spec.ts) and Playwright E2E/accessibility tests (tests/).
             5. Run `npm run build`, `npm test`, and `npx playwright test` and ensure all pass.
-            6. Commit your changes, push the feat/* branch, and open a Pull Request targeting main using `.github/pull_request_template.md`.
+            6. Commit your changes and push the feat/* branch. Do NOT merge into develop and do NOT open a Pull Request.
+            7. Comment on Issue #${{ github.event.issue.number }} with the branch name and verification results, and ask the maintainer to confirm the merge into develop.

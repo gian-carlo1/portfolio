@@ -1,5 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // Production worker — deployed from `main` with `npx wrangler deploy`.
   "name": "portfolio",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -8,8 +9,15 @@
     "directory": "./dist/portfolio/browser",
     "binding": "ASSETS"
   },
-  "previews": {},
   "observability": {
     "enabled": true
+  },
+  "env": {
+    // Develop worker — deployed from `develop` with `npx wrangler deploy --env develop`.
+    // Build it with `npm run build:develop` so the "DEV ENVIRONMENT" badge is included.
+    // `name` must match the develop worker's name in the Cloudflare dashboard.
+    "develop": {
+      "name": "portfolio-develop"
+    }
   }
 }

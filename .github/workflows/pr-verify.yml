@@ -9,6 +9,19 @@ permissions:
   pull-requests: write
 
 jobs:
+  branch-flow:
+    name: Enforce develop → main flow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require develop as the PR source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD_REF" != "develop" ]; then
+            echo "::error::Pull requests into main must come from develop (got: $HEAD_REF)."
+            exit 1
+          fi
+
   build-and-test:
     name: Build, Unit & Playwright E2E/A11y
     runs-on: ubuntu-latest
