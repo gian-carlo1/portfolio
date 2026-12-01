@@ -265,7 +265,7 @@ Components that live in a subdirectory (`scss/buttons/`, `scss/forms/`, `scss/he
 
 ## In your own project
 
-The same pattern works for your own components on top of Bootstrap. In `custom.scss`, `@use` the pieces you need and follow Steps 2-6 unchanged:
+The same pattern works for your own components on top of Bootstrap. In `custom.scss`, `@use` the pieces you need and follow Steps 2–6 unchanged:
 
 ```scss
 @use "bootstrap/scss/config" as *;
