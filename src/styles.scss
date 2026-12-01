@@ -974,16 +974,27 @@ button {
 /* Scroll-linked polish where supported: rail grows with scroll, pages recede as they leave */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    #experience {
+      view-timeline-name: --experience;
+    }
+
     .reveal-ready .timeline::before,
     .reveal-ready .timeline.is-inview::before {
       transition: none;
-      animation: rail-grow linear both;
-      animation-timeline: view();
-      /* The rail's tip follows a line --experience-end-space above the viewport bottom. The section
-         scroller rests with the section bottom at the viewport bottom, and #experience pads its end
-         by that same space, so the rail always completes at rest without running ahead of the reader. */
-      animation-range: cover var(--experience-end-space)
-        cover calc(100% - 100vh + var(--experience-end-space));
+      /* rail-grow: the tip follows a line --experience-end-space above the viewport bottom. The
+         section scroller rests with the section bottom at the viewport bottom, and #experience pads
+         its end by that same space, so the rail always completes at rest.
+         rail-lag multiplies that scale (composited with add): 1/3 with the section's top at the
+         viewport top, easing up to 1 with its bottom at the viewport bottom, so the rail starts
+         shorter but still ends in the same place. */
+      animation:
+        rail-grow linear both,
+        rail-lag linear both;
+      animation-composition: replace, add;
+      animation-timeline: view(), --experience;
+      animation-range:
+        cover var(--experience-end-space) cover calc(100% - 100vh + var(--experience-end-space)),
+        contain 0% contain 100%;
     }
 
     .hero-inner,
@@ -998,6 +1009,15 @@ button {
 @keyframes rail-grow {
   from {
     transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rail-lag {
+  from {
+    transform: scaleY(calc(1 / 3));
   }
   to {
     transform: scaleY(1);
