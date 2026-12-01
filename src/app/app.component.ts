@@ -115,7 +115,7 @@ export class AppComponent {
           setTimeout(() => {
             button.classList.remove('copied');
             this.copyTimeouts.delete(button);
-          }, 1500)
+          }, 300)
         );
       },
       () => {
