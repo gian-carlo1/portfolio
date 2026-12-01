@@ -9,10 +9,12 @@ Universal repository instructions for all AI coding agents (local CLI/IDE agents
 3. **`develop` only receives merges from `feat/*` / `fix/*` branches, and only after the user confirms.** No PR is needed. Merge with `--no-ff`, push `develop`, then delete the merged branch locally and on `origin` (see [Branch Workflow](#branch-workflow)).
 4. **`main` only receives Pull Requests from `develop`, and only when the user asks for one.** Never open a PR to `main` from a `feat/*` or `fix/*` branch. Never open one on your own initiative.
 5. **Run verification before merging into `develop` and before opening a PR to `main`:**
+   - `npm run format:check` (Prettier)
    - `npm run build` (`ng build --configuration production`)
    - `npm test` (`ng test --watch=false`)
    - `npx playwright test` (E2E & accessibility checks)
 6. **Enforce SSR-safe Angular code:** Never access `window`, `document`, `localStorage`, or `sessionStorage` directly in component constructors or `ngOnInit`. Wrap browser-only DOM code in `afterNextRender()` or guard it with `isPlatformBrowser(this.platformId)`.
+7. **Keep comments short and format with Prettier.** A comment is one line, two only if absolutely necessary. Run `npm run format` before every commit. Prettier is the only formatter (see [Code Style & Comments](.agents/rules/architecture.md#6-code-style--comments)).
 
 ## Branch Workflow
 
@@ -28,7 +30,7 @@ feat/* or fix/*  ──(user confirms, merge --no-ff)──▶  develop  ──(
    git fetch origin
    git switch develop && git merge --ff-only origin/develop
    git merge --no-ff feat/<short-name>
-   npm run build && npm test && npx playwright test
+   npm run format:check && npm run build && npm test && npx playwright test
    git push origin develop
    git branch -d feat/<short-name>
    git push origin --delete feat/<short-name>

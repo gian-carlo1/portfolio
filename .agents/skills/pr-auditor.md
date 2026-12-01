@@ -35,8 +35,12 @@ Use this skill when reviewing a Pull Request diff or auditing repository hygiene
    - Verify `.visually-hidden` text or `aria-label` on icon-only controls.
    - Verify visible focus indicators (`.focus-ring`) on interactive elements.
    - Ensure state is not signaled through color alone.
-5. **Branch Flow:**
+5. **Code Style & Comments:**
+   - `npm run format:check` passes. Flag formatting changes inside `.agents/skills/*/` (vendored, hash-locked).
+   - Flag comments longer than one line (two only if absolutely necessary), comments that restate the code, and multi-line doc blocks.
+   - Flag changes to `.prettierrc.json` / `.prettierignore`, or a new formatter, that the user did not ask for.
+6. **Branch Flow:**
    - PRs targeting `main` must come from `develop`. Flag a PR from any other head branch.
    - Flag any change that enables the "DEV ENVIRONMENT" badge in the default `src/environments/environment.ts`.
-6. **PR Metadata:**
+7. **PR Metadata:**
    - Ensure the PR description clearly summarizes the change, lists affected routes/components, and includes build/test/a11y results.

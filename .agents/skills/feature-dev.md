@@ -27,10 +27,12 @@ Use this skill when implementing new features, UI components, pages, or bug fixe
    - Keep semantic HTML, keyboard navigation, ARIA attributes, and image `alt` texts intact. Use Bootstrap's `.visually-hidden` for accessible names on icon-only controls.
    - For custom interactive widgets, consider Angular ARIA headless components (see `angular-developer/references/angular-aria.md`).
    - Update `src/app/app.routes.ts` and `src/app/app.routes.server.ts` (`RenderMode.Prerender`) if adding new routes.
+   - Keep comments to one line (two only if absolutely necessary), explaining why rather than what. See [`architecture.md` → Code Style & Comments](../rules/architecture.md#6-code-style--comments).
 3. **Test:**
    - Add or update unit tests (`*.spec.ts`) alongside modified components/services.
    - Add or update Playwright E2E and `@axe-core/playwright` accessibility tests in `tests/`.
 4. **Verify Locally:**
+   - Run `npm run format` (Prettier), then confirm `npm run format:check` passes.
    - Run `npm run build` (must pass bundle size budgets and AOT/SSR prerender).
    - Run `npm test` (`ng test --watch=false`).
    - Run `npx playwright test`.
