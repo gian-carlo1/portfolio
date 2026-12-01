@@ -49,6 +49,8 @@
   --radius-md: 0.625rem;
   --radius-lg: 1rem;
   --radius-pill: 9999px;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --header-clearance: 5.5rem;
 }
 
 *,
@@ -59,7 +61,14 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
+  /* Gentle snapping on touch / short screens so long sections stay freely scrollable. */
+  scroll-snap-type: y proximity;
+}
+
+@media (min-width: 768px) and (min-height: 640px) {
+  html {
+    scroll-snap-type: y mandatory;
+  }
 }
 
 html,
@@ -110,8 +119,31 @@ button {
   padding-inline: 1.25rem;
 }
 
+/* Full-viewport sections that snap into place */
+.hero-section,
 .section-block {
-  padding-block: 4rem;
+  scroll-snap-align: start;
+}
+
+.hero-section {
+  min-height: 100svh;
+}
+
+.site-footer {
+  scroll-snap-align: end;
+}
+
+.section-block {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--header-clearance) 3rem;
+
+  > .portfolio-container {
+    width: 100%;
+  }
 }
 
 .section-heading {
@@ -691,9 +723,73 @@ button {
   }
 }
 
+/*
+ * Reveal motion: a short, staggered fade-up. Hidden states only apply once JS
+ * has marked the page ready, so prerendered HTML is always fully visible.
+ */
+.hero-section .reveal {
+  animation: reveal-up 0.8s var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 100ms);
+}
+
+.reveal-ready .section-block .reveal {
+  opacity: 0;
+  transform: translate3d(0, 1.5rem, 0);
+  transition:
+    opacity 0.7s var(--ease-out-soft) calc(var(--i, 0) * 80ms),
+    transform 0.7s var(--ease-out-soft) calc(var(--i, 0) * 80ms),
+    border-color 0.25s ease;
+}
+
+.reveal-ready .section-block.is-inview .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* Timeline rail draws downward as the section comes in */
+.reveal-ready .timeline::before {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.2s var(--ease-out-soft) 0.15s;
+}
+
+.reveal-ready .is-inview .timeline::before {
+  transform: none;
+}
+
+.hero-section .scroll-down {
+  animation: reveal-fade 0.8s ease 0.9s both, bounce-arrow 1.4s infinite;
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .reveal,
+  .reveal-ready .section-block .reveal,
+  .reveal-ready .timeline::before {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
 
   *,

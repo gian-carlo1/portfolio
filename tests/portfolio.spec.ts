@@ -2,10 +2,19 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-/** Waits until no CSS transitions are running so axe samples final, not interpolated, colors. */
+/**
+ * Waits until no CSS transitions or finite CSS animations (e.g. the hero reveal) are running,
+ * so axe samples final, not interpolated, colors. Infinite decorative loops are ignored.
+ */
 async function waitForTransitionsToSettle(page: Page): Promise<void> {
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => !(animation instanceof CSSTransition))
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState === 'finished' ||
+          (!(animation instanceof CSSTransition) && animation.effect?.getTiming().iterations === Infinity)
+      )
   );
 }
 

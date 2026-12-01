@@ -197,7 +197,6 @@
 .scroll-down {
   margin-block-start: 1.5rem;
   color: var(--color-text-subtle);
-  animation: bounce-arrow 1.4s infinite;
 
   @media (hover: hover) {
     &:hover {

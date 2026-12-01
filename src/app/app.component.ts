@@ -62,6 +62,21 @@ export class AppComponent {
         );
 
         sections.forEach((section) => observer.observe(section));
+
+        // Reveal each section's content once, the first time it scrolls into view.
+        const revealObserver = new IntersectionObserver(
+          (entries, obs) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-inview');
+                obs.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -15% 0px', threshold: 0.05 }
+        );
+        this.document.documentElement.classList.add('reveal-ready');
+        sections.forEach((section) => revealObserver.observe(section));
       }
     });
   }
