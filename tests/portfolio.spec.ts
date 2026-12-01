@@ -1,6 +1,6 @@
 import { test, expect, devices } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import type { CDPSession, Page } from '@playwright/test';
+import type { CDPSession, Locator, Page } from '@playwright/test';
 
 /** Waits for finite CSS transitions/animations to end, so axe samples final colors. */
 async function waitForTransitionsToSettle(page: Page): Promise<void> {
@@ -77,6 +77,34 @@ test.describe('Gian Carlo Guidotti Portfolio', () => {
     // Mouse users copy contact details; the call/email links are for touch screens.
     await expect(page.locator('.hero-actions').getByRole('button', { name: 'Copy email address' })).toBeVisible();
     await expect(page.locator('.hero-actions').getByRole('link', { name: 'Email' })).toHaveCount(0);
+  });
+
+  test('chips highlight on hover without waiting for their reveal delay', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+    const fill = (chip: Locator) => chip.evaluate((el) => getComputedStyle(el).backgroundColor);
+    // Points at the chip where it rests; `hover()` would scroll and fight the section scroller.
+    const pointAt = async (chip: Locator) => {
+      const box = (await chip.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    };
+
+    await nav.getByRole('link', { name: 'About' }).click();
+    await expect(page.locator('.skills-card')).toHaveClass(/is-inview/);
+    const pill = page.locator('.skill-pill').first();
+    await expect(pill).toHaveCSS('opacity', '1', { timeout: 5000 });
+    const restingPill = await fill(pill);
+    await pointAt(pill);
+    await page.waitForTimeout(300);
+    expect(await fill(pill)).not.toBe(restingPill);
+
+    await nav.getByRole('link', { name: 'Projects' }).click();
+    const tag = page.locator('#work .tech-tag').first();
+    await expect(tag).toBeInViewport();
+    await page.waitForTimeout(1200);
+    expect(await fill(tag)).toBe('rgba(0, 0, 0, 0)');
+    await pointAt(tag);
+    await expect.poll(() => fill(tag)).not.toBe('rgba(0, 0, 0, 0)');
   });
 });
 
