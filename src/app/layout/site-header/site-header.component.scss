@@ -47,7 +47,8 @@
   white-space: nowrap;
   transition:
     color 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    var(--press-transition);
 
   &.is-active {
     color: var(--color-accent);
@@ -62,6 +63,7 @@
 
   &:active {
     background-color: var(--color-surface-hover);
+    scale: var(--press-scale);
   }
 }
 
@@ -100,6 +102,11 @@
     font-weight: 800;
     letter-spacing: -0.04em;
     color: var(--color-accent);
+    transition: var(--press-transition);
+
+    &:active {
+      scale: var(--press-scale);
+    }
   }
 
   .nav-current {
@@ -149,6 +156,11 @@
     background: transparent;
     color: var(--color-text);
     cursor: pointer;
+    transition: var(--press-transition);
+
+    &:active {
+      scale: var(--press-scale);
+    }
   }
 
   /* Three bars that fold into a cross while open. */
@@ -228,6 +240,9 @@
   }
 
   .nav-link {
+    /* Full-width rows: a softer press so the label barely shifts. */
+    --press-scale: 0.98;
+
     padding: 0.7rem 0.75rem;
     font-size: 1rem;
 

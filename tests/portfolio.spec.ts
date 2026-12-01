@@ -78,6 +78,22 @@ test.describe('Gian Carlo Guidotti Portfolio', () => {
     await expect(page.locator('.hero-actions').getByRole('button', { name: 'Copy email address' })).toBeVisible();
     await expect(page.locator('.hero-actions').getByRole('link', { name: 'Email' })).toHaveCount(0);
   });
+
+  test('buttons shrink while pressed and show no tap highlight', async ({ page }) => {
+    await page.goto('/');
+    const button = page.locator('.hero-actions .pill-btn-accent');
+    const scale = () => button.evaluate((el) => getComputedStyle(el).scale);
+
+    expect(await page.locator('html').evaluate((el) => getComputedStyle(el).webkitTapHighlightColor)).toBe(
+      'rgba(0, 0, 0, 0)'
+    );
+    expect(await scale()).toBe('none');
+    await button.hover();
+    await page.mouse.down();
+    await expect.poll(scale).toBe('0.95');
+    await page.mouse.up();
+    await expect.poll(scale).toBe('none');
+  });
 });
 
 const { defaultBrowserType: _browser, ...pixel7 } = devices['Pixel 7'];
@@ -163,6 +179,29 @@ test.describe('Mobile', () => {
     expect(await scrollY(page)).toBe(0);
 
     await swipe(cdp, page, 700, 400);
+    await expect.poll(() => scrollY(page)).toBe(await sectionTop(page, 'about'));
+  });
+
+  test('pulling down at the top of the page is left to the browser, for pull-to-refresh', async ({ page, context }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/section-scroll/);
+    const cdp = await context.newCDPSession(page);
+    const blockedMoves = async (fromY: number, toY: number): Promise<number> => {
+      await page.evaluate(() => {
+        const w = window as unknown as { blocked: number };
+        w.blocked = 0;
+        window.addEventListener('touchmove', (event) => (w.blocked += event.defaultPrevented ? 1 : 0));
+      });
+      await swipe(cdp, page, fromY, toY);
+      return page.evaluate(() => (window as unknown as { blocked: number }).blocked);
+    };
+
+    expect(await blockedMoves(300, 600)).toBe(0);
+    await page.waitForTimeout(600);
+    expect(await scrollY(page)).toBe(0);
+
+    // Swiping up still belongs to the section scroller.
+    expect(await blockedMoves(700, 400)).toBeGreaterThan(0);
     await expect.poll(() => scrollY(page)).toBe(await sectionTop(page, 'about'));
   });
 
