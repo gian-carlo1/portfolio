@@ -36,17 +36,7 @@
   }
 </div>
 
-<main
-  id="main-content"
-  class="portfolio-main"
-  (pointermove)="onPointerMove($event)"
-  (pointerleave)="onPointerLeave()">
-  <div
-    class="spotlight"
-    aria-hidden="true"
-    [class.is-visible]="spotlightVisible()"
-    [style.--x]="spotlightX()"
-    [style.--y]="spotlightY()"></div>
+<main id="main-content" class="portfolio-main">
 
   <!-- Hero Section -->
   <section id="home" class="hero-section" aria-labelledby="hero-heading">

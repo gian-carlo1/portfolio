@@ -33,9 +33,6 @@ export class AppComponent {
   readonly featuredProjects = FEATURED_PROJECTS;
 
   readonly activeSection = signal<string>('about');
-  readonly spotlightX = signal<number>(0);
-  readonly spotlightY = signal<number>(0);
-  readonly spotlightVisible = signal<boolean>(false);
   readonly isDarkTheme = computed(() => this.themeService.theme() === 'dark');
 
   private readonly copyTimeouts = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
@@ -119,18 +116,6 @@ export class AppComponent {
       query.removeEventListener('change', sync);
       scroller?.destroy();
     });
-  }
-
-  onPointerMove(event: PointerEvent): void {
-    this.spotlightX.set(event.clientX);
-    this.spotlightY.set(event.clientY);
-    if (!this.spotlightVisible()) {
-      this.spotlightVisible.set(true);
-    }
-  }
-
-  onPointerLeave(): void {
-    this.spotlightVisible.set(false);
   }
 
   onNavClick(sectionId: string, event: MouseEvent): void {

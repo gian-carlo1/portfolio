@@ -19,7 +19,6 @@
   --color-border: #1e293b;
   --color-border-strong: #334155;
   --color-timeline-line: #282828;
-  --color-spotlight: #618004;
 }
 
 [data-theme='light'] {
@@ -42,7 +41,6 @@
   --color-border: #cbd5e1;
   --color-border-strong: #94a3b8;
   --color-timeline-line: #cbd5e1;
-  --color-spotlight: #a3e635;
 }
 
 :root {
@@ -54,6 +52,7 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --header-clearance: 6rem;
   --reveal-step: 110ms;
+  --footer-height: 4.5rem;
 }
 
 *,
@@ -173,6 +172,13 @@ button {
 /* Tall sections keep breathing room below their last item, so reading to the end never runs into the next page */
 #experience {
   padding-block-end: 8rem;
+}
+
+/* Last page shares the screen with the footer, so the footer is not a stop of its own */
+@media (min-width: 768px) {
+  #contact {
+    min-height: calc(100svh - var(--footer-height));
+  }
 }
 
 .section-heading {

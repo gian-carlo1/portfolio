@@ -11,7 +11,7 @@ export interface SectionScrollerOptions {
 
 const DEFAULT_OPTIONS: SectionScrollerOptions = {
   durationMs: 1000,
-  threshold: 200,
+  threshold: 175,
   resistance: 0.6,
   smoothing: 110,
 };
@@ -20,14 +20,18 @@ const DEFAULT_OPTIONS: SectionScrollerOptions = {
 const EDGE = 2;
 /** A push that pauses this long (ms) without reaching the threshold springs back. */
 const PUSH_RELEASE_MS = 300;
-/** Wheel input must pause this long (ms) to unlock after a section change or after arriving at an edge. */
+/** After arriving at a tall section's edge, further scrolling that way waits for the wheel to pause this long (ms). */
 const IDLE_UNLOCK_MS = 200;
 /** Arrow-key scroll step inside tall sections (px). */
 const ARROW_STEP = 140;
 
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End']);
 
-const easeInOutCubic = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+type Easing = (t: number) => number;
+
+const easeInOutCubic: Easing = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** Used when re-targeting mid-flight, so the page keeps its momentum instead of stalling. */
+const easeOutCubic: Easing = (t) => 1 - Math.pow(1 - t, 3);
 
 interface Push {
   /** Edge the push started from (where a too-short push returns to). */
@@ -66,12 +70,16 @@ export class SectionScroller {
 
   private animating = false;
   private animationFrame = 0;
+  private animationTarget = 0;
+  /** Wheel input received during a section change, used to steer it. */
+  private steer: { direction: number; amount: number } | null = null;
+  private steerTimer: ReturnType<typeof setTimeout> | undefined;
 
   private push: Push | null = null;
   private pushTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** Wheel input is swallowed until it pauses (after a section change, or on reaching an edge). */
-  private wheelLocked = false;
+  /** On reaching a tall section's edge, wheel input in that direction is swallowed until it pauses. */
+  private lockedDirection = 0;
   private unlockTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
@@ -98,6 +106,7 @@ export class SectionScroller {
     this.win.cancelAnimationFrame(this.animationFrame);
     clearTimeout(this.pushTimer);
     clearTimeout(this.unlockTimer);
+    clearTimeout(this.steerTimer);
     this.doc.documentElement.classList.remove('section-scroll');
   }
 
@@ -143,6 +152,42 @@ export class SectionScroller {
     return i > 0 ? this.regionEnd(stops, i - 1) : null;
   }
 
+  /** The next resting position from `y` in `direction`: a tall section's other edge, or the neighbouring section. */
+  private nextFrame(y: number, direction: number): number | null {
+    const stops = this.stops();
+    const i = this.indexAt(stops, y);
+    if (direction > 0 && y < this.regionEnd(stops, i) - EDGE) {
+      return this.regionEnd(stops, i);
+    }
+    if (direction < 0 && y > stops[i] + EDGE) {
+      return stops[i];
+    }
+    return this.neighbourTarget(stops, i, direction);
+  }
+
+  /**
+   * Scrolling during a section change steers it: keep going to continue to the following
+   * section, or scroll the other way to turn back.
+   */
+  private steerAnimation(delta: number): void {
+    const direction = Math.sign(delta);
+    if (!this.steer || this.steer.direction !== direction) {
+      this.steer = { direction, amount: 0 };
+    }
+    this.steer.amount += Math.abs(delta);
+    clearTimeout(this.steerTimer);
+    this.steerTimer = setTimeout(() => (this.steer = null), PUSH_RELEASE_MS);
+
+    if (this.steer.amount < this.options.threshold) {
+      return;
+    }
+    this.steer = null;
+    const next = this.nextFrame(this.animationTarget, direction);
+    if (next !== null && Math.abs(next - this.animationTarget) > EDGE) {
+      this.animateTo(next, undefined, easeOutCubic);
+    }
+  }
+
   // --- Wheel --------------------------------------------------------------
 
   private onWheel(event: WheelEvent): void {
@@ -151,17 +196,22 @@ export class SectionScroller {
     }
     event.preventDefault();
 
-    if (this.animating) {
-      return;
-    }
-    if (this.wheelLocked) {
-      this.armUnlock();
-      return;
-    }
-
     const delta = this.normalizeDelta(event);
     if (delta === 0) {
       return;
+    }
+
+    if (this.animating) {
+      this.steerAnimation(delta);
+      return;
+    }
+
+    if (this.lockedDirection !== 0) {
+      if (Math.sign(delta) === this.lockedDirection) {
+        this.armUnlock();
+        return;
+      }
+      this.unlock();
     }
 
     if (this.push) {
@@ -184,7 +234,7 @@ export class SectionScroller {
       this.glideTo(reachedEdge ? edge : next);
       if (reachedEdge) {
         // Absorb the rest of this gesture; pushing on needs a fresh scroll.
-        this.lockWheel();
+        this.lockDirection(direction);
       }
       return;
     }
@@ -358,10 +408,12 @@ export class SectionScroller {
   };
 
   /** Timed, eased move used for section changes. */
-  private animateTo(target: number, onDone?: () => void): void {
+  private animateTo(target: number, onDone?: () => void, easing: Easing = easeInOutCubic): void {
     this.win.cancelAnimationFrame(this.smoothingFrame);
     this.win.cancelAnimationFrame(this.animationFrame);
     this.smoothingFrame = 0;
+    this.animationTarget = target;
+    this.unlock();
 
     const from = this.current;
     const distance = target - from;
@@ -377,14 +429,14 @@ export class SectionScroller {
     const startTime = this.win.performance.now();
     const step = (now: number): void => {
       const progress = Math.min(1, (now - startTime) / this.options.durationMs);
-      this.current = from + distance * easeInOutCubic(progress);
+      this.current = from + distance * easing(progress);
       this.write(this.current);
       if (progress < 1) {
         this.animationFrame = this.win.requestAnimationFrame(step);
         return;
       }
       this.animating = false;
-      this.lockWheel();
+      this.steer = null;
       onDone?.();
     };
     this.animationFrame = this.win.requestAnimationFrame(step);
@@ -397,14 +449,19 @@ export class SectionScroller {
 
   // --- Helpers ------------------------------------------------------------
 
-  private lockWheel(): void {
-    this.wheelLocked = true;
+  private lockDirection(direction: number): void {
+    this.lockedDirection = direction;
     this.armUnlock();
   }
 
   private armUnlock(): void {
     clearTimeout(this.unlockTimer);
-    this.unlockTimer = setTimeout(() => (this.wheelLocked = false), IDLE_UNLOCK_MS);
+    this.unlockTimer = setTimeout(() => this.unlock(), IDLE_UNLOCK_MS);
+  }
+
+  private unlock(): void {
+    this.lockedDirection = 0;
+    clearTimeout(this.unlockTimer);
   }
 
   private normalizeDelta(event: WheelEvent): number {
