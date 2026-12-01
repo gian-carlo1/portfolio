@@ -30,6 +30,21 @@ describe('ContactCardComponent', () => {
     expect(button?.textContent).toContain('me@example.com');
   });
 
+  it('should add a touch-only link beside a pointer-only copy button when an href is given', () => {
+    const compiled = render({
+      icon: 'phone',
+      label: 'Phone',
+      value: '+39 000',
+      copyLabel: 'Copy phone number',
+      href: 'tel:+39000',
+    });
+    const link = compiled.querySelector('a.contact-value');
+
+    expect(compiled.querySelector('button.contact-value')?.classList).toContain('pointer-only');
+    expect(link?.getAttribute('href')).toBe('tel:+39000');
+    expect(link?.classList).toContain('touch-only');
+  });
+
   it('should render plain text when the value is not copyable', () => {
     const compiled = render({ icon: 'location', label: 'Location', value: 'Rome, Italy' });
 

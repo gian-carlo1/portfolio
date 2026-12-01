@@ -3,7 +3,7 @@ import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { SectionHeadingComponent } from '../../shared/section-heading/section-heading.component';
 import { ContactCardComponent, ContactItem } from './contact-card.component';
 
-const { email, phone, location } = PORTFOLIO_PROFILE;
+const { email, phone, location, emailHref, phoneHref } = PORTFOLIO_PROFILE;
 
 /** "04. Get in touch": email, phone, and location cards. */
 @Component({
@@ -31,8 +31,8 @@ const { email, phone, location } = PORTFOLIO_PROFILE;
 })
 export class ContactSectionComponent {
   protected readonly contacts: readonly ContactItem[] = [
-    { icon: 'email', label: 'Email', value: email, copyLabel: `Copy email address ${email}` },
-    { icon: 'phone', label: 'Phone', value: phone, copyLabel: `Copy phone number ${phone}` },
+    { icon: 'email', label: 'Email', value: email, copyLabel: `Copy email address ${email}`, href: emailHref },
+    { icon: 'phone', label: 'Phone', value: phone, copyLabel: `Copy phone number ${phone}`, href: phoneHref },
     { icon: 'location', label: 'Location', value: location },
   ];
 }

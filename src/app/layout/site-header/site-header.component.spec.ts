@@ -45,4 +45,64 @@ describe('SiteHeaderComponent', () => {
 
     expect(TestBed.inject(ActiveSectionService).activeSection()).toBe('contact');
   });
+
+  it('should show the numbered section in view, and nothing on the hero', () => {
+    const fixture = render();
+    const service = TestBed.inject(ActiveSectionService);
+    const current = (fixture.nativeElement as HTMLElement).querySelector('.nav-current')!;
+
+    service.set('experience');
+    fixture.detectChanges();
+    expect(current.querySelector('.section-index')?.textContent).toBe('02 / 04');
+    expect(current.textContent).toContain('Experience');
+
+    service.set('home');
+    fixture.detectChanges();
+    expect(current.textContent?.trim()).toBe('');
+  });
+
+  it('should keep the theme toggle inside the navigation list', () => {
+    const fixture = render();
+    expect((fixture.nativeElement as HTMLElement).querySelector('#primary-nav-links .theme-toggle')).not.toBeNull();
+  });
+
+  it('should open and close the small-screen menu', () => {
+    const fixture = render();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const toggle = compiled.querySelector<HTMLButtonElement>('.nav-menu-toggle')!;
+    const nav = compiled.querySelector('.glass-nav')!;
+
+    expect(toggle.getAttribute('aria-controls')).toBe('primary-nav-links');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(nav.classList).toContain('is-open');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(nav.classList).not.toContain('is-open');
+  });
+
+  it('should close the menu when a link is chosen or the page is clicked elsewhere', () => {
+    const fixture = render();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const toggle = compiled.querySelector<HTMLButtonElement>('.nav-menu-toggle')!;
+    const link = compiled.querySelector<HTMLAnchorElement>('a[href="#about"]')!;
+    link.addEventListener('click', (event) => event.preventDefault());
+
+    toggle.click();
+    fixture.detectChanges();
+    link.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    toggle.click();
+    fixture.detectChanges();
+    document.body.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
 });

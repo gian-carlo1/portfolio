@@ -5,6 +5,9 @@ export type ThemeMode = 'dark' | 'light';
 
 const STORAGE_KEY = 'portfolio-theme';
 
+/** Mobile browser bar colours; each matches that theme's `--color-bg`. */
+const THEME_COLORS: Record<ThemeMode, string> = { dark: '#13111c', light: '#faf9f6' };
+
 /** SSR-safe dark/light theme manager. */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
@@ -39,6 +42,7 @@ export class ThemeService {
     this.theme.set(mode);
     if (isPlatformBrowser(this.platformId)) {
       this.document.documentElement.setAttribute('data-theme', mode);
+      this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[mode]);
     }
   }
 
