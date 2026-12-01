@@ -977,7 +977,9 @@ button {
       transition: none;
       animation: rail-grow linear both;
       animation-timeline: view();
-      animation-range: cover 40vh cover calc(100% - 60vh);
+      /* Finish once the timeline's end enters the viewport: the section scroller rests with
+         the section bottom at the viewport bottom, so a later end point would never be reached. */
+      animation-range: cover 40vh cover calc(100% - 100vh);
     }
 
     .hero-inner,
