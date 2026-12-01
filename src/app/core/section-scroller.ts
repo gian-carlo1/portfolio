@@ -51,8 +51,8 @@ interface Push {
  * - The page always rests "in frame": aligned to a section, or to the top/bottom of a tall section.
  * - At a section edge the wheel visibly pulls the page toward the next section; past `threshold`
  *   it completes the move, otherwise it springs back.
- * - Arriving at a tall section's edge mid-scroll absorbs the rest of that gesture, so a long
- *   scroll never accidentally skips the next section.
+ * - One continuous wheel gesture moves at most one section: after a section change (or arriving
+ *   at a tall section's edge), the rest of that gesture is absorbed until the wheel pauses.
  * - In-page anchor links and keyboard navigation use the same transitions.
  *
  * Browser-only: construct inside `afterNextRender`.
@@ -71,6 +71,8 @@ export class SectionScroller {
   private animating = false;
   private animationFrame = 0;
   private animationTarget = 0;
+  /** +1 down, -1 up, for the section change in flight. */
+  private animationDirection = 0;
   /** Wheel input received during a section change, used to steer it. */
   private steer: { direction: number; amount: number } | null = null;
   private steerTimer: ReturnType<typeof setTimeout> | undefined;
@@ -166,11 +168,16 @@ export class SectionScroller {
   }
 
   /**
-   * Scrolling during a section change steers it: keep going to continue to the following
-   * section, or scroll the other way to turn back.
+   * Scrolling during a section change: input in the same direction belongs to the gesture that
+   * started it and is swallowed (one gesture moves one section); scrolling the other way turns back.
    */
   private steerAnimation(delta: number): void {
     const direction = Math.sign(delta);
+    if (direction === this.animationDirection) {
+      this.steer = null;
+      this.lockDirection(direction);
+      return;
+    }
     if (!this.steer || this.steer.direction !== direction) {
       this.steer = { direction, amount: 0 };
     }
@@ -185,6 +192,7 @@ export class SectionScroller {
     const next = this.nextFrame(this.animationTarget, direction);
     if (next !== null && Math.abs(next - this.animationTarget) > EDGE) {
       this.animateTo(next, undefined, easeOutCubic);
+      this.lockDirection(direction);
     }
   }
 
@@ -266,6 +274,8 @@ export class SectionScroller {
     if (push.amount >= this.options.threshold) {
       this.push = null;
       this.animateTo(push.target);
+      // The rest of this gesture (including trackpad momentum) must not start another change.
+      this.lockDirection(push.direction);
       return;
     }
 
@@ -417,6 +427,7 @@ export class SectionScroller {
 
     const from = this.current;
     const distance = target - from;
+    this.animationDirection = Math.sign(distance);
     this.desired = target;
     if (Math.abs(distance) < 1) {
       this.current = target;
