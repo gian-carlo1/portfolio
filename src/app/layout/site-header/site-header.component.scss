@@ -10,10 +10,12 @@
 }
 
 .glass-nav {
+  --nav-gap: clamp(0.5rem, 2vw, 1.25rem);
+
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: clamp(0.5rem, 2vw, 1.25rem);
+  gap: var(--nav-gap);
   padding: 0.65rem 1.25rem;
   border-radius: 1rem;
   background-color: var(--color-surface-glass);
@@ -22,7 +24,21 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
+.nav-panel {
+  display: contents;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .nav-link {
+  display: block;
   padding: 0.3rem 0.65rem;
   border-radius: 0.5rem;
   font-size: 0.9rem;
@@ -46,5 +62,147 @@
 
   &:active {
     background-color: var(--color-surface-hover);
+  }
+}
+
+.nav-brand,
+.nav-menu-toggle {
+  display: none;
+}
+
+/* Small screens: brand, theme toggle and menu button on one bar; links drop down below it. */
+@media (max-width: 767.98px) {
+  :host {
+    inset-block-start: 0.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  .glass-nav {
+    flex: 1;
+    display: grid;
+    grid-template:
+      'brand theme menu' auto
+      'panel panel panel' auto / 1fr auto auto;
+    gap: 0 0.5rem;
+    padding: 0.4rem;
+    max-width: 30rem;
+  }
+
+  .nav-brand {
+    grid-area: brand;
+    display: inline-grid;
+    place-items: center;
+    justify-self: start;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.65rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--color-accent);
+  }
+
+  .theme-toggle {
+    grid-area: theme;
+    min-height: 2.75rem;
+  }
+
+  .nav-menu-toggle {
+    grid-area: menu;
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 0.65rem;
+    border: 1px solid var(--color-border-strong);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  /* Three bars that fold into a cross while open. */
+  .nav-menu-icon,
+  .nav-menu-icon::before,
+  .nav-menu-icon::after {
+    display: block;
+    width: 1.15rem;
+    height: 2px;
+    border-radius: 1px;
+    background-color: currentColor;
+    transition:
+      transform 0.3s var(--ease-out-soft),
+      background-color 0.2s ease;
+  }
+
+  .nav-menu-icon {
+    position: relative;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+    }
+
+    &::before {
+      transform: translateY(-0.35rem);
+    }
+
+    &::after {
+      transform: translateY(0.35rem);
+    }
+  }
+
+  .is-open .nav-menu-icon {
+    background-color: transparent;
+
+    &::before {
+      transform: rotate(45deg);
+    }
+
+    &::after {
+      transform: rotate(-45deg);
+    }
+  }
+
+  /* Collapsed panel stays out of the tab order and the accessibility tree. */
+  .nav-panel {
+    grid-area: panel;
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.35s var(--ease-out-soft),
+      visibility 0s linear 0.35s;
+  }
+
+  .is-open .nav-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .nav-links {
+    min-height: 0;
+    overflow: hidden;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+
+    li:first-child {
+      margin-block-start: 0.4rem;
+      padding-block-start: 0.4rem;
+      border-block-start: 1px solid var(--color-border);
+    }
+  }
+
+  .nav-link {
+    padding: 0.7rem 0.75rem;
+    font-size: 1rem;
+
+    &.is-active {
+      background-color: var(--color-accent-soft);
+    }
   }
 }

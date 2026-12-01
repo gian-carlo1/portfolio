@@ -77,7 +77,7 @@ html {
   }
 }
 
-/* JS section scroller (desktop) drives its own eased transitions */
+/* JS section scroller (wheel and touch) drives its own eased transitions */
 html.section-scroll {
   scroll-snap-type: none;
   scroll-behavior: auto;
@@ -144,10 +144,6 @@ button {
 
 .hero-section {
   min-height: 100svh;
-}
-
-.site-footer {
-  scroll-snap-align: end;
 }
 
 .section-block {
