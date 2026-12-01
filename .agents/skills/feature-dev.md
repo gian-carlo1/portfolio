@@ -39,6 +39,7 @@ Use this skill when implementing new features, UI components, pages, or bug fixe
    - Tell the user the change is ready and ask whether to merge it into `develop`.
 6. **Merge into `develop`. Only after the user confirms. No PR:**
    - Follow the merge steps in [`AGENTS.md` → Branch Workflow](../../AGENTS.md#branch-workflow): fast-forward local `develop` to `origin/develop`, `git merge --no-ff <branch-name>`, re-run verification, then `git push origin develop`.
+   - Delete the merged branch right after the push: `git branch -d <branch-name>` and `git push origin --delete <branch-name>`. Start any further work on a new branch from `origin/develop`.
    - The develop Cloudflare worker redeploys automatically. Its pages show the "DEV ENVIRONMENT" badge.
 7. **Release to `main`. Only when the user explicitly asks:**
    - Open a PR from `develop` to `main`: `gh pr create --base main --head develop --title "<release title>" --body "<filled .github/pull_request_template.md>"`.
