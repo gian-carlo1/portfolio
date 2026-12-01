@@ -72,6 +72,9 @@ export const NAV_LINKS: readonly NavLink[] = [
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
+/** Section position indicator: the hero plus every primary nav section. */
+export const SECTION_DOTS: readonly NavLink[] = [{ id: 'home', label: 'Home', href: '#home' }, ...NAV_LINKS];
+
 export const EDUCATION_HIGHLIGHTS: readonly EducationHighlight[] = [
   {
     title: 'B.Sc. in Computer Science',

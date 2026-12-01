@@ -129,6 +129,11 @@ button {
   padding-inline: 1.25rem;
 }
 
+.portfolio-main {
+  position: relative;
+  overflow-x: clip;
+}
+
 /* Full-viewport sections that snap into place */
 .hero-section,
 .section-block {
