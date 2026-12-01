@@ -6,7 +6,7 @@ Universal repository instructions for all AI coding agents (local CLI/IDE agents
 
 1. **All work happens on a `feat/*` or `fix/*` branch created from `develop`.** Commit and push that branch after every verified change.
 2. **Never commit or push directly to `develop` or `main`.** No commits authored on those branches, no cherry-picks, no force-pushes, no deploying by hand.
-3. **`develop` only receives merges from `feat/*` / `fix/*` branches, and only after the user confirms.** No PR is needed. Merge with `--no-ff` and push `develop` (see [Branch Workflow](#branch-workflow)).
+3. **`develop` only receives merges from `feat/*` / `fix/*` branches, and only after the user confirms.** No PR is needed. Merge with `--no-ff`, push `develop`, then delete the merged branch locally and on `origin` (see [Branch Workflow](#branch-workflow)).
 4. **`main` only receives Pull Requests from `develop`, and only when the user asks for one.** Never open a PR to `main` from a `feat/*` or `fix/*` branch. Never open one on your own initiative.
 5. **Run verification before merging into `develop` and before opening a PR to `main`:**
    - `npm run build` (`ng build --configuration production`)
@@ -30,9 +30,11 @@ feat/* or fix/*  ──(user confirms, merge --no-ff)──▶  develop  ──(
    git merge --no-ff feat/<short-name>
    npm run build && npm test && npx playwright test
    git push origin develop
-   git switch feat/<short-name>
+   git branch -d feat/<short-name>
+   git push origin --delete feat/<short-name>
    ```
    If the merge conflicts, stop and resolve it on the feature branch: merge `origin/develop` into the feature branch, verify, push, then retry.
+   **Always delete the feature branch, locally and on `origin`, once `develop` is pushed.** Do not commit anything while `develop` is checked out. Start the next change on a new branch (step 1).
 4. **Release to `main`. Only when the user asks:** `gh pr create --base main --head develop --title "<release title>" --body "<filled .github/pull_request_template.md>"`. The user reviews and merges it on GitHub.
 
 ## Cloudflare Environments
