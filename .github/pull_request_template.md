@@ -17,4 +17,5 @@ Closes #
 - [ ] `npx playwright test` (E2E & `@axe-core/playwright` accessibility) passes
 - [ ] No unguarded browser-only globals (`window`, `document`, `localStorage`) in constructors or `ngOnInit`
 - [ ] All new/updated `<img>` tags include descriptive `alt` attributes
-- [ ] Inspected the Cloudflare Preview URL
+- [ ] PR is from `develop` to `main`
+- [ ] Checked the changes on the develop worker (shows the "DEV ENVIRONMENT" badge)

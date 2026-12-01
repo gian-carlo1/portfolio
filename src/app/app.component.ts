@@ -3,6 +3,7 @@ import { afterNextRender, Component, computed, DestroyRef, inject, PLATFORM_ID, 
 import { RouterOutlet } from '@angular/router';
 import { SectionScroller } from './core/section-scroller';
 import { ThemeService } from './core/services/theme.service';
+import { environment } from '../environments/environment';
 import {
   EDUCATION_HIGHLIGHTS,
   FEATURED_PROJECTS,
@@ -23,6 +24,9 @@ export class AppComponent {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   readonly themeService = inject(ThemeService);
+
+  /** True only in the `develop` build (develop Cloudflare worker). */
+  readonly showDevBadge = environment.showDevBadge;
 
   readonly profile = PORTFOLIO_PROFILE;
   readonly navLinks = NAV_LINKS;

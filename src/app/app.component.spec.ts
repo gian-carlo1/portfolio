@@ -20,6 +20,21 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Gian Carlo Guidotti');
   });
 
+  it('should not show the DEV ENVIRONMENT badge in the default build', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.dev-env-badge')).toBeNull();
+  });
+
+  it('should show the DEV ENVIRONMENT badge when the develop flag is set', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    (fixture.componentInstance as { showDevBadge: boolean }).showDevBadge = true;
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.dev-env-badge')?.textContent?.trim()).toBe('DEV ENVIRONMENT');
+  });
+
   it('should render About, Experience & Education, and Projects sections from CV data', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();

@@ -1061,3 +1061,28 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* "DEV ENVIRONMENT" marker — only rendered by the `develop` build configuration. */
+.dev-env-badge {
+  position: fixed;
+  inset-block-start: 0.2rem;
+  inset-inline-end: 0.5rem;
+  z-index: 100;
+  margin: 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.375rem;
+  background-color: #fbbf24;
+  color: #1c1917;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (forced-colors: active) {
+  .dev-env-badge {
+    border: 1px solid CanvasText;
+  }
+}

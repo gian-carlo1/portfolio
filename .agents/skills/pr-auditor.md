@@ -35,5 +35,8 @@ Use this skill when reviewing a Pull Request diff or auditing repository hygiene
    - Verify `.visually-hidden` text or `aria-label` on icon-only controls.
    - Verify visible focus indicators (`.focus-ring`) on interactive elements.
    - Ensure state is not signaled through color alone.
-5. **PR Metadata:**
+5. **Branch Flow:**
+   - PRs targeting `main` must come from `develop`. Flag a PR from any other head branch.
+   - Flag any change that enables the "DEV ENVIRONMENT" badge in the default `src/environments/environment.ts`.
+6. **PR Metadata:**
    - Ensure the PR description clearly summarizes the change, lists affected routes/components, and includes build/test/a11y results.

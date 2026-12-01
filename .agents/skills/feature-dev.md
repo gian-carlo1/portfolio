@@ -14,7 +14,7 @@ Use this skill when implementing new features, UI components, pages, or bug fixe
 
 ## Workflow
 
-1. **Branching:** Ensure you are on a clean `feat/<short-name>` or `fix/<short-name>` branch created from `main`. Never commit to `main`.
+1. **Branching:** Make sure you are on a clean `feat/<short-name>` or `fix/<short-name>` branch created from `origin/develop`. Never commit or push directly to `develop` or `main`.
 2. **Implement:**
    - Create standalone Angular components under `src/app/` using Signals and strict TypeScript.
    - Use `inject()` for dependency injection (not constructor injection).
@@ -30,11 +30,16 @@ Use this skill when implementing new features, UI components, pages, or bug fixe
 3. **Test:**
    - Add or update unit tests (`*.spec.ts`) alongside modified components/services.
    - Add or update Playwright E2E and `@axe-core/playwright` accessibility tests in `tests/`.
-4. **Verify Locally Before Opening PR:**
+4. **Verify Locally:**
    - Run `npm run build` (must pass bundle size budgets and AOT/SSR prerender).
    - Run `npm test` (`ng test --watch=false`).
    - Run `npx playwright test`.
-5. **Commit, Push & Open PR on GitHub:**
-   - Stage and commit your changes on the `feat/*` or `fix/*` branch, then push it: `git push -u origin <branch-name>`.
-   - Open a Pull Request targeting `main` using GitHub CLI (`gh pr create --base main --title "<concise title>" --body "<filled .github/pull_request_template.md with summary and verification results>"`).
-   - Share the created PR URL with the user so they can review the Cloudflare Preview URL and merge.
+5. **Commit & Push the Feature Branch:**
+   - Commit your changes on the `feat/*` or `fix/*` branch and push it: `git push -u origin <branch-name>`. Do this after every verified change, without waiting to be asked.
+   - Tell the user the change is ready and ask whether to merge it into `develop`.
+6. **Merge into `develop`. Only after the user confirms. No PR:**
+   - Follow the merge steps in [`AGENTS.md` → Branch Workflow](../../AGENTS.md#branch-workflow): fast-forward local `develop` to `origin/develop`, `git merge --no-ff <branch-name>`, re-run verification, then `git push origin develop`.
+   - The develop Cloudflare worker redeploys automatically. Its pages show the "DEV ENVIRONMENT" badge.
+7. **Release to `main`. Only when the user explicitly asks:**
+   - Open a PR from `develop` to `main`: `gh pr create --base main --head develop --title "<release title>" --body "<filled .github/pull_request_template.md>"`.
+   - Share the PR URL. The user reviews and merges it, and the production worker deploys from `main`.
