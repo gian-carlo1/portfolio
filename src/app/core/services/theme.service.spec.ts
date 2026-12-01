@@ -22,4 +22,19 @@ describe('ThemeService', () => {
     expect(service.theme()).toBe(expected);
     expect(document.documentElement.getAttribute('data-theme')).toBe(expected);
   });
+
+  it('should match the browser bar colour to the theme background', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.appendChild(meta);
+    try {
+      const service = TestBed.inject(ThemeService);
+      service.toggleTheme();
+      expect(meta.content).toBe(service.theme() === 'dark' ? '#13111c' : '#faf9f6');
+      service.toggleTheme();
+      expect(meta.content).toBe(service.theme() === 'dark' ? '#13111c' : '#faf9f6');
+    } finally {
+      meta.remove();
+    }
+  });
 });

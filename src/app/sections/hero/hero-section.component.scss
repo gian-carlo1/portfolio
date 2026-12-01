@@ -2,6 +2,8 @@
 :host(.hero-section) {
   position: relative;
   min-height: 100vh;
+  /* Small viewport height, so mobile browser toolbars never push the hero past one screen. */
+  min-height: 100svh;
   display: flex;
   align-items: center;
   background: linear-gradient(to top, var(--color-bg), var(--color-bg-hero-top));
@@ -43,6 +45,18 @@
   overflow: hidden;
   border-radius: var(--radius-pill);
   padding: 2px;
+  transition: translate 0.2s var(--ease-out-soft);
+
+  /* Chip hover; the fill is mixed opaque so the spinning border stays hidden behind it. */
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -1px;
+
+      .conic-content {
+        background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
+      }
+    }
+  }
 }
 
 .conic-spin {
@@ -65,6 +79,7 @@
   color: var(--color-text-strong);
   font-size: 0.85rem;
   font-weight: 700;
+  transition: background-color 0.2s ease;
 }
 
 .hero-greeting {
@@ -104,5 +119,62 @@
     &:hover {
       color: var(--color-accent);
     }
+  }
+}
+
+/* Phones: tighter hero so it fits one screen. */
+@media (max-width: 767.98px) {
+  :host(.hero-section) {
+    padding-block: 5rem 1.5rem;
+  }
+
+  .hero-inner {
+    gap: 0.7rem;
+  }
+
+  .avatar-ring {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  .avatar-initials {
+    font-size: 1.65rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+
+  .hero-actions {
+    gap: 0.5rem;
+    margin-block-start: 0.25rem;
+
+    .pill-btn {
+      padding: 0.5rem 0.95rem;
+    }
+  }
+
+  .scroll-down {
+    margin-block-start: 0.5rem;
+  }
+}
+
+/* Very short screens: the swipe is enough, the arrow would only push content off screen. */
+@media (max-width: 767.98px) and (max-height: 640px) {
+  :host(.hero-section) {
+    padding-block-start: 4.75rem;
+  }
+
+  .hero-inner {
+    gap: 0.55rem;
+  }
+
+  .avatar-ring {
+    width: 4.75rem;
+    height: 4.75rem;
+  }
+
+  .scroll-down {
+    display: none;
   }
 }

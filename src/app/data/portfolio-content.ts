@@ -53,6 +53,8 @@ export const PORTFOLIO_PROFILE = {
   location: 'Rome, Italy',
   email: 'g.guidotti2000@gmail.com',
   phone: '+39 3665041324',
+  emailHref: 'mailto:g.guidotti2000@gmail.com',
+  phoneHref: 'tel:+393665041324',
   bioPrimary:
     'Frontend Developer with 5+ years of experience, currently working as Senior Frontend Developer at Experis S.r.l., specialized in Angular, TypeScript, and all the common Angular/Frontend tool and libraries (such as RxJS, Material and Bootstrap to name a few).',
   bioSecondary:
@@ -60,7 +62,6 @@ export const PORTFOLIO_PROFILE = {
   projectsIntro:
     'Selected enterprise platforms and architectures delivered across law enforcement, OSInt, energy, banking, and public-sector domains.',
   footerCopyright: 'Gian Carlo Guidotti © 2026',
-  footerTech: 'Built with Angular SSR & Bootstrap 6',
 } as const;
 
 export const NAV_LINKS: readonly NavLink[] = [

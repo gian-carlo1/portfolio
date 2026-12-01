@@ -7,6 +7,10 @@ export interface SectionScrollerOptions {
   readonly resistance: number;
   /** Smoothing time constant (ms) for wheel scrolling; higher is floatier. */
   readonly smoothing: number;
+  /** Finger travel (px) past a section edge needed to change section. */
+  readonly touchThreshold: number;
+  /** Page travel per finger px while pulling past an edge. */
+  readonly touchResistance: number;
 }
 
 const DEFAULT_OPTIONS: SectionScrollerOptions = {
@@ -14,6 +18,8 @@ const DEFAULT_OPTIONS: SectionScrollerOptions = {
   threshold: 175,
   resistance: 0.6,
   smoothing: 110,
+  touchThreshold: 110,
+  touchResistance: 0.5,
 };
 
 /** Tolerance (px) when comparing scroll positions. */
@@ -24,6 +30,16 @@ const PUSH_RELEASE_MS = 300;
 const IDLE_UNLOCK_MS = 200;
 /** Arrow-key scroll step inside tall sections (px). */
 const ARROW_STEP = 140;
+/** Finger travel (px) before a touch moves the page, so taps stay taps. */
+const TOUCH_SLOP = 6;
+/** Release speed (px/ms) that changes section with a shorter pull. */
+const FLICK_VELOCITY = 0.45;
+/** Shortest pull (px) a flick can change section with. */
+const FLICK_MIN_PULL = 30;
+/** Window (ms) of finger samples used for the release speed. */
+const VELOCITY_WINDOW_MS = 100;
+/** Momentum decay time constant (ms) after a flick, close to native scrolling. */
+const FLING_DECAY_MS = 325;
 
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End']);
 
@@ -44,8 +60,20 @@ interface Push {
   amount: number;
 }
 
+interface TouchGesture {
+  readonly startY: number;
+  lastY: number;
+  /** Past the slop, so finger movement now drives the page. */
+  dragging: boolean;
+  /** A section change ran during this touch; ignore the rest of it. */
+  spent: boolean;
+  /** Direction that reached a tall section's edge; ignored for the rest of the touch. */
+  lockedDirection: number;
+  samples: { y: number; t: number }[];
+}
+
 /**
- * Full-page section scrolling: smoothed wheel, push-to-advance at edges, one section per gesture.
+ * Full-page section scrolling for wheel and touch: free inside tall sections, push-to-advance at edges, one section per gesture.
  * Browser-only: construct inside `afterNextRender`.
  */
 export class SectionScroller {
@@ -75,6 +103,9 @@ export class SectionScroller {
   private lockedDirection = 0;
   private unlockTimer: ReturnType<typeof setTimeout> | undefined;
 
+  private touch: TouchGesture | null = null;
+  private flingFrame = 0;
+
   constructor(
     private readonly win: Window,
     private readonly doc: Document,
@@ -86,6 +117,10 @@ export class SectionScroller {
 
     const signal = this.controller.signal;
     win.addEventListener('wheel', (event) => this.onWheel(event), { passive: false, signal });
+    win.addEventListener('touchstart', (event) => this.onTouchStart(event), { passive: true, signal });
+    win.addEventListener('touchmove', (event) => this.onTouchMove(event), { passive: false, signal });
+    win.addEventListener('touchend', (event) => this.onTouchEnd(event), { signal });
+    win.addEventListener('touchcancel', (event) => this.onTouchEnd(event), { signal });
     win.addEventListener('keydown', (event) => this.onKeyDown(event), { signal });
     win.addEventListener('scroll', () => this.onScroll(), { passive: true, signal });
     win.addEventListener('scrollend', () => this.settle(), { signal });
@@ -97,6 +132,7 @@ export class SectionScroller {
     this.controller.abort();
     this.win.cancelAnimationFrame(this.smoothingFrame);
     this.win.cancelAnimationFrame(this.animationFrame);
+    this.stopFling();
     clearTimeout(this.pushTimer);
     clearTimeout(this.unlockTimer);
     clearTimeout(this.steerTimer);
@@ -109,16 +145,13 @@ export class SectionScroller {
     return Math.max(0, this.doc.documentElement.scrollHeight - this.win.innerHeight);
   }
 
-  /** Snap positions: section tops, plus the page bottom if past the last section. */
+  /** Snap positions: section tops. The last region runs to the page bottom, so it includes the footer. */
   private stops(): number[] {
     const max = this.maxScroll();
     const tops = this.getSections().map((section) =>
       Math.min(Math.round(section.getBoundingClientRect().top + this.win.scrollY), max)
     );
-    if (tops.length === 0 || tops[tops.length - 1] < max - EDGE) {
-      tops.push(max);
-    }
-    return tops;
+    return tops.length > 0 ? tops : [0];
   }
 
   private indexAt(stops: number[], y: number): number {
@@ -159,7 +192,7 @@ export class SectionScroller {
   }
 
   /** During a section change, same-direction input is swallowed; the opposite direction turns back. */
-  private steerAnimation(delta: number): void {
+  private steerAnimation(delta: number, threshold = this.options.threshold): void {
     const direction = Math.sign(delta);
     if (direction === this.animationDirection) {
       this.steer = null;
@@ -173,7 +206,7 @@ export class SectionScroller {
     clearTimeout(this.steerTimer);
     this.steerTimer = setTimeout(() => (this.steer = null), PUSH_RELEASE_MS);
 
-    if (this.steer.amount < this.options.threshold) {
+    if (this.steer.amount < threshold) {
       return;
     }
     this.steer = null;
@@ -281,6 +314,213 @@ export class SectionScroller {
     }
   }
 
+  // --- Touch --------------------------------------------------------------
+
+  private onTouchStart(event: TouchEvent): void {
+    if (event.touches.length !== 1 || this.isZoomed()) {
+      // Pinch-zoom, or panning a zoomed-in page: leave it to the browser.
+      this.releaseTouch(0);
+      return;
+    }
+    this.stopFling();
+    if (!this.animating) {
+      this.catchGlide();
+    }
+    const y = event.touches[0].clientY;
+    this.touch = {
+      startY: y,
+      lastY: y,
+      dragging: false,
+      spent: false,
+      lockedDirection: 0,
+      samples: [{ y, t: event.timeStamp }],
+    };
+  }
+
+  private onTouchMove(event: TouchEvent): void {
+    const touch = this.touch;
+    if (!touch || event.touches.length !== 1) {
+      return;
+    }
+    const y = event.touches[0].clientY;
+    if (!touch.dragging && y > touch.startY && this.isAtPageTop()) {
+      // Pulling down at the very top: hand the gesture to the browser, e.g. for pull-to-refresh.
+      this.touch = null;
+      return;
+    }
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+
+    if (!touch.dragging) {
+      if (Math.abs(y - touch.startY) < TOUCH_SLOP) {
+        return;
+      }
+      touch.dragging = true;
+    }
+    const delta = touch.lastY - y;
+    touch.lastY = y;
+    touch.samples.push({ y, t: event.timeStamp });
+    while (touch.samples.length > 2 && event.timeStamp - touch.samples[0].t > VELOCITY_WINDOW_MS) {
+      touch.samples.shift();
+    }
+    if (delta === 0) {
+      return;
+    }
+
+    if (this.animating) {
+      touch.spent = true;
+      this.steerAnimation(delta, this.options.touchThreshold);
+      return;
+    }
+    if (!touch.spent) {
+      this.drag(touch, delta);
+    }
+  }
+
+  private onTouchEnd(event: TouchEvent): void {
+    if (event.touches.length === 0 && this.touch) {
+      this.releaseTouch(this.releaseVelocity(this.touch, event.timeStamp));
+    }
+  }
+
+  /** Finger drag: free inside a tall section, then a pull with resistance past its edge. */
+  private drag(touch: TouchGesture, delta: number): void {
+    const push = this.push;
+    if (push) {
+      push.amount += delta * push.direction;
+      if (push.amount <= 0) {
+        this.push = null;
+        this.jump(push.origin);
+        return;
+      }
+      const travel = Math.min(push.amount * this.options.touchResistance, Math.abs(push.target - push.origin));
+      this.jump(push.origin + push.direction * travel);
+      return;
+    }
+
+    const direction = Math.sign(delta);
+    if (direction === touch.lockedDirection) {
+      return;
+    }
+    touch.lockedDirection = 0;
+
+    const stops = this.stops();
+    const i = this.indexAt(stops, this.current);
+    const start = stops[i];
+    const end = this.regionEnd(stops, i);
+    const edge = direction > 0 ? end : start;
+    const atEdge = direction > 0 ? this.current >= end - EDGE : this.current <= start + EDGE;
+
+    if (!atEdge) {
+      const next = this.current + delta;
+      const reachedEdge = direction > 0 ? next >= end : next <= start;
+      this.jump(reachedEdge ? edge : next);
+      if (reachedEdge) {
+        // Stop at the edge; pulling on to the next section needs a fresh touch.
+        touch.lockedDirection = direction;
+      }
+      return;
+    }
+
+    const target = this.neighbourTarget(stops, i, direction);
+    if (target !== null) {
+      this.push = { origin: edge, target, direction, amount: 0 };
+      this.drag(touch, delta);
+    }
+  }
+
+  /** Finger lifted: finish a pull (change section or spring back), or coast with momentum. */
+  private releaseTouch(velocity: number): void {
+    const touch = this.touch;
+    this.touch = null;
+    if (!touch || this.animating) {
+      return;
+    }
+
+    const push = this.push;
+    if (push) {
+      this.push = null;
+      const flick = velocity * push.direction >= FLICK_VELOCITY && push.amount >= FLICK_MIN_PULL;
+      if (push.amount >= this.options.touchThreshold || flick) {
+        this.animateTo(push.target);
+      } else {
+        this.glideTo(push.origin);
+      }
+      return;
+    }
+    if (touch.dragging && !touch.spent && Math.sign(velocity) !== touch.lockedDirection) {
+      this.fling(velocity);
+    }
+  }
+
+  /** Scroll speed (px/ms, positive is down) over the last moments of the touch. */
+  private releaseVelocity(touch: TouchGesture, now: number): number {
+    const samples = touch.samples;
+    const first = samples[0];
+    const last = samples[samples.length - 1];
+    if (now - last.t > VELOCITY_WINDOW_MS || last.t === first.t) {
+      return 0;
+    }
+    return (first.y - last.y) / (last.t - first.t);
+  }
+
+  /** Momentum after a flick, stopping exactly at the current section's edges. */
+  private fling(velocity: number): void {
+    const stops = this.stops();
+    const i = this.indexAt(stops, this.current);
+    const start = stops[i];
+    const end = this.regionEnd(stops, i);
+    let speed = velocity;
+    let last = this.win.performance.now();
+
+    const step = (now: number): void => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const y = Math.min(end, Math.max(start, this.current + speed * dt));
+      speed *= Math.exp(-dt / FLING_DECAY_MS);
+      this.current = this.desired = y;
+      this.write(y);
+      const done = y === start || y === end || Math.abs(speed) < 0.02;
+      this.flingFrame = done ? 0 : this.win.requestAnimationFrame(step);
+    };
+    this.flingFrame = this.win.requestAnimationFrame(step);
+  }
+
+  private stopFling(): void {
+    this.win.cancelAnimationFrame(this.flingFrame);
+    this.flingFrame = 0;
+  }
+
+  /** A touch grabs the page mid-glide; a spring-back in progress becomes a pull again. */
+  private catchGlide(): void {
+    if (!this.smoothingFrame) {
+      return;
+    }
+    this.win.cancelAnimationFrame(this.smoothingFrame);
+    this.smoothingFrame = 0;
+    const origin = this.desired;
+    const direction = Math.sign(this.current - origin);
+    const target = direction !== 0 ? this.nextFrame(origin, direction) : null;
+    const stops = this.stops();
+    const i = this.indexAt(stops, origin);
+    const outOfFrame = direction > 0 ? this.current > this.regionEnd(stops, i) + EDGE : this.current < stops[i] - EDGE;
+    if (target !== null && outOfFrame) {
+      const amount = Math.abs(this.current - origin) / this.options.touchResistance;
+      this.push = { origin, target, direction, amount };
+    } else {
+      this.desired = this.current;
+    }
+  }
+
+  private isAtPageTop(): boolean {
+    return !this.animating && !this.push && this.current <= EDGE && this.win.scrollY <= EDGE;
+  }
+
+  private isZoomed(): boolean {
+    return (this.win.visualViewport?.scale ?? 1) > 1.01;
+  }
+
   // --- Keyboard & links ---------------------------------------------------
 
   private onKeyDown(event: KeyboardEvent): void {
@@ -363,7 +603,7 @@ export class SectionScroller {
 
   /** Picks up scrolling we did not cause (scrollbar drag, find-in-page, focus changes). */
   private onScroll(): void {
-    if (this.animating || this.smoothingFrame || this.push) {
+    if (this.animating || this.smoothingFrame || this.flingFrame || this.push || this.touch) {
       return;
     }
     const y = this.win.scrollY;
@@ -374,7 +614,7 @@ export class SectionScroller {
 
   /** Whenever scrolling comes to rest out of frame, glide to the nearest section edge. */
   private settle(): void {
-    if (this.animating || this.smoothingFrame || this.push) {
+    if (this.animating || this.smoothingFrame || this.flingFrame || this.push || this.touch) {
       return;
     }
     const y = this.win.scrollY;
@@ -393,11 +633,20 @@ export class SectionScroller {
 
   /** Smoothly approach `y` (exponential easing, frame-rate independent). */
   private glideTo(y: number): void {
+    this.stopFling();
     this.desired = Math.min(this.maxScroll(), Math.max(0, y));
     if (!this.smoothingFrame) {
       this.lastFrameTime = this.win.performance.now();
       this.smoothingFrame = this.win.requestAnimationFrame(this.smoothStep);
     }
+  }
+
+  /** Moves the page straight to `y`, following a finger. */
+  private jump(y: number): void {
+    this.win.cancelAnimationFrame(this.smoothingFrame);
+    this.smoothingFrame = 0;
+    this.current = this.desired = Math.min(this.maxScroll(), Math.max(0, y));
+    this.write(this.current);
   }
 
   private readonly smoothStep = (now: number): void => {
@@ -416,6 +665,7 @@ export class SectionScroller {
   private animateTo(target: number, onDone?: () => void, easing: Easing = easeInOutCubic): void {
     this.win.cancelAnimationFrame(this.smoothingFrame);
     this.win.cancelAnimationFrame(this.animationFrame);
+    this.stopFling();
     this.smoothingFrame = 0;
     this.animationTarget = target;
     this.unlock();

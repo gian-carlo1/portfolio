@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, devices } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import type { CDPSession, Locator, Page } from '@playwright/test';
 
 /** Waits for finite CSS transitions/animations to end, so axe samples final colors. */
 async function waitForTransitionsToSettle(page: Page): Promise<void> {
@@ -73,5 +73,190 @@ test.describe('Gian Carlo Guidotti Portfolio', () => {
       .first()
       .evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(pillBg).toBe('rgba(0, 0, 0, 0)');
+
+    // Mouse users copy contact details; the call/email links are for touch screens.
+    await expect(page.locator('.hero-actions').getByRole('button', { name: 'Copy email address' })).toBeVisible();
+    await expect(page.locator('.hero-actions').getByRole('link', { name: 'Email' })).toHaveCount(0);
+  });
+
+  test('chips highlight on hover without waiting for their reveal delay', async ({ page }) => {
+    // Tall enough for all of About, whatever the fonts, so its skills card is revealed.
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+    const fill = (chip: Locator) => chip.evaluate((el) => getComputedStyle(el).backgroundColor);
+    // Points at the chip where it rests; `hover()` would scroll and fight the section scroller.
+    const pointAt = async (chip: Locator) => {
+      const box = (await chip.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    };
+
+    await nav.getByRole('link', { name: 'About' }).click();
+    await expect(page.locator('.skills-card')).toHaveClass(/is-inview/);
+    const pill = page.locator('.skill-pill').first();
+    await expect(pill).toHaveCSS('opacity', '1', { timeout: 5000 });
+    const restingPill = await fill(pill);
+    await pointAt(pill);
+    await page.waitForTimeout(300);
+    expect(await fill(pill)).not.toBe(restingPill);
+
+    await nav.getByRole('link', { name: 'Projects' }).click();
+    const tag = page.locator('#work .tech-tag').first();
+    await expect(tag).toBeInViewport();
+    await page.waitForTimeout(1200);
+    expect(await fill(tag)).toBe('rgba(0, 0, 0, 0)');
+    await pointAt(tag);
+    await expect.poll(() => fill(tag)).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('buttons shrink while pressed and show no tap highlight', async ({ page }) => {
+    await page.goto('/');
+    const button = page.locator('.hero-actions .pill-btn-accent');
+    const scale = () => button.evaluate((el) => getComputedStyle(el).scale);
+
+    expect(await page.locator('html').evaluate((el) => getComputedStyle(el).webkitTapHighlightColor)).toBe(
+      'rgba(0, 0, 0, 0)'
+    );
+    expect(await scale()).toBe('none');
+    await button.hover();
+    await page.mouse.down();
+    await expect.poll(scale).toBe('0.95');
+    await page.mouse.up();
+    await expect.poll(scale).toBe('none');
+  });
+});
+
+const { defaultBrowserType: _browser, ...pixel7 } = devices['Pixel 7'];
+
+/** Drags one finger from `fromY` to `toY` through Chromium's touch input, like a real swipe. */
+async function swipe(cdp: CDPSession, page: Page, fromY: number, toY: number, steps = 12): Promise<void> {
+  const x = 200;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: fromY }] });
+  for (let step = 1; step <= steps; step++) {
+    const y = fromY + ((toY - fromY) * step) / steps;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+async function sectionTop(page: Page, id: string): Promise<number> {
+  return page.locator(`#${id}`).evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+}
+
+const scrollY = (page: Page): Promise<number> => page.evaluate(() => Math.round(window.scrollY));
+
+test.describe('Mobile', () => {
+  test.use(pixel7);
+
+  test('header collapses links into a menu that fits the screen', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+    const menu = nav.getByRole('button', { name: 'Menu' });
+
+    const navBox = await nav.boundingBox();
+    expect(navBox!.x).toBeGreaterThanOrEqual(0);
+    expect(navBox!.x + navBox!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await expect(nav.getByRole('link', { name: 'Experience' })).toBeHidden();
+    await expect(page.locator('.theme-toggle')).toBeHidden();
+
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(nav.getByRole('link', { name: 'Experience' })).toBeVisible();
+    await expect(page.locator('.theme-toggle')).toBeVisible();
+    await waitForTransitionsToSettle(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeFocused();
+
+    await menu.click();
+    await nav.getByRole('link', { name: 'Projects' }).click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect.poll(() => scrollY(page)).toBe(await sectionTop(page, 'work'));
+
+    // The section number moves from above the heading into the header.
+    await expect(page.locator('.nav-current')).toHaveText(/03 \/ 04\s*Projects/);
+    await expect(page.locator('#work .section-index')).toBeHidden();
+  });
+
+  test('touch screens get call and email links, and the browser bar follows the theme', async ({ page }) => {
+    await page.goto('/');
+    const hero = page.locator('.hero-actions');
+
+    await expect(hero.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);
+    await expect(hero.getByRole('link', { name: /^Call / })).toHaveAttribute('href', /^tel:\+\d+$/);
+    await expect(hero.getByRole('button', { name: /^Copy / })).toHaveCount(0);
+    await expect(page.locator('#contact a[href^="tel:"]')).toBeVisible();
+
+    const themeColor = page.locator('meta[name="theme-color"]');
+    const menu = page.getByRole('button', { name: 'Menu' });
+    await menu.click();
+    await page.locator('.theme-toggle').click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    const theme = await page.locator('html').getAttribute('data-theme');
+    await expect(themeColor).toHaveAttribute('content', theme === 'dark' ? '#13111c' : '#faf9f6');
+  });
+
+  test('a swipe changes one section; a short pull springs back', async ({ page, context }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/section-scroll/);
+    const cdp = await context.newCDPSession(page);
+
+    await swipe(cdp, page, 600, 570);
+    await page.waitForTimeout(800);
+    expect(await scrollY(page)).toBe(0);
+
+    await swipe(cdp, page, 700, 400);
+    await expect.poll(() => scrollY(page)).toBe(await sectionTop(page, 'about'));
+  });
+
+  test('pulling down at the top of the page is left to the browser, for pull-to-refresh', async ({ page, context }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/section-scroll/);
+    const cdp = await context.newCDPSession(page);
+    const blockedMoves = async (fromY: number, toY: number): Promise<number> => {
+      await page.evaluate(() => {
+        const w = window as unknown as { blocked: number };
+        w.blocked = 0;
+        window.addEventListener('touchmove', (event) => (w.blocked += event.defaultPrevented ? 1 : 0));
+      });
+      await swipe(cdp, page, fromY, toY);
+      return page.evaluate(() => (window as unknown as { blocked: number }).blocked);
+    };
+
+    expect(await blockedMoves(300, 600)).toBe(0);
+    await page.waitForTimeout(600);
+    expect(await scrollY(page)).toBe(0);
+
+    // Swiping up still belongs to the section scroller.
+    expect(await blockedMoves(700, 400)).toBeGreaterThan(0);
+    await expect.poll(() => scrollY(page)).toBe(await sectionTop(page, 'about'));
+  });
+
+  test('the footer belongs to the last section instead of being a stop of its own', async ({ page, context }) => {
+    await page.goto('/');
+    const cdp = await context.newCDPSession(page);
+    const contactTop = await sectionTop(page, 'contact');
+    const bottom = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('link', { name: 'Contacts' }).click();
+    await expect.poll(() => scrollY(page)).toBe(contactTop);
+
+    // Scrolls within Contact all the way down to the footer.
+    for (let i = 0; i < 3 && (await scrollY(page)) < bottom; i++) {
+      await swipe(cdp, page, 700, 300, 6);
+      await page.waitForTimeout(1200);
+    }
+    expect(await scrollY(page)).toBe(bottom);
+    await expect(page.getByRole('contentinfo')).toBeInViewport();
+
+    // A drag back up stays inside Contact.
+    await swipe(cdp, page, 300, 420, 10);
+    await page.waitForTimeout(1200);
+    expect(await scrollY(page)).toBeGreaterThanOrEqual(contactTop);
+    expect(await scrollY(page)).toBeLessThan(bottom);
   });
 });

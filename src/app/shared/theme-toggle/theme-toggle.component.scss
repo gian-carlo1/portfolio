@@ -1,32 +1,104 @@
 :host {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--color-border-strong);
+  gap: 0.6rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 999px;
   background: transparent;
-  color: var(--color-text);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
 }
 
-@media (hover: hover) {
-  :host(:hover) {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-    background-color: var(--color-accent-soft);
+/* Desktop shows only the switch; the label still names it for assistive tech. */
+.theme-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 1.5rem;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface-pill);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    var(--press-transition);
+}
+
+/* Only the switch presses, so the full-width mobile row stays still. */
+:host(:active) .theme-switch {
+  scale: var(--press-scale);
+}
+
+.theme-thumb {
+  display: grid;
+  place-items: center;
+  /* Fills the track's 18px inner height; whole pixels keep the icon centred. */
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--color-text-muted);
+  color: var(--color-surface);
+  transition:
+    transform 0.25s var(--ease-out-soft),
+    background-color 0.2s ease;
+
+  svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 }
 
-:host(:active) {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  background-color: var(--color-surface-hover);
+:host(.is-dark) {
+  .theme-switch {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+  }
+
+  .theme-thumb {
+    transform: translateX(16px);
+    background-color: var(--color-accent);
+    color: var(--color-accent-contrast);
+
+    svg {
+      fill: currentColor;
+      stroke: none;
+    }
+  }
+}
+
+@media (hover: hover) {
+  :host(:hover) .theme-switch {
+    border-color: var(--color-accent);
+  }
+}
+
+/* Small screens: a slim labelled row inside the menu. */
+@media (max-width: 767.98px) {
+  .theme-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
 }
