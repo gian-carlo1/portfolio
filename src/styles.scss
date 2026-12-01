@@ -54,7 +54,7 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --header-clearance: 6rem;
   /* Space below the experience timeline; also how far above the viewport bottom its rail is drawn to. */
-  --experience-end-space: 8rem;
+  --experience-end-space: max(8rem, 15vh);
   --reveal-step: 110ms;
   --footer-height: 4.5rem;
 }
