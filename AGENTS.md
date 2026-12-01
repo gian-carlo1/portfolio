@@ -42,7 +42,7 @@ There are no Worker preview deployments. Two Workers build from Git:
 | Worker | Branch | Build command | Deploy command | Notes |
 | --- | --- | --- | --- | --- |
 | `portfolio` (production) | `main` | `npm run build` | `npx wrangler deploy` | |
-| `portfolio-develop` (develop) | `develop` | `npm run build:develop` | `npx wrangler deploy --env develop` | Shows a "DEV ENVIRONMENT" badge, top right |
+| `portfolio-dev` (develop) | `develop` | `npm run build:develop` | `npx wrangler deploy --env develop` | Shows a "DEV ENVIRONMENT" badge, top right |
 
 The badge is controlled at build time by `src/environments/environment*.ts` through the `develop` configuration in `angular.json`. Never enable it in the default `environment.ts`.
 
