@@ -1,27 +1,29 @@
 export interface SectionScrollerOptions {
   /** Duration of an animated section change, in ms. */
   readonly durationMs: number;
-  /** Duration of the spring back to the current section after a too-short push, in ms. */
-  readonly settleMs: number;
   /** Accumulated wheel distance (px) needed at a section edge before changing section. */
   readonly threshold: number;
   /** How far the page follows the wheel while pushing past an edge (1 = 1:1). */
   readonly resistance: number;
+  /** Smoothing time constant (ms) for wheel scrolling; higher is floatier. */
+  readonly smoothing: number;
 }
 
 const DEFAULT_OPTIONS: SectionScrollerOptions = {
   durationMs: 1000,
-  settleMs: 550,
-  threshold: 260,
+  threshold: 200,
   resistance: 0.6,
+  smoothing: 110,
 };
 
 /** Tolerance (px) when comparing scroll positions. */
 const EDGE = 2;
 /** A push that pauses this long (ms) without reaching the threshold springs back. */
-const PUSH_RELEASE_MS = 320;
-/** After an animated move, wheel input is ignored until it pauses this long (absorbs trackpad inertia). */
-const IDLE_UNLOCK_MS = 220;
+const PUSH_RELEASE_MS = 300;
+/** Wheel input must pause this long (ms) to unlock after a section change or after arriving at an edge. */
+const IDLE_UNLOCK_MS = 200;
+/** Arrow-key scroll step inside tall sections (px). */
+const ARROW_STEP = 140;
 
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End']);
 
@@ -39,13 +41,15 @@ interface Push {
 }
 
 /**
- * Full-page section scrolling with deliberate, eased transitions.
+ * Full-page section scrolling with smooth, deliberate transitions.
  *
+ * - Wheel input is smoothed: the page glides toward a desired position each frame.
  * - The page always rests "in frame": aligned to a section, or to the top/bottom of a tall section.
  * - At a section edge the wheel visibly pulls the page toward the next section; past `threshold`
- *   it completes the move, otherwise it springs back to the current section.
- * - Sections taller than the viewport scroll natively between their edges.
- * - In-page anchor links and keyboard navigation use the same animated transition.
+ *   it completes the move, otherwise it springs back.
+ * - Arriving at a tall section's edge mid-scroll absorbs the rest of that gesture, so a long
+ *   scroll never accidentally skips the next section.
+ * - In-page anchor links and keyboard navigation use the same transitions.
  *
  * Browser-only: construct inside `afterNextRender`.
  */
@@ -53,12 +57,22 @@ export class SectionScroller {
   private readonly options: SectionScrollerOptions;
   private readonly controller = new AbortController();
 
+  /** Where the page is being drawn, and where it is heading. */
+  private current: number;
+  private desired: number;
+  private lastWritten: number;
+  private lastFrameTime = 0;
+  private smoothingFrame = 0;
+
+  private animating = false;
+  private animationFrame = 0;
+
   private push: Push | null = null;
   private pushTimer: ReturnType<typeof setTimeout> | undefined;
-  private idleTimer: ReturnType<typeof setTimeout> | undefined;
-  private awaitingIdle = false;
-  private animating = false;
-  private frame = 0;
+
+  /** Wheel input is swallowed until it pauses (after a section change, or on reaching an edge). */
+  private wheelLocked = false;
+  private unlockTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly win: Window,
@@ -67,9 +81,12 @@ export class SectionScroller {
     options: Partial<SectionScrollerOptions> = {}
   ) {
     this.options = { ...DEFAULT_OPTIONS, ...options };
+    this.current = this.desired = this.lastWritten = win.scrollY;
+
     const signal = this.controller.signal;
     win.addEventListener('wheel', (event) => this.onWheel(event), { passive: false, signal });
     win.addEventListener('keydown', (event) => this.onKeyDown(event), { signal });
+    win.addEventListener('scroll', () => this.onScroll(), { passive: true, signal });
     win.addEventListener('scrollend', () => this.settle(), { signal });
     doc.addEventListener('click', (event) => this.onClick(event), { signal });
     doc.documentElement.classList.add('section-scroll');
@@ -77,9 +94,10 @@ export class SectionScroller {
 
   destroy(): void {
     this.controller.abort();
-    this.win.cancelAnimationFrame(this.frame);
+    this.win.cancelAnimationFrame(this.smoothingFrame);
+    this.win.cancelAnimationFrame(this.animationFrame);
     clearTimeout(this.pushTimer);
-    clearTimeout(this.idleTimer);
+    clearTimeout(this.unlockTimer);
     this.doc.documentElement.classList.remove('section-scroll');
   }
 
@@ -117,20 +135,27 @@ export class SectionScroller {
     return Math.max(stops[i], next - this.win.innerHeight);
   }
 
-  // --- Input --------------------------------------------------------------
+  private neighbourTarget(stops: number[], i: number, direction: number): number | null {
+    if (direction > 0) {
+      return i + 1 < stops.length ? stops[i + 1] : null;
+    }
+    // Entering a tall section from below lands on its bottom edge, so reading continues upward.
+    return i > 0 ? this.regionEnd(stops, i - 1) : null;
+  }
+
+  // --- Wheel --------------------------------------------------------------
 
   private onWheel(event: WheelEvent): void {
     if (event.ctrlKey || event.defaultPrevented) {
       return; // pinch-zoom / handled elsewhere
     }
+    event.preventDefault();
 
     if (this.animating) {
-      event.preventDefault();
       return;
     }
-    if (this.awaitingIdle) {
-      event.preventDefault();
-      this.armIdleUnlock();
+    if (this.wheelLocked) {
+      this.armUnlock();
       return;
     }
 
@@ -140,41 +165,35 @@ export class SectionScroller {
     }
 
     if (this.push) {
-      event.preventDefault();
       this.continuePush(delta);
       return;
     }
 
     const direction = Math.sign(delta);
-    const y = this.win.scrollY;
     const stops = this.stops();
-    const i = this.indexAt(stops, y);
+    const i = this.indexAt(stops, this.desired);
     const start = stops[i];
     const end = this.regionEnd(stops, i);
+    const edge = direction > 0 ? end : start;
+    const atEdge = direction > 0 ? this.desired >= end - EDGE : this.desired <= start + EDGE;
 
-    // Inside a tall section: scroll natively, but stop exactly at its edge.
-    if (direction > 0 && y < end - EDGE) {
-      if (y + delta > end) {
-        event.preventDefault();
-        this.win.scrollTo(0, end);
-      }
-      return;
-    }
-    if (direction < 0 && y > start + EDGE) {
-      if (y + delta < start) {
-        event.preventDefault();
-        this.win.scrollTo(0, start);
+    if (!atEdge) {
+      // Free scrolling inside a tall section, stopping exactly at its edge.
+      const next = this.desired + delta;
+      const reachedEdge = direction > 0 ? next >= end : next <= start;
+      this.glideTo(reachedEdge ? edge : next);
+      if (reachedEdge) {
+        // Absorb the rest of this gesture; pushing on needs a fresh scroll.
+        this.lockWheel();
       }
       return;
     }
 
-    // At a section edge: start pulling toward the neighbouring section.
-    event.preventDefault();
     const target = this.neighbourTarget(stops, i, direction);
     if (target === null) {
       return; // top or bottom of the page
     }
-    this.push = { origin: direction > 0 ? end : start, target, direction, amount: 0 };
+    this.push = { origin: edge, target, direction, amount: 0 };
     this.continuePush(delta);
   }
 
@@ -188,20 +207,20 @@ export class SectionScroller {
     clearTimeout(this.pushTimer);
 
     if (push.amount <= 0) {
-      // Pushed back the other way: we're at the edge again.
+      // Pushed back the other way: rest at the edge again.
       this.push = null;
-      this.win.scrollTo(0, push.origin);
+      this.glideTo(push.origin);
       return;
     }
 
     if (push.amount >= this.options.threshold) {
       this.push = null;
-      this.animateTo(push.target, this.options.durationMs);
+      this.animateTo(push.target);
       return;
     }
 
     const travel = Math.min(push.amount * this.options.resistance, Math.abs(push.target - push.origin));
-    this.win.scrollTo(0, push.origin + push.direction * travel);
+    this.glideTo(push.origin + push.direction * travel);
     this.pushTimer = setTimeout(() => this.releasePush(), PUSH_RELEASE_MS);
   }
 
@@ -210,25 +229,11 @@ export class SectionScroller {
     const push = this.push;
     this.push = null;
     if (push) {
-      this.animateTo(push.origin, this.options.settleMs);
+      this.glideTo(push.origin);
     }
   }
 
-  /** Whenever scrolling comes to rest out of frame (scrollbar drag, inertia, resize), glide to the nearest edge. */
-  private settle(): void {
-    if (this.animating || this.push) {
-      return;
-    }
-    const y = this.win.scrollY;
-    const stops = this.stops();
-    const i = this.indexAt(stops, y);
-    const end = this.regionEnd(stops, i);
-    const next = stops[i + 1];
-    if (y <= end + EDGE || next === undefined) {
-      return; // in frame
-    }
-    this.animateTo(y - end < next - y ? end : next, this.options.settleMs);
-  }
+  // --- Keyboard & links ---------------------------------------------------
 
   private onKeyDown(event: KeyboardEvent): void {
     if (
@@ -242,31 +247,35 @@ export class SectionScroller {
       return;
     }
 
-    if (this.animating || this.push) {
-      event.preventDefault();
+    event.preventDefault();
+    if (this.animating) {
       return;
     }
+    this.push = null;
+    clearTimeout(this.pushTimer);
 
     if (event.key === 'Home' || event.key === 'End') {
-      event.preventDefault();
-      this.animateTo(event.key === 'Home' ? 0 : this.maxScroll(), this.options.durationMs);
+      this.animateTo(event.key === 'Home' ? 0 : this.maxScroll());
       return;
     }
 
-    const direction = event.key === 'ArrowUp' || event.key === 'PageUp' || (event.key === ' ' && event.shiftKey) ? -1 : 1;
-    const y = this.win.scrollY;
+    const isUp = event.key === 'ArrowUp' || event.key === 'PageUp' || (event.key === ' ' && event.shiftKey);
+    const direction = isUp ? -1 : 1;
+    const step = event.key.startsWith('Arrow') ? ARROW_STEP : this.win.innerHeight * 0.85;
     const stops = this.stops();
-    const i = this.indexAt(stops, y);
+    const i = this.indexAt(stops, this.desired);
+    const start = stops[i];
+    const end = this.regionEnd(stops, i);
+    const atEdge = direction > 0 ? this.desired >= end - EDGE : this.desired <= start + EDGE;
 
-    // Let the browser scroll within tall sections until an edge is reached.
-    if ((direction > 0 && y < this.regionEnd(stops, i) - EDGE) || (direction < 0 && y > stops[i] + EDGE)) {
+    if (!atEdge) {
+      this.glideTo(Math.min(end, Math.max(start, this.desired + direction * step)));
       return;
     }
 
-    event.preventDefault();
     const target = this.neighbourTarget(stops, i, direction);
     if (target !== null) {
-      this.animateTo(target, this.options.durationMs);
+      this.animateTo(target);
     }
   }
 
@@ -286,7 +295,7 @@ export class SectionScroller {
     clearTimeout(this.pushTimer);
     this.win.history.pushState(null, '', `#${id}`);
     const top = Math.min(Math.round(target.getBoundingClientRect().top + this.win.scrollY), this.maxScroll());
-    this.animateTo(top, this.options.durationMs, () => {
+    this.animateTo(top, () => {
       // Move the reading position for keyboard and assistive tech users, as native anchors do.
       if (!target.hasAttribute('tabindex')) {
         target.setAttribute('tabindex', '-1');
@@ -295,21 +304,71 @@ export class SectionScroller {
     });
   }
 
-  // --- Motion -------------------------------------------------------------
+  // --- Scroll sync --------------------------------------------------------
 
-  private neighbourTarget(stops: number[], i: number, direction: number): number | null {
-    if (direction > 0) {
-      return i + 1 < stops.length ? stops[i + 1] : null;
+  /** Picks up scrolling we did not cause (scrollbar drag, find-in-page, focus changes). */
+  private onScroll(): void {
+    if (this.animating || this.smoothingFrame || this.push) {
+      return;
     }
-    // Entering a tall section from below lands on its bottom edge, so reading continues upward.
-    return i > 0 ? this.regionEnd(stops, i - 1) : null;
+    const y = this.win.scrollY;
+    if (Math.abs(y - this.lastWritten) > EDGE) {
+      this.current = this.desired = this.lastWritten = y;
+    }
   }
 
-  private animateTo(target: number, durationMs: number, onDone?: () => void): void {
-    this.win.cancelAnimationFrame(this.frame);
-    const from = this.win.scrollY;
+  /** Whenever scrolling comes to rest out of frame, glide to the nearest section edge. */
+  private settle(): void {
+    if (this.animating || this.smoothingFrame || this.push) {
+      return;
+    }
+    const y = this.win.scrollY;
+    const stops = this.stops();
+    const i = this.indexAt(stops, y);
+    const end = this.regionEnd(stops, i);
+    const next = stops[i + 1];
+    if (y <= end + EDGE || next === undefined) {
+      return; // in frame
+    }
+    this.current = this.desired = y;
+    this.glideTo(y - end < next - y ? end : next);
+  }
+
+  // --- Motion -------------------------------------------------------------
+
+  /** Smoothly approach `y` (exponential easing, frame-rate independent). */
+  private glideTo(y: number): void {
+    this.desired = Math.min(this.maxScroll(), Math.max(0, y));
+    if (!this.smoothingFrame) {
+      this.lastFrameTime = this.win.performance.now();
+      this.smoothingFrame = this.win.requestAnimationFrame(this.smoothStep);
+    }
+  }
+
+  private readonly smoothStep = (now: number): void => {
+    const dt = Math.min(64, now - this.lastFrameTime);
+    this.lastFrameTime = now;
+    const k = 1 - Math.exp(-dt / this.options.smoothing);
+    this.current += (this.desired - this.current) * k;
+    if (Math.abs(this.desired - this.current) < 0.5) {
+      this.current = this.desired;
+    }
+    this.write(this.current);
+    this.smoothingFrame = this.current === this.desired ? 0 : this.win.requestAnimationFrame(this.smoothStep);
+  };
+
+  /** Timed, eased move used for section changes. */
+  private animateTo(target: number, onDone?: () => void): void {
+    this.win.cancelAnimationFrame(this.smoothingFrame);
+    this.win.cancelAnimationFrame(this.animationFrame);
+    this.smoothingFrame = 0;
+
+    const from = this.current;
     const distance = target - from;
+    this.desired = target;
     if (Math.abs(distance) < 1) {
+      this.current = target;
+      this.write(target);
       onDone?.();
       return;
     }
@@ -317,25 +376,35 @@ export class SectionScroller {
     this.animating = true;
     const startTime = this.win.performance.now();
     const step = (now: number): void => {
-      const progress = Math.min(1, (now - startTime) / durationMs);
-      this.win.scrollTo(0, from + distance * easeInOutCubic(progress));
+      const progress = Math.min(1, (now - startTime) / this.options.durationMs);
+      this.current = from + distance * easeInOutCubic(progress);
+      this.write(this.current);
       if (progress < 1) {
-        this.frame = this.win.requestAnimationFrame(step);
+        this.animationFrame = this.win.requestAnimationFrame(step);
         return;
       }
       this.animating = false;
-      this.awaitingIdle = true;
-      this.armIdleUnlock();
+      this.lockWheel();
       onDone?.();
     };
-    this.frame = this.win.requestAnimationFrame(step);
+    this.animationFrame = this.win.requestAnimationFrame(step);
+  }
+
+  private write(y: number): void {
+    this.win.scrollTo(0, y);
+    this.lastWritten = this.win.scrollY;
   }
 
   // --- Helpers ------------------------------------------------------------
 
-  private armIdleUnlock(): void {
-    clearTimeout(this.idleTimer);
-    this.idleTimer = setTimeout(() => (this.awaitingIdle = false), IDLE_UNLOCK_MS);
+  private lockWheel(): void {
+    this.wheelLocked = true;
+    this.armUnlock();
+  }
+
+  private armUnlock(): void {
+    clearTimeout(this.unlockTimer);
+    this.unlockTimer = setTimeout(() => (this.wheelLocked = false), IDLE_UNLOCK_MS);
   }
 
   private normalizeDelta(event: WheelEvent): number {

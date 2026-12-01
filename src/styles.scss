@@ -170,6 +170,11 @@ button {
   }
 }
 
+/* Tall sections keep breathing room below their last item, so reading to the end never runs into the next page */
+#experience {
+  padding-block-end: 8rem;
+}
+
 .section-heading {
   display: flex;
   flex-direction: column;
