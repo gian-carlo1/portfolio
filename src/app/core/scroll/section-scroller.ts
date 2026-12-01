@@ -342,11 +342,16 @@ export class SectionScroller {
     if (!touch || event.touches.length !== 1) {
       return;
     }
+    const y = event.touches[0].clientY;
+    if (!touch.dragging && y > touch.startY && this.isAtPageTop()) {
+      // Pulling down at the very top: hand the gesture to the browser, e.g. for pull-to-refresh.
+      this.touch = null;
+      return;
+    }
     if (event.cancelable) {
       event.preventDefault();
     }
 
-    const y = event.touches[0].clientY;
     if (!touch.dragging) {
       if (Math.abs(y - touch.startY) < TOUCH_SLOP) {
         return;
@@ -506,6 +511,10 @@ export class SectionScroller {
     } else {
       this.desired = this.current;
     }
+  }
+
+  private isAtPageTop(): boolean {
+    return !this.animating && !this.push && this.current <= EDGE && this.win.scrollY <= EDGE;
   }
 
   private isZoomed(): boolean {

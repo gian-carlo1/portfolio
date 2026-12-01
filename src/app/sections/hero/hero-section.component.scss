@@ -45,6 +45,18 @@
   overflow: hidden;
   border-radius: var(--radius-pill);
   padding: 2px;
+  transition: translate 0.2s var(--ease-out-soft);
+
+  /* Chip hover; the fill is mixed opaque so the spinning border stays hidden behind it. */
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -1px;
+
+      .conic-content {
+        background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
+      }
+    }
+  }
 }
 
 .conic-spin {
@@ -67,6 +79,7 @@
   color: var(--color-text-strong);
   font-size: 0.85rem;
   font-weight: 700;
+  transition: background-color 0.2s ease;
 }
 
 .hero-greeting {
