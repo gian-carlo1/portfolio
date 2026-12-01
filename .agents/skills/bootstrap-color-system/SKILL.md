@@ -27,7 +27,7 @@ Bootstrap 6 colors flow through a fixed pipeline: a handful of `oklch()` hues be
 The pipeline, with the file that owns each stage:
 
 1. **Base hues** — `scss/_colors.scss` defines 16 hues as `oklch()` scalars and collects them in `$colors`.
-2. **Color scales** — the same file derives steps `025`–`975` from each hue with `color-mix()`, emitting `--blue-500`, `--red-200`, and so on into `:root`.
+2. **Color scales** — the same file derives steps `025`-`975` from each hue with `color-mix()`, emitting `--blue-500`, `--red-200`, and so on into `:root`.
 3. **Theme colors** — `scss/_theme.scss` maps semantic names (`primary`, `danger`, …) onto those scale tokens, one role at a time.
 4. **Root tokens** — `scss/_root.scss` emits every theme role as `--<name>-<role>` (`--danger-bg-subtle`) plus the layer color tokens.
 5. **Theme classes** — `scss/helpers/_theme-colors.scss` outputs `.theme-<name>` in `@layer helpers`, remapping `--<name>-<role>` onto the generic `--theme-<role>`.
