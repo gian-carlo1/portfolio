@@ -44,21 +44,19 @@ export const PORTFOLIO_PROFILE = {
   name: 'Gian Carlo Guidotti',
   initials: 'GG',
   badge: 'Senior Frontend Developer',
-  greeting: 'Hi 👋 my name is',
-  headlineRole: 'Frontend Developer',
-  headlineExperience: '+5 years',
+  greeting: 'Hi, let me introduce myself:',
+  headlineRole: 'Senior Frontend Developer',
+  headlineExperience: '5+ years',
   headlineSuffix: 'of experience building Angular enterprise applications & micro-frontend architectures.',
-  workingAt: 'Experis S.r.l. (DXC Technology)',
+  workingAt: 'Experis S.r.l.',
   studyingAt: 'Università Telematica Pegaso — Computer Science',
   location: 'Rome, Italy',
   email: 'g.guidotti2000@gmail.com',
   phone: '+39 3665041324',
-  phoneHref: 'tel:+393665041324',
-  emailHref: 'mailto:g.guidotti2000@gmail.com',
   bioPrimary:
-    'Frontend Developer with 5+ years of experience (since 2021), currently working as Senior Frontend Developer at Experis S.r.l. (DXC Technology). Specialized in Angular (v12–v19), TypeScript, Signals, Micro-frontends with Module Federation, RxJS, and Angular Material.',
+    'Frontend Developer with 5+ years of experience, currently working as Senior Frontend Developer at Experis S.r.l., specialized in Angular, TypeScript, and all the common Angular/Frontend tool and libraries (such as RxJS, Material and Bootstrap to name a few).',
   bioSecondary:
-    'Computer Science student at Università Telematica Pegaso based in Rome, Italy. Experienced in leading frontend architecture from scratch, integrating OpenAPI-generated clients, Keycloak JWT authentication, and collaborating across Java/Spring and SQL backends.',
+    'Computer Science student at Università Telematica Pegaso based in Rome, Italy. Experienced in leading architecture, project design and implementation process entirely from scratch.',
   projectsIntro:
     'Selected enterprise platforms and architectures delivered across law enforcement, OSInt, energy, banking, and public-sector domains.',
   footerCopyright: 'Gian Carlo Guidotti © 2026',
@@ -69,7 +67,7 @@ export const NAV_LINKS: readonly NavLink[] = [
   { id: 'about', label: 'About', href: '#about' },
   { id: 'experience', label: 'Experience', href: '#experience' },
   { id: 'work', label: 'Projects', href: '#work' },
-  { id: 'contact', label: 'Contact', href: '#contact' },
+  { id: 'contact', label: 'Contacts', href: '#contact' },
 ];
 
 /** Section position indicator: the hero plus every primary nav section. */
@@ -79,61 +77,61 @@ export const EDUCATION_HIGHLIGHTS: readonly EducationHighlight[] = [
   {
     title: 'B.Sc. in Computer Science',
     institution: 'Università Telematica Pegaso',
-    period: '2026 – Present',
+    period: '2026 - Present',
     location: 'Rome, Italy',
     badge: 'DEGREE',
   },
   {
     title: 'Full-Stack Programming Course',
     institution: 'TSI S.r.l.',
-    period: 'May 2021 – Aug 2021',
+    period: 'May 2021 - Aug 2021',
     location: 'Rome, Italy',
     badge: 'TRAINING',
   },
   {
-    title: 'Micro-Frontend & Security',
-    institution: 'Module Federation · Keycloak · OpenAPI',
+    title: 'Frontend & Angular',
+    institution: 'Frontend · Angular · REST Api',
     period: 'Enterprise Architecture',
-    location: 'Angular 19 + Signals',
+    location: 'Angular 15-21+ ',
     badge: 'FOCUS',
   },
   {
-    title: 'Direct Contact',
+    title: 'Direct Contacts',
     institution: 'g.guidotti2000@gmail.com',
     period: '(+39) 3665041324',
     location: 'Rome, Italy',
-    badge: 'CONTACT',
+    badge: 'CONTACTS',
   },
 ];
 
 export const TECH_SKILLS: readonly TechSkill[] = [
   { name: 'Angular', category: 'frontend' },
+  { name: 'REST Api', category: 'architecture' },
   { name: 'TypeScript', category: 'frontend' },
-  { name: 'RxJS', category: 'frontend' },
-  { name: 'Signals', category: 'frontend' },
   { name: 'HTML', category: 'frontend' },
   { name: 'CSS', category: 'frontend' },
   { name: 'JavaScript', category: 'frontend' },
+  { name: 'RxJS', category: 'frontend' },
   { name: 'Angular Material', category: 'frontend' },
   { name: 'Bootstrap', category: 'frontend' },
   { name: 'Reactive Forms', category: 'frontend' },
   { name: 'NgRx', category: 'architecture' },
   { name: 'Module Federation', category: 'architecture' },
-  { name: 'OpenAPI', category: 'architecture' },
+  { name: 'Git', category: 'tooling' },
   { name: 'Keycloak / JWT Auth', category: 'architecture' },
+  { name: 'Signals', category: 'frontend' },
   { name: 'PrimeNG', category: 'frontend' },
   { name: 'QuillJS', category: 'frontend' },
   { name: 'Leaflet', category: 'frontend' },
   { name: 'Java / Spring', category: 'backend' },
   { name: 'PostgreSQL / MySQL', category: 'backend' },
   { name: 'OracleSQL', category: 'backend' },
-  { name: 'Git', category: 'tooling' },
   { name: 'DevTools / VSCode', category: 'tooling' },
 ];
 
 export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
   {
-    id: 'experis-dxc',
+    id: 'experis',
     organization: 'Experis S.r.l. — DXC Technology',
     role: 'Senior Frontend Developer',
     period: 'May 2025 — Present',
@@ -159,7 +157,7 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
     kind: 'work',
     summary:
       'Grew from intern to Frontend Team Lead across 3+ years of consulting engagements spanning OSInt, energy, banking, public-sector, and corporate management domains.',
-    stack: ['Angular 12–18', 'RxJS', 'NgRx', 'Angular Material', 'PrimeNG', 'Java', 'Spring', 'PostgreSQL'],
+    stack: ['Angular 12-18', 'REST Api', 'RxJS', 'NgRx', 'Angular Material', 'PrimeNG', 'Java', 'Spring', 'PostgreSQL'],
     children: [
       {
         id: 'tsi-telsy',
@@ -192,7 +190,7 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
         kind: 'work',
         summary:
           'Greenfield energy-sector apps: a mobile app for national electrical substation management and two coupled energy optimization portals sharing a custom Angular library.',
-        stack: ['Angular 17', 'Angular 18', 'Angular Google Maps', 'Custom Library'],
+        stack: ['Angular 17', 'Mobile', 'Angular Google Maps', 'Custom Library'],
       },
       {
         id: 'tsi-lead',
@@ -267,7 +265,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     client: 'DXC Technology · Experis S.r.l.',
     period: '2025 — Present',
     description:
-      'Greenfield law-enforcement portal built with Angular 19 Signals, Module Federation micro-frontends, auto-generated OpenAPI clients, and custom Keycloak JWT authentication.',
+      'Brand new law-enforcement portal built with Angular 19, Module Federation micro-frontends, auto-generated OpenAPI clients, and custom Keycloak JWT authentication.',
     tags: ['Angular 19', 'Module Federation', 'Keycloak', 'OpenAPI'],
     accentLabel: 'Architecture Lead',
   },
@@ -277,7 +275,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     client: 'Telsy · TSI S.r.l.',
     period: '2024 — 2025',
     description:
-      'Enterprise intelligence platform featuring automated search report generation, custom result templating, and complex state management with NgRx and PrimeNG.',
+      'Enterprise intelligence platform featuring automated search report generation, custom result templating, PrimeNG, and complex state management with NgRx.',
     tags: ['Angular 15', 'NgRx', 'PrimeNG', 'RxJS'],
     accentLabel: 'Enterprise OSInt',
   },
@@ -287,8 +285,8 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     client: 'Reply · TSI S.r.l.',
     period: '2024',
     description:
-      'Nationwide electrical substation mobile app with Angular Google Maps plus two coupled energy optimization portals powered by a shared custom Angular library.',
-    tags: ['Angular 17/18', 'Google Maps', 'Custom Library'],
+      'Nationwide electrical substation mobile app with Angular Google Maps and Leaflet plus two coupled energy optimization portals powered by a shared custom Angular library.',
+    tags: ['Angular 17', 'Google Maps', 'Leaflet'],
     accentLabel: 'Energy Domain',
   },
 ];

@@ -546,7 +546,7 @@ document.querySelectorAll('form[data-bs-validate]')
 
 ### Border radius scale
 
-The `$border-radius-*` variables are gone. v6 uses a single base `$radius: .5rem` and a `$radii` map (keys `0`–`9`, e.g. `5: $radius`, `9: $radius * 2`), exposed as `--radius-0`–`--radius-9` tokens (plus `--radius-pill`). The `.rounded-*` utilities now span `0`–`9` and map to different values than v5, so shift class numbers up to keep the same roundness (e.g. `.rounded-1` → `.rounded-3`, `.rounded-3` → `.rounded-5`). Override the base or the map entries rather than the old per-size variables:
+The `$border-radius-*` variables are gone. v6 uses a single base `$radius: .5rem` and a `$radii` map (keys `0`-`9`, e.g. `5: $radius`, `9: $radius * 2`), exposed as `--radius-0`-`--radius-9` tokens (plus `--radius-pill`). The `.rounded-*` utilities now span `0`-`9` and map to different values than v5, so shift class numbers up to keep the same roundness (e.g. `.rounded-1` → `.rounded-3`, `.rounded-3` → `.rounded-5`). Override the base or the map entries rather than the old per-size variables:
 
 ```scss
 // $radius lives in _config.scss, so configure that module before loading Bootstrap
@@ -671,7 +671,7 @@ The `data-bs-spy="scroll"` markup and the `activate.bs.scrollspy` event are unch
    - `<div class="drawer">` (must be a native `<dialog class="drawer">`)
    - `data-bs-ride` (renamed to `data-bs-autoplay`); `wrap:` carousel option (now `ends:`)
    - `.carousel-control-prev/next`, `.carousel-caption`, `.carousel-dark`, `.carousel-stacked` (all removed)
-   - `.fs-1`–`.fs-6` (should be `.fs-4xl` … `.fs-md`)
+   - `.fs-1`-`.fs-6` (should be `.fs-4xl` … `.fs-md`)
    - `.link-offset-*` / `.link-underline-*` (now `.underline-offset-*` / `.underline-*`)
    - ScrollSpy `offset` / `method` options (removed — use `topMargin`)
    - inline SVG inside `.check` (icon is a CSS mask on the input)
