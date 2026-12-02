@@ -1,4 +1,4 @@
-import { HistoryEvent } from '../../data/build-story-content';
+import { HistoryEvent } from '../../../../data/build-story-content';
 
 export type GraphLane = 'main' | 'develop' | 'feat' | 'fix';
 

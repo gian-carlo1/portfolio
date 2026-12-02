@@ -1,4 +1,4 @@
-import { HistoryEvent } from '../../data/build-story-content';
+import { HistoryEvent } from '../../../../data/build-story-content';
 import { formatDay, layoutGitGraph } from './git-graph-layout';
 
 const EVENTS: HistoryEvent[] = [

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { STACK_LAYERS } from '../../data/build-story-content';
+import { STACK_LAYERS } from '../../../../data/build-story-content';
 
 /** Request path from source code to the visitor, one layer per build or deploy hop. */
 @Component({

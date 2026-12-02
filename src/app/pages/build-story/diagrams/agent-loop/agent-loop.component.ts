@@ -1,39 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { AGENT_LOOP_STEPS } from '../../data/build-story-content';
-
-const CX = 270;
-const CY = 235;
-const R = 150;
-const NODE_R = 27;
-const ARC_GAP = 15;
-
-const round = (n: number): number => Math.round(n * 10) / 10;
-const point = (deg: number, r = R): [number, number] => {
-  const a = (deg * Math.PI) / 180;
-  return [round(CX + r * Math.cos(a)), round(CY + r * Math.sin(a))];
-};
-
-/** Five steps spaced round the ring, starting at the top; the last one is the human. */
-const NODES = AGENT_LOOP_STEPS.map((lines, i) => {
-  const deg = -90 + (360 / AGENT_LOOP_STEPS.length) * i;
-  const [x, y] = point(deg);
-  const cos = Math.cos((deg * Math.PI) / 180);
-  const anchor = cos > 0.5 ? 'start' : cos < -0.5 ? 'end' : 'middle';
-  const labelX = anchor === 'start' ? x + 36 : anchor === 'end' ? x - 36 : x;
-  const labelY = i === 0 ? y - 58 : Math.abs(cos) <= 0.5 ? y + 44 : y - 6;
-  const [x0, y0] = point(deg + ARC_GAP);
-  const [x1, y1] = point(deg + 360 / AGENT_LOOP_STEPS.length - ARC_GAP);
-  return {
-    x,
-    y,
-    lines,
-    anchor,
-    labelX,
-    labelY,
-    human: i === AGENT_LOOP_STEPS.length - 1,
-    arc: `M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`,
-  };
-});
+import { AGENT_LOOP_STEPS } from '../../../../data/build-story-content';
+import { DIAGRAM_ICON_PATHS } from '../diagram-icons';
+import { layoutAgentLoop } from './agent-loop-layout';
 
 /** The loop every agent runs, around the rulebook it reads first. */
 @Component({
@@ -67,7 +35,7 @@ const NODES = AGENT_LOOP_STEPS.map((lines, i) => {
         <svg:path
           class="person"
           [attr.transform]="'translate(' + (node.x - 9) + ',' + (node.y - 9) + ') scale(0.75)'"
-          d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0"
+          [attr.d]="personIcon"
         />
       } @else {
         <svg:text class="num" [attr.x]="node.x" [attr.y]="node.y + 6" text-anchor="middle">{{ $index + 1 }}</svg:text>
@@ -95,9 +63,12 @@ const NODES = AGENT_LOOP_STEPS.map((lines, i) => {
   },
 })
 export class AgentLoopComponent {
-  protected readonly nodes = NODES;
-  protected readonly cx = CX;
-  protected readonly cy = CY;
-  protected readonly r = R;
-  protected readonly nodeR = NODE_R;
+  private readonly layout = layoutAgentLoop(AGENT_LOOP_STEPS);
+
+  protected readonly nodes = this.layout.nodes;
+  protected readonly cx = this.layout.cx;
+  protected readonly cy = this.layout.cy;
+  protected readonly r = this.layout.r;
+  protected readonly nodeR = this.layout.nodeR;
+  protected readonly personIcon = DIAGRAM_ICON_PATHS.person;
 }

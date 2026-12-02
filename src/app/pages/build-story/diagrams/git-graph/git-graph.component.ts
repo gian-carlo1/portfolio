@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { BuildHistory } from '../../data/build-story-content';
+import { BuildHistory } from '../../../../data/build-story-content';
 import { layoutGitGraph } from './git-graph-layout';
 
 /** The site's real git history as an SVG branch graph; scrolls sideways on narrow screens. */

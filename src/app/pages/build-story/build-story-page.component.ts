@@ -11,10 +11,10 @@ import {
   WORKFLOW_CARDS,
 } from '../../data/build-story-content';
 import { BUILD_HISTORY } from '../../data/build-story-history';
-import { AgentLoopComponent } from './agent-loop.component';
-import { GitGraphComponent } from './git-graph.component';
-import { PipelineDiagramComponent } from './pipeline-diagram.component';
-import { StackDiagramComponent } from './stack-diagram.component';
+import { AgentLoopComponent } from './diagrams/agent-loop/agent-loop.component';
+import { GitGraphComponent } from './diagrams/git-graph/git-graph.component';
+import { PipelineDiagramComponent } from './diagrams/pipeline/pipeline-diagram.component';
+import { StackDiagramComponent } from './diagrams/stack/stack-diagram.component';
 
 /** `/how-its-built`: case study of how this site was set up, developed, shipped and agent-built. */
 @Component({
