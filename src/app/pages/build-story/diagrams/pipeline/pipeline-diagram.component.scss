@@ -149,33 +149,38 @@ svg {
   }
 }
 
+/* Spans the track; the dot moves by translate, so no layout */
 .packet {
   position: absolute;
   z-index: 1;
   inset-block-start: calc(2rem + var(--icon) / 2 - 5px);
-  inset-inline-start: 10%;
-  width: 10px;
+  inset-inline: 9%;
   height: 10px;
-  border-radius: 50%;
-  background-color: var(--color-accent);
-  box-shadow: 0 0 12px var(--color-accent);
-  animation: travel 6s linear infinite;
+  container-type: inline-size;
 
-  &:nth-of-type(2) {
+  &::before {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    box-shadow: 0 0 12px var(--color-accent);
+    animation: travel 6s linear infinite;
+  }
+
+  &:nth-of-type(2)::before {
     animation-delay: -2s;
   }
 
-  &:nth-of-type(3) {
+  &:nth-of-type(3)::before {
     animation-delay: -4s;
   }
 }
 
 @keyframes travel {
-  from {
-    inset-inline-start: 9%;
-  }
   to {
-    inset-inline-start: 91%;
+    translate: 100cqw;
   }
 }
 

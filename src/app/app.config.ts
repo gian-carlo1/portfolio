@@ -1,5 +1,11 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, withInMemoryScrolling, withViewTransitions } from '@angular/router';
+import {
+  PreloadAllModules,
+  provideRouter,
+  withInMemoryScrolling,
+  withPreloading,
+  withViewTransitions,
+} from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { routes } from './app.routes';
 import { onPageTransition } from './core/navigation/page-transition';
@@ -12,7 +18,9 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
-      withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: onPageTransition })
+      withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: onPageTransition }),
+      // Fetches the case study in the background, so the click doesn't wait on it.
+      withPreloading(PreloadAllModules)
     ),
     provideClientHydration(withEventReplay()),
   ],
