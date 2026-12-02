@@ -24,6 +24,10 @@
 
 .arrowhead {
   fill: var(--color-accent);
+
+  &.human {
+    fill: var(--color-accent-secondary);
+  }
 }
 
 .core {

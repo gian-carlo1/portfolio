@@ -51,7 +51,10 @@
   }
 }
 
+/* Above the travelling packets */
 .step-icon {
+  position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: var(--icon);
@@ -124,7 +127,7 @@ svg {
 /* Sits on the track between the gates and develop */
 .human {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   inset-block-start: calc(var(--icon) / 2);
   inset-inline-start: calc((100% - 5 * var(--gap)) * 4 / 6 + 3.5 * var(--gap));
   translate: -50% -50%;
@@ -148,6 +151,7 @@ svg {
 
 .packet {
   position: absolute;
+  z-index: 1;
   inset-block-start: calc(2rem + var(--icon) / 2 - 5px);
   inset-inline-start: 10%;
   width: 10px;
