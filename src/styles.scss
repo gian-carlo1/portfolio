@@ -1008,10 +1008,6 @@ button {
   animation-delay: calc(var(--i, 0) * 120ms + 150ms);
 }
 
-.hero-section .avatar-ring {
-  animation-name: reveal-scale;
-}
-
 /* Case-study hero lands in a stagger after the page transition */
 .land {
   animation: reveal-up 0.8s var(--ease-out-soft) both;
@@ -1190,19 +1186,6 @@ button {
   to {
     opacity: 0.15;
     transform: translateY(-3rem) scale(0.96);
-  }
-}
-
-@keyframes reveal-scale {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
   }
 }
 

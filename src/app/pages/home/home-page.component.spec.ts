@@ -28,6 +28,15 @@ describe('HomePageComponent', () => {
     expect(text).toContain('Sports Illicit Reporting Portal');
   });
 
+  it('should open the hero with a badge linking to the case study', () => {
+    const hero = render().querySelector('#home');
+    const badge = hero?.querySelector('a.conic-badge');
+
+    expect(badge?.getAttribute('href')).toBe('/how-its-built');
+    expect(badge?.textContent).toContain('This site was built by AI agents');
+    expect(hero?.querySelector('.avatar-ring')).toBeNull();
+  });
+
   it('should lead the projects with a card linking to the case study', () => {
     const card = render().querySelector('#work .build-story-card');
 
