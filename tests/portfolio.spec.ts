@@ -109,6 +109,22 @@ test.describe('Gian Carlo Guidotti Portfolio', () => {
     await expect.poll(() => fill(tag)).not.toBe('rgba(0, 0, 0, 0)');
   });
 
+  test('the back-to-top button glides home through the section scroller', async ({ page }) => {
+    await page.goto('/');
+    const backToTop = page.getByRole('button', { name: 'Back to top' });
+    await expect(backToTop).toBeHidden();
+
+    await page
+      .getByRole('navigation', { name: 'Primary navigation' })
+      .getByRole('link', { name: /contact/i })
+      .click();
+    await expect(backToTop).toBeVisible();
+
+    await backToTop.click();
+    await expect.poll(() => scrollY(page)).toBe(0);
+    await expect(backToTop).toBeHidden();
+  });
+
   test('buttons shrink while pressed and show no tap highlight', async ({ page }) => {
     await page.goto('/');
     const button = page.locator('.hero-actions .pill-btn-accent');
@@ -302,6 +318,19 @@ test.describe('Case study: how this site was built', () => {
     await expect(page).toHaveURL(/\/#work$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Latest projects' })).toBeInViewport();
     await expect(page.locator('html')).toHaveClass(/section-scroll/);
+  });
+
+  test('the back-to-top button appears once scrolled and returns to the top', async ({ page }) => {
+    await page.goto('/how-its-built');
+    const backToTop = page.getByRole('button', { name: 'Back to top' });
+    await expect(backToTop).toBeHidden();
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(backToTop).toBeVisible();
+
+    await backToTop.click();
+    await expect.poll(() => scrollY(page)).toBe(0);
+    await expect(backToTop).toBeHidden();
   });
 
   test('the case study is prerendered with its own description', async ({ request }) => {
