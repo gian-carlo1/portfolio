@@ -436,6 +436,9 @@ button {
 .highlights-list {
   display: grid;
   gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .highlight-item {
@@ -465,6 +468,35 @@ button {
   margin: 0;
   font-size: 0.82rem;
   color: var(--color-text-muted);
+}
+
+.skill-groups {
+  display: grid;
+  gap: 1.1rem;
+
+  h4 {
+    margin: 0 0 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+  }
+}
+
+.skills-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 1.1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.languages-label {
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .skills-list {
@@ -501,7 +533,19 @@ button {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
+  background-color: var(--color-border-strong);
+}
+
+/* Core skills get a filled accent dot and bolder text, so it never relies on colour alone. */
+.skill-pill.is-core {
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.skill-pill.is-core .skill-dot,
+.skill-dot.is-core {
   background-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
 }
 
 .timeline {
@@ -723,6 +767,70 @@ button {
   margin-block-end: 0.25rem;
 }
 
+.timeline-details {
+  margin-block-start: 1rem;
+}
+
+.timeline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  transition: var(--chip-transition);
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -0.1rem;
+    transition: rotate 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-soft);
+    }
+  }
+}
+
+.timeline-details[open] > .timeline-toggle::after {
+  rotate: 225deg;
+  translate: 0 0.1rem;
+}
+
+.toggle-open,
+.timeline-details[open] .toggle-closed {
+  display: none;
+}
+
+.timeline-details[open] .toggle-open {
+  display: inline;
+}
+
+.timeline-group-title {
+  margin: 3rem 0 1.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
 /* Hero pill buttons */
 .pill-btn {
   display: inline-flex;
@@ -780,6 +888,146 @@ button {
     background-color: var(--color-accent-dim);
     color: var(--color-accent-contrast);
   }
+}
+
+/* Hero proof strip; global to keep the hero's component styles inside budget. */
+.hero-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 1rem 0 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  text-align: start;
+}
+
+.hero-fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.15rem;
+  padding: 0.8rem 1.4rem;
+
+  & + & {
+    border-inline-start: 1px solid var(--color-border);
+  }
+
+  dt {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .hero-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin-block-start: 0.25rem;
+  }
+
+  .hero-fact {
+    padding: 0.5rem 0.9rem;
+
+    & + & {
+      border-inline-start: 0;
+    }
+
+    &:nth-child(even) {
+      border-inline-start: 1px solid var(--color-border);
+    }
+
+    &:nth-child(n + 3) {
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    dd {
+      font-size: 1.05rem;
+    }
+  }
+
+  .hero-actions {
+    gap: 0.5rem;
+    margin-block-start: 0.25rem;
+
+    .pill-btn {
+      padding: 0.5rem 0.95rem;
+    }
+  }
+}
+
+@media (max-width: 767.98px) and (max-height: 640px) {
+  .hero-facts {
+    display: none;
+  }
+}
+
+/* Links into the public repo, shared by the case study and its home-page card. */
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.source-row {
+  margin: -1.25rem 0 2rem;
+}
+
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  @media (hover: hover) {
+    &:hover span {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+.hero-source {
+  margin: 0 0 1.25rem;
+}
+
+.team-note {
+  max-width: 46rem;
+  margin: 3rem auto 0;
+  text-align: center;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    color: var(--color-text-strong);
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+}
+
+.build-story .back {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
 }
 
 /* Contact section */
@@ -885,6 +1133,10 @@ button {
 }
 
 @media (min-width: 768px) {
+  .skill-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .bio-columns,
   .status-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1305,5 +1557,35 @@ button {
 @media (forced-colors: active) {
   .dev-env-badge {
     border: 1px solid CanvasText;
+  }
+}
+
+/* The CV page is a standalone sheet: no floating nav, and only the sheet when printed. */
+html:has(main.cv-page) {
+  scroll-snap-type: none;
+
+  [appSiteHeader],
+  [appScrollTop] {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+
+  html:has(main.cv-page) {
+    background: #fff;
+
+    body {
+      background: #fff;
+    }
+
+    [appSiteFooter],
+    .dev-env-badge {
+      display: none;
+    }
   }
 }

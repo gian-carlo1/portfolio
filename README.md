@@ -32,4 +32,5 @@ npx playwright install --with-deps chromium
 - `npm run test:e2e` — Run Playwright E2E and axe-core accessibility tests (`npx playwright test`)
 - `npm run build:develop` — Production build for the develop worker, with the "DEV ENVIRONMENT" badge (`ng build --configuration production,develop`)
 - `npm run preview:cf` — Preview the production build locally via Cloudflare Wrangler (`npx wrangler dev`)
+- `npm run assets:render` — After `npm run build`, renders `public/Gian-Carlo-Guidotti-CV.pdf` (from `/cv`), `public/og-image.png` and `public/apple-touch-icon.png`. Rerun it, then rebuild, whenever the CV data changes. Set `CHROMIUM_PATH` to use a system Chromium (this also works for `npx playwright test`).
 - `npm run story:history` — Refresh the git history and test counts shown on `/how-its-built` (`src/app/data/build-story-history.ts`) from `origin/develop`

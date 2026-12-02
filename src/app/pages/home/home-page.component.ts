@@ -2,6 +2,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, PLATFORM_ID } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { PortfolioReturnService } from '../../core/navigation/portfolio-return';
+import { addPersonJsonLd, setPageMeta } from '../../core/seo/page-meta';
 import { observeReveals } from '../../core/scroll/reveal-on-scroll';
 import { enableSectionScrolling } from '../../core/scroll/section-scrolling';
 import { ActiveSectionService } from '../../core/services/active-section.service';
@@ -43,7 +44,12 @@ export class HomePageComponent {
   private readonly portfolioReturn = inject(PortfolioReturnService);
 
   constructor() {
-    inject(Meta).updateTag({ name: 'description', content: PORTFOLIO_PROFILE.metaDescription });
+    setPageMeta(inject(Meta), {
+      title: PORTFOLIO_PROFILE.pageTitle,
+      description: PORTFOLIO_PROFILE.metaDescription,
+      path: '/',
+    });
+    addPersonJsonLd(this.document);
 
     afterNextRender(() => {
       if (!isPlatformBrowser(this.platformId)) {

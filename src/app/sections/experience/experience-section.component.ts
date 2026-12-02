@@ -3,7 +3,7 @@ import { TIMELINE_ENTRIES } from '../../data/portfolio-content';
 import { SectionHeadingComponent } from '../../shared/section-heading/section-heading.component';
 import { TimelineEntryComponent } from './timeline-entry.component';
 
-/** "02. Experience & education": the career/education timeline. */
+/** "02. Experience & education": work timeline, then education. */
 @Component({
   selector: 'section[appExperienceSection]',
   imports: [SectionHeadingComponent, TimelineEntryComponent],
@@ -14,7 +14,14 @@ import { TimelineEntryComponent } from './timeline-entry.component';
       </div>
 
       <div class="timeline">
-        @for (entry of entries; track entry.id) {
+        @for (entry of work; track entry.id) {
+          <article appTimelineEntry [entry]="entry" style="--i: 1"></article>
+        }
+      </div>
+
+      <h3 class="timeline-group-title reveal">Education</h3>
+      <div class="timeline timeline-education">
+        @for (entry of education; track entry.id) {
           <article appTimelineEntry [entry]="entry" style="--i: 1"></article>
         }
       </div>
@@ -28,5 +35,6 @@ import { TimelineEntryComponent } from './timeline-entry.component';
   },
 })
 export class ExperienceSectionComponent {
-  protected readonly entries = TIMELINE_ENTRIES;
+  protected readonly work = TIMELINE_ENTRIES.filter((entry) => entry.kind === 'work');
+  protected readonly education = TIMELINE_ENTRIES.filter((entry) => entry.kind === 'education');
 }

@@ -8,6 +8,12 @@
       A one-page portfolio is a small app. This one runs on deliberately overkill tooling: prerendered on the edge,
       written by AI agents under strict house rules, and checked by four automated gates before anything ships.
     </p>
+    <p class="hero-source land" style="--i: 3">
+      <a class="pill-btn" [href]="repoUrl" target="_blank" rel="noopener">
+        <svg appIcon="github" class="btn-icon" width="18" height="18"></svg>
+        <span>Read the code on GitHub</span>
+      </a>
+    </p>
     <ul class="meta land" style="--i: 3" aria-label="Project in numbers">
       @for (item of meta; track item.label) {
         <li>
@@ -37,6 +43,14 @@
       Every page is rendered to HTML at build time, then served by a Cloudflare Worker close to the visitor. The browser
       gets real content first, and Angular hydrates it afterwards.
     </p>
+    <p class="source-row reveal">
+      <a class="source-link" [href]="chapters[0].source.url" target="_blank" rel="noopener">
+        <svg appIcon="code" width="16" height="16"></svg>
+        <span
+          >View source: <code>{{ chapters[0].source.path }}</code></span
+        >
+      </a>
+    </p>
     <div class="two-col">
       <ol appStackDiagram class="reveal" style="--i: 1" aria-label="From source code to the visitor"></ol>
       <ul class="facts reveal" style="--i: 2">
@@ -62,6 +76,14 @@
       The real git history, drawn from the repo. Day one: pull requests straight into main. From day two: every change
       lives on its own branch, merges into develop only after a human confirms, and reaches main through a release PR.
     </p>
+    <p class="source-row reveal">
+      <a class="source-link" [href]="chapters[1].source.url" target="_blank" rel="noopener">
+        <svg appIcon="code" width="16" height="16"></svg>
+        <span
+          >View source: <code>{{ chapters[1].source.path }}</code></span
+        >
+      </a>
+    </p>
     <figure appGitGraph class="reveal" style="--i: 1" [history]="history"></figure>
   </div>
 </section>
@@ -75,6 +97,14 @@
     <p class="chapter-lede reveal">
       The same four gates run locally before every merge and again in GitHub Actions on every release PR. Each
       environment is a separate Cloudflare Worker that builds from its own branch.
+    </p>
+    <p class="source-row reveal">
+      <a class="source-link" [href]="chapters[2].source.url" target="_blank" rel="noopener">
+        <svg appIcon="code" width="16" height="16"></svg>
+        <span
+          >View source: <code>{{ chapters[2].source.path }}</code></span
+        >
+      </a>
     </p>
     <div appPipelineDiagram class="reveal" style="--i: 1"></div>
     <div class="workflows">
@@ -105,6 +135,14 @@
       Most of the code was written by AI agents. Whether one runs in the editor or in CI, it reads the same rulebook,
       uses the same skills and must pass the same gates. The merge is always a human decision.
     </p>
+    <p class="source-row reveal">
+      <a class="source-link" [href]="chapters[3].source.url" target="_blank" rel="noopener">
+        <svg appIcon="code" width="16" height="16"></svg>
+        <span
+          >View source: <code>{{ chapters[3].source.path }}</code></span
+        >
+      </a>
+    </p>
     <div class="two-col">
       <svg appAgentLoop class="reveal" style="--i: 1"></svg>
       <div class="surface-card skills reveal" style="--i: 2">
@@ -125,8 +163,19 @@
         </blockquote>
       </div>
     </div>
+    <div class="surface-card team-note reveal">
+      <h3>What this means on your team</h3>
+      <p>
+        I bring the same habits to client work: written house rules, small reviewed branches, automated gates that catch
+        regressions before a human has to, and a release that is always someone's decision.
+      </p>
+    </div>
     <p class="back reveal">
       <a class="pill-btn pill-btn-accent" appPortfolioReturn>← Back to the portfolio</a>
+      <a class="pill-btn" [href]="repoUrl" target="_blank" rel="noopener">
+        <svg appIcon="github" class="btn-icon" width="18" height="18"></svg>
+        <span>Source on GitHub</span>
+      </a>
     </p>
   </div>
 </section>

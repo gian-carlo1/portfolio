@@ -21,31 +21,44 @@
 
       <article class="surface-card skills-card reveal" style="--i: 3">
         <h3>Technologies &amp; tools</h3>
-        <ul class="skills-list">
-          @for (skill of techSkills; track skill.name) {
-            <li class="skill-pill" [style.--j]="$index">
-              <span class="skill-dot" aria-hidden="true"></span>
-              <span>{{ skill.name }}</span>
-            </li>
+        <div class="skill-groups">
+          @for (group of skillGroups; track group.label) {
+            <div class="skill-group">
+              <h4>{{ group.label }}</h4>
+              <ul class="skills-list">
+                @for (skill of group.skills; track skill.name) {
+                  <li class="skill-pill" [class.is-core]="skill.core" [style.--j]="$index">
+                    <span class="skill-dot" aria-hidden="true"></span>
+                    <span>{{ skill.name }}</span>
+                    @if (skill.core) {
+                      <span class="visually-hidden">(core skill)</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
           }
-        </ul>
+        </div>
+        <p class="skills-legend">
+          <span class="skill-dot is-core" aria-hidden="true"></span> Daily drivers ·
+          <span class="languages-label">Languages:</span>
+          @for (language of languages; track language.name; let last = $last) {
+            {{ language.name }} ({{ language.level }}){{ last ? '' : ' · ' }}
+          }
+        </p>
       </article>
     </div>
 
-    <aside class="surface-card highlights-card reveal" style="--i: 1" aria-label="Education and key highlights">
-      <h3>Education &amp; Focus</h3>
-      <div class="highlights-list">
-        @for (item of educationHighlights; track item.title) {
-          <div class="highlight-item">
-            <span class="highlight-badge">{{ item.badge }}</span>
-            <div>
-              <h4>{{ item.title }}</h4>
-              <p class="highlight-inst">{{ item.institution }}</p>
-              <p class="highlight-meta">{{ item.period }} · {{ item.location }}</p>
-            </div>
-          </div>
+    <aside class="surface-card highlights-card reveal" style="--i: 1" aria-labelledby="how-i-work-heading">
+      <h3 id="how-i-work-heading">How I work</h3>
+      <ul class="highlights-list">
+        @for (item of principles; track item.title) {
+          <li class="highlight-item">
+            <h4>{{ item.title }}</h4>
+            <p class="highlight-inst">{{ item.text }}</p>
+          </li>
         }
-      </div>
+      </ul>
     </aside>
   </div>
 </div>

@@ -116,9 +116,37 @@
   color: var(--color-text-strong);
 }
 
+.hero-availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--color-accent-secondary) 40%, transparent);
+  background-color: color-mix(in srgb, var(--color-accent-secondary) 10%, transparent);
+  color: var(--color-text-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.availability-detail {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.availability-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--color-accent-secondary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-secondary) 25%, transparent);
+}
+
 .hero-subtitle {
   margin: 0;
-  max-width: 36rem;
+  max-width: 38rem;
   font-size: 1.05rem;
   color: var(--color-text-muted);
 }
@@ -164,16 +192,15 @@
   }
 
   .hero-subtitle {
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
 
-  .hero-actions {
-    gap: 0.5rem;
-    margin-block-start: 0.25rem;
+  .hero-availability {
+    font-size: 0.78rem;
+  }
 
-    .pill-btn {
-      padding: 0.5rem 0.95rem;
-    }
+  .availability-detail {
+    display: none;
   }
 
   .scroll-down {

@@ -4,17 +4,24 @@ export interface NavLink {
   readonly href: string;
 }
 
-export interface EducationHighlight {
-  readonly title: string;
-  readonly institution: string;
-  readonly period: string;
-  readonly location: string;
-  readonly badge: string;
+export interface SkillGroup {
+  readonly label: string;
+  readonly skills: readonly { readonly name: string; readonly core?: boolean }[];
 }
 
-export interface TechSkill {
+export interface SpokenLanguage {
   readonly name: string;
-  readonly category: 'frontend' | 'architecture' | 'backend' | 'tooling';
+  readonly level: string;
+}
+
+export interface HeroFact {
+  readonly value: string;
+  readonly label: string;
+}
+
+export interface WorkPrinciple {
+  readonly title: string;
+  readonly text: string;
 }
 
 export interface TimelineEntry {
@@ -45,9 +52,11 @@ export const PORTFOLIO_PROFILE = {
   initials: 'GG',
   storyBadge: 'Built with AI agents',
   storyBadgeCta: 'See how',
-  headlineRole: 'Senior Frontend Developer',
-  headlineExperience: '5+ years',
-  headlineSuffix: 'of experience building Angular enterprise applications & micro-frontend architectures.',
+  headlineRole: 'Senior Frontend Developer & Angular architect.',
+  headlinePitch:
+    'I design and ship micro-frontend platforms for law-enforcement, energy and banking clients, from the first commit to production.',
+  availability: 'Open to Senior and Lead Frontend roles',
+  availabilityDetail: 'Rome or remote',
   workingAt: 'Experis S.r.l.',
   studyingAt: 'Università Telematica Pegaso — Computer Science',
   location: 'Rome, Italy',
@@ -55,6 +64,14 @@ export const PORTFOLIO_PROFILE = {
   phone: '+39 3665041324',
   emailHref: 'mailto:g.guidotti2000@gmail.com',
   phoneHref: 'tel:+393665041324',
+  githubUrl: 'https://github.com/gian-carlo1',
+  repoUrl: 'https://github.com/gian-carlo1/portfolio',
+  /** Public site origin for link previews, e.g. `https://example.dev`; empty keeps URLs relative. */
+  siteUrl: '',
+  /** Empty hides every LinkedIn link; paste the profile URL to show them. */
+  linkedinUrl: '',
+  /** Regenerate with `npm run cv:pdf` after editing this file. */
+  cvPdfPath: '/Gian-Carlo-Guidotti-CV.pdf',
   bioPrimary:
     'Frontend Developer with 5+ years of experience, currently working as Senior Frontend Developer at Experis S.r.l., specialized in Angular, TypeScript, and all the common Angular/Frontend tool and libraries (such as RxJS, Material and Bootstrap to name a few).',
   bioSecondary:
@@ -64,7 +81,7 @@ export const PORTFOLIO_PROFILE = {
   footerCopyright: 'Gian Carlo Guidotti © 2026',
   pageTitle: 'Gian Carlo Guidotti — Frontend Developer | Angular & TypeScript',
   metaDescription:
-    'Middle/Senior Frontend Developer specializing in Angular, TypeScript, Signals, Micro-frontends, and enterprise web architectures. Based in Rome, Italy.',
+    'Senior Frontend Developer specializing in Angular, TypeScript, Signals, Micro-frontends, and enterprise web architectures. Based in Rome, Italy.',
 } as const;
 
 export const NAV_LINKS: readonly NavLink[] = [
@@ -77,60 +94,74 @@ export const NAV_LINKS: readonly NavLink[] = [
 /** Section position indicator: the hero plus every primary nav section. */
 export const SECTION_DOTS: readonly NavLink[] = [{ id: 'home', label: 'Home', href: '#home' }, ...NAV_LINKS];
 
-export const EDUCATION_HIGHLIGHTS: readonly EducationHighlight[] = [
+export const SKILL_GROUPS: readonly SkillGroup[] = [
   {
-    title: 'B.Sc. in Computer Science',
-    institution: 'Università Telematica Pegaso',
-    period: '2026 - Present',
-    location: 'Rome, Italy',
-    badge: 'DEGREE',
+    label: 'Frontend',
+    skills: [
+      { name: 'Angular', core: true },
+      { name: 'TypeScript', core: true },
+      { name: 'RxJS', core: true },
+      { name: 'Signals', core: true },
+      { name: 'Reactive Forms' },
+      { name: 'Angular Material' },
+      { name: 'PrimeNG' },
+      { name: 'Bootstrap' },
+      { name: 'HTML & CSS' },
+      { name: 'JavaScript' },
+      { name: 'Vue / Vuex' },
+    ],
   },
   {
-    title: 'Full-Stack Programming Course',
-    institution: 'TSI S.r.l.',
-    period: 'May 2021 - Aug 2021',
-    location: 'Rome, Italy',
-    badge: 'TRAINING',
+    label: 'Architecture',
+    skills: [
+      { name: 'Module Federation', core: true },
+      { name: 'NgRx', core: true },
+      { name: 'Keycloak / JWT Auth' },
+      { name: 'OpenAPI client generation' },
+      { name: 'REST API integration' },
+      { name: 'SSR & prerendering' },
+    ],
   },
   {
-    title: 'Frontend & Angular',
-    institution: 'Frontend · Angular · REST Api',
-    period: 'Enterprise Architecture',
-    location: 'Angular 15-21+ ',
-    badge: 'FOCUS',
+    label: 'Backend & data',
+    skills: [{ name: 'Java / Spring Boot' }, { name: 'PostgreSQL / MySQL' }, { name: 'OracleSQL' }],
   },
   {
-    title: 'Direct Contacts',
-    institution: 'g.guidotti2000@gmail.com',
-    period: '(+39) 3665041324',
-    location: 'Rome, Italy',
-    badge: 'CONTACTS',
+    label: 'Quality & delivery',
+    skills: [
+      { name: 'Playwright & axe', core: true },
+      { name: 'Unit testing' },
+      { name: 'Git & GitHub Actions' },
+      { name: 'Cloudflare Workers' },
+      { name: 'AI agent workflows' },
+      { name: 'QuillJS · Leaflet' },
+    ],
   },
 ];
 
-export const TECH_SKILLS: readonly TechSkill[] = [
-  { name: 'Angular', category: 'frontend' },
-  { name: 'REST Api', category: 'architecture' },
-  { name: 'TypeScript', category: 'frontend' },
-  { name: 'HTML', category: 'frontend' },
-  { name: 'CSS', category: 'frontend' },
-  { name: 'JavaScript', category: 'frontend' },
-  { name: 'RxJS', category: 'frontend' },
-  { name: 'Angular Material', category: 'frontend' },
-  { name: 'Bootstrap', category: 'frontend' },
-  { name: 'Reactive Forms', category: 'frontend' },
-  { name: 'NgRx', category: 'architecture' },
-  { name: 'Module Federation', category: 'architecture' },
-  { name: 'Git', category: 'tooling' },
-  { name: 'Keycloak / JWT Auth', category: 'architecture' },
-  { name: 'Signals', category: 'frontend' },
-  { name: 'PrimeNG', category: 'frontend' },
-  { name: 'QuillJS', category: 'frontend' },
-  { name: 'Leaflet', category: 'frontend' },
-  { name: 'Java / Spring', category: 'backend' },
-  { name: 'PostgreSQL / MySQL', category: 'backend' },
-  { name: 'OracleSQL', category: 'backend' },
-  { name: 'DevTools / VSCode', category: 'tooling' },
+/** Check the English level before publishing. */
+export const SPOKEN_LANGUAGES: readonly SpokenLanguage[] = [
+  { name: 'Italian', level: 'Native' },
+  { name: 'English', level: 'Professional working proficiency' },
+];
+
+export const WORK_PRINCIPLES: readonly WorkPrinciple[] = [
+  {
+    title: 'Architecture from day one',
+    text: 'Owned the frontend architecture of a new law-enforcement portal from its first commit.',
+  },
+  {
+    title: 'Leading a team',
+    text: 'Frontend Team Lead at TSI since 2024: standards, reviews and onboarding.',
+  },
+  {
+    title: 'Shared libraries',
+    text: 'Built reusable Angular libraries: OpenAPI clients, Keycloak login styling, energy-portal components.',
+  },
+  {
+    title: 'Quality gates',
+    text: 'Formatting, budgets, unit, E2E and accessibility checks on every merge, as on this site.',
+  },
 ];
 
 export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
@@ -155,7 +186,7 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
   {
     id: 'tsi-group',
     organization: 'TSI S.r.l.',
-    role: 'Frontend Developer → Frontend Team Lead',
+    role: 'Intern → Frontend Developer → Frontend Team Lead',
     period: 'Sep 2021 — May 2025',
     active: false,
     kind: 'work',
@@ -216,7 +247,7 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
         kind: 'work',
         summary:
           'Regional business incentive portals for economic operators across Italy, with PostgreSQL inspection and Git/WinSCP release workflows.',
-        stack: ['Angular 12.2', 'Git', 'PostgreSQL', 'DBeaver', 'WinSCP'],
+        stack: ['Angular 12.2', 'Git', 'PostgreSQL'],
       },
       {
         id: 'tsi-reply-poste',
@@ -292,4 +323,16 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     tags: ['Angular 17', 'Google Maps', 'Leaflet'],
     accentLabel: 'Energy Domain',
   },
+];
+
+const workEngagements = TIMELINE_ENTRIES.filter((entry) => entry.kind === 'work').flatMap((entry) =>
+  entry.children?.length ? entry.children.filter((child) => !child.id.endsWith('internship')) : [entry]
+);
+
+/** Hero proof strip; counts come from the timeline so they stay in sync. */
+export const HERO_FACTS: readonly HeroFact[] = [
+  { value: '5+ yrs', label: 'Angular in production' },
+  { value: String(workEngagements.length), label: 'enterprise engagements' },
+  { value: '5', label: 'industries' },
+  { value: 'Team Lead', label: 'since 2024' },
 ];
