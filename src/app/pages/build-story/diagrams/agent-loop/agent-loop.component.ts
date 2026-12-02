@@ -15,14 +15,26 @@ import { layoutAgentLoop } from './agent-loop-layout';
       <svg:marker id="loop-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
         <svg:path d="M0,0 L10,5 L0,10 z" class="arrowhead" />
       </svg:marker>
+      <svg:marker
+        id="loop-arrow-human"
+        viewBox="0 0 10 10"
+        refX="7"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <svg:path d="M0,0 L10,5 L0,10 z" class="arrowhead human" />
+      </svg:marker>
     </svg:defs>
     <svg:circle class="ring" [attr.cx]="cx" [attr.cy]="cy" [attr.r]="r" />
     @for (node of nodes; track $index) {
+      @let toHuman = $index === nodes.length - 2;
       <svg:path
         class="arc"
-        [class.to-human]="$index === nodes.length - 2"
+        [class.to-human]="toHuman"
         [attr.d]="node.arc"
-        marker-end="url(#loop-arrow)"
+        [attr.marker-end]="toHuman ? 'url(#loop-arrow-human)' : 'url(#loop-arrow)'"
       />
     }
     <svg:circle class="core" [attr.cx]="cx" [attr.cy]="cy" r="74" />
