@@ -2,6 +2,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, PLATFORM_ID } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { observeReveals } from '../../core/scroll/reveal-on-scroll';
 import { ActiveSectionService } from '../../core/services/active-section.service';
 import {
   AGENT_SKILL_GROUPS,
@@ -52,7 +53,8 @@ export class BuildStoryPageComponent {
       if (!isPlatformBrowser(this.platformId)) {
         return;
       }
-      this.destroyRef.onDestroy(this.activeSection.observe(this.document));
+      const cleanups = [this.activeSection.observe(this.document), observeReveals(this.document, '.chapter .reveal')];
+      this.destroyRef.onDestroy(() => cleanups.forEach((cleanup) => cleanup()));
     });
   }
 }
