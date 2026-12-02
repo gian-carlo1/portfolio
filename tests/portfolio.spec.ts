@@ -260,3 +260,54 @@ test.describe('Mobile', () => {
     expect(await scrollY(page)).toBeLessThan(bottom);
   });
 });
+
+test.describe('Case study: how this site was built', () => {
+  test('the projects teaser opens the case study, which passes axe in both themes', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/');
+    await page.getByRole('link', { name: 'See how it was built →' }).click();
+    await expect(page).toHaveURL(/\/how-its-built$/);
+    await expect(page).toHaveTitle(/How this site was built/);
+    await expect(page.getByRole('heading', { level: 1, name: /How this site was built/ })).toBeVisible();
+    await expect(page.locator('main')).toHaveCount(1);
+    expect(await scrollY(page)).toBe(0);
+    // The one-page section scroller belongs to the home page only.
+    await expect(page.locator('html')).not.toHaveClass(/section-scroll/);
+
+    for (const name of ['Setup', 'Workflow', 'CI / CD', 'Agents']) {
+      await expect(page.getByRole('heading', { level: 2, name })).toBeAttached();
+    }
+
+    await waitForTransitionsToSettle(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.locator('.theme-toggle').click();
+    await waitForTransitionsToSettle(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('chapter links stay on the page, and the way back lands on the projects', async ({ page }) => {
+    await page.goto('/how-its-built');
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+
+    await nav.getByRole('link', { name: 'Agents' }).click();
+    await expect(page).toHaveURL(/\/how-its-built#agents$/);
+    await expect(page.locator('#agents h2')).toBeInViewport();
+    await expect(nav.getByRole('link', { name: 'Agents' })).toHaveClass(/is-active/);
+
+    await nav.getByRole('link', { name: '← Portfolio' }).click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Latest projects' })).toBeInViewport();
+    await expect(page.locator('html')).toHaveClass(/section-scroll/);
+  });
+
+  test('the case study is prerendered with its own description', async ({ request }) => {
+    const html = await (await request.get('/how-its-built')).text();
+
+    expect(html).toContain('How this site was');
+    expect(html).toMatch(/<meta name="description" content="Case study of this portfolio/);
+  });
+});

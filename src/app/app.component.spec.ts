@@ -1,63 +1,59 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { AppComponent } from './app.component';
+import { routes } from './app.routes';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
+      providers: [provideRouter(routes)],
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  async function renderAt(url: string): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(AppComponent);
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
-  it('should render Gian Carlo Guidotti hero heading', () => {
-    const fixture = TestBed.createComponent(AppComponent);
+    await TestBed.inject(Router).navigateByUrl(url);
+    await fixture.whenStable();
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('should render the portfolio as the home page, with one <main>', async () => {
+    const compiled = await renderAt('/');
+
     expect(compiled.querySelector('h1')?.textContent).toContain('Gian Carlo Guidotti');
+    expect(compiled.querySelectorAll('main').length).toBe(1);
   });
 
-  it('should not show the DEV ENVIRONMENT badge in the default build', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
+  it('should not show the DEV ENVIRONMENT badge in the default build', async () => {
+    const compiled = await renderAt('/');
     expect(compiled.querySelector('.dev-env-badge')).toBeNull();
   });
 
-  it('should render every section as a direct child of <main>, in page order', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    const ids = Array.from(compiled.querySelectorAll('main > section[id]')).map((section) => section.id);
+  it('should render the case study at /how-its-built, with chapter links in the header', async () => {
+    const compiled = await renderAt('/how-its-built');
 
-    expect(ids).toEqual(['home', 'about', 'experience', 'work', 'contact']);
+    expect(compiled.querySelectorAll('main').length).toBe(1);
+    expect(compiled.querySelector('main h1')?.textContent).toContain('How this site was');
+    expect(compiled.querySelector('#about')).toBeNull();
+
+    const navLabels = Array.from(compiled.querySelectorAll('.nav-link')).map((link) => link.textContent?.trim());
+    expect(navLabels).toEqual(['← Portfolio', 'Setup', 'Workflow', 'CI / CD', 'Agents']);
   });
 
-  it('should render About, Experience & Education, and Projects sections from CV data', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    expect(compiled.textContent).toContain('About me');
-    expect(compiled.textContent).toContain('Experience & education');
-    expect(compiled.textContent).toContain('Latest projects');
-    expect(compiled.textContent).toContain('Experis S.r.l. — DXC Technology');
-    expect(compiled.textContent).toContain('Università Telematica Pegaso');
-    expect(compiled.textContent).toContain('Sports Illicit Reporting Portal');
+  it('should send unknown paths back to the portfolio', async () => {
+    await renderAt('/nope');
+    expect(TestBed.inject(Router).url).toBe('/');
   });
 
-  it('should flip the theme switch and keep its visible label in its name', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
+  it('should flip the theme switch and keep its visible label in its name', async () => {
+    const compiled = await renderAt('/');
     const toggle = compiled.querySelector('.theme-toggle') as HTMLButtonElement;
     const initialLabel = toggle.getAttribute('aria-label');
 
     toggle.click();
-    fixture.detectChanges();
+    TestBed.tick();
 
     expect(toggle.getAttribute('aria-label')).not.toBe(initialLabel);
     expect(toggle.getAttribute('aria-label')).toContain(toggle.querySelector('.theme-label')!.textContent!.trim());

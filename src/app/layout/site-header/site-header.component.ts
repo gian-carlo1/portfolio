@@ -9,10 +9,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
 import { ActiveSectionService } from '../../core/services/active-section.service';
-import { NAV_LINKS, PORTFOLIO_PROFILE } from '../../data/portfolio-content';
+import { BUILD_STORY_CHAPTERS, BUILD_STORY_PATH } from '../../data/build-story-content';
+import { NAV_LINKS, NavLink, PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 
 const padSectionNumber = (n: number): string => String(n).padStart(2, '0');
@@ -20,7 +24,7 @@ const padSectionNumber = (n: number): string => String(n).padStart(2, '0');
 /** Floating site header: primary navigation and theme toggle (in a collapsible menu on small screens), and the develop-only badge. */
 @Component({
   selector: 'header[appSiteHeader]',
-  imports: [ThemeToggleComponent],
+  imports: [RouterLink, ThemeToggleComponent],
   templateUrl: './site-header.component.html',
   styleUrl: './site-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,18 +40,29 @@ export class SiteHeaderComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly menuToggle = viewChild.required<ElementRef<HTMLButtonElement>>('menuToggle');
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects)
+    ),
+    { initialValue: this.router.url }
+  );
 
   /** True only in the `develop` build (develop Cloudflare worker). */
   readonly showDevBadge = environment.showDevBadge;
 
   protected readonly initials = PORTFOLIO_PROFILE.initials;
-  protected readonly navLinks = NAV_LINKS;
+  /** The case-study page swaps the section links for its chapters. */
+  protected readonly onStory = computed(() => this.url().startsWith(BUILD_STORY_PATH));
+  protected readonly navLinks = computed<readonly NavLink[]>(() => (this.onStory() ? BUILD_STORY_CHAPTERS : NAV_LINKS));
   protected readonly activeSection = this.activeSectionService.activeSection;
   /** Numbered section in view, as a 0–1 item list so a change re-runs its enter animation. */
   protected readonly currentSection = computed(() => {
-    const i = NAV_LINKS.findIndex((link) => link.id === this.activeSection());
-    const index = `${padSectionNumber(i + 1)} / ${padSectionNumber(NAV_LINKS.length)}`;
-    return i < 0 ? [] : [{ id: NAV_LINKS[i].id, label: NAV_LINKS[i].label, index }];
+    const links = this.navLinks();
+    const i = links.findIndex((link) => link.id === this.activeSection());
+    const index = `${padSectionNumber(i + 1)} / ${padSectionNumber(links.length)}`;
+    return i < 0 ? [] : [{ id: links[i].id, label: links[i].label, index }];
   });
   /** Small-screen menu state; desktop always shows the links. */
   protected readonly menuOpen = signal(false);

@@ -90,6 +90,12 @@ html.section-scroll {
   scroll-behavior: auto;
 }
 
+/* Long-form pages: no snapping, and the router's scroll to the top on arrival is instant. */
+html:has(main.build-story) {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
 html,
 body {
   margin: 0;

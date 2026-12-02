@@ -1,0 +1,153 @@
+:host {
+  --lane-feat: var(--color-accent);
+  --lane-fix: #60a5fa;
+  --lane-develop: #f59e0b;
+  --lane-main: var(--color-accent-secondary);
+
+  display: block;
+  margin: 0;
+  padding: 1.25rem 1.25rem 0.5rem;
+}
+
+:host-context([data-theme='light']) {
+  --lane-fix: #2563eb;
+  --lane-develop: #b45309;
+}
+
+.graph-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+.graph-title {
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.legend {
+  display: flex;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+
+  span::before {
+    content: '';
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-inline-end: 0.35rem;
+    border-radius: 50%;
+    background-color: var(--lane);
+  }
+}
+
+.graph-scroll {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  min-width: 860px;
+  height: auto;
+  font-family: var(--font-mono);
+}
+
+.lane-feat {
+  --lane: var(--lane-feat);
+}
+.lane-fix {
+  --lane: var(--lane-fix);
+}
+.lane-develop {
+  --lane: var(--lane-develop);
+}
+.lane-main {
+  --lane: var(--lane-main);
+}
+
+.rail,
+.branch,
+.release {
+  fill: none;
+  stroke: var(--lane);
+  stroke-linecap: round;
+}
+
+.rail {
+  stroke-width: 3;
+}
+
+.branch {
+  stroke-width: 2;
+}
+
+.release {
+  --lane: var(--lane-develop);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+
+.dot,
+.merge {
+  fill: var(--lane);
+}
+
+.merge {
+  stroke: var(--color-surface);
+  stroke-width: 2.5;
+}
+
+.release-dot {
+  fill: var(--lane-main);
+  stroke-width: 3;
+}
+
+.head {
+  fill: none;
+  stroke: var(--lane-develop);
+  stroke-width: 2;
+  opacity: 0.6;
+}
+
+.day {
+  stroke: var(--color-border-strong);
+  stroke-dasharray: 3 5;
+}
+
+.day-label {
+  fill: var(--color-text-subtle);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lane-label,
+.branch-label {
+  fill: var(--lane);
+}
+
+.lane-label {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.branch-label,
+.phase {
+  font-size: 10.5px;
+}
+
+.phase {
+  fill: var(--color-text-subtle);
+  font-style: italic;
+}
+
+.release-label {
+  fill: var(--lane-main);
+  font-size: 11px;
+  font-weight: 700;
+}
