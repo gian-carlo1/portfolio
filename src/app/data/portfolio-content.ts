@@ -43,8 +43,7 @@ export interface FeaturedProject {
 export const PORTFOLIO_PROFILE = {
   name: 'Gian Carlo Guidotti',
   initials: 'GG',
-  storyBadge: 'This site was built by AI agents',
-  storyBadgeShort: 'Built by AI agents',
+  storyBadge: 'Built with AI agents',
   storyBadgeCta: 'See how',
   greeting: 'Hi, let me introduce myself:',
   headlineRole: 'Senior Frontend Developer',

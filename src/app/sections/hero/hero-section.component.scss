@@ -86,10 +86,6 @@
   font-size: 1.05rem;
 }
 
-.badge-label-short {
-  display: none;
-}
-
 .badge-cta {
   display: inline-flex;
   align-items: center;
@@ -197,17 +193,6 @@
 
   .scroll-down {
     display: none;
-  }
-}
-
-/* Narrow phones: the full sentence would wrap inside the pill. */
-@media (max-width: 380px) {
-  .badge-label-long {
-    display: none;
-  }
-
-  .badge-label-short {
-    display: inline;
   }
 }
 

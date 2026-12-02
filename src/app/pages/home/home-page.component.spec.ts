@@ -33,7 +33,7 @@ describe('HomePageComponent', () => {
     const badge = hero?.querySelector('a.conic-badge');
 
     expect(badge?.getAttribute('href')).toBe('/how-its-built');
-    expect(badge?.textContent).toContain('This site was built by AI agents');
+    expect(badge?.textContent).toContain('Built with AI agents');
     expect(hero?.querySelector('.avatar-ring')).toBeNull();
   });
 

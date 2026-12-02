@@ -307,7 +307,7 @@ test.describe('Case study: how this site was built', () => {
 
   test('the hero badge is on the first screen and opens the case study', async ({ page }) => {
     await page.goto('/');
-    const badge = page.getByRole('link', { name: /This site was built by AI agents/ });
+    const badge = page.getByRole('link', { name: /Built with AI agents/ });
 
     await expect(badge).toBeInViewport();
     await badge.click();
@@ -315,13 +315,12 @@ test.describe('Case study: how this site was built', () => {
     await expect(page.getByRole('heading', { level: 1, name: /How this site was built/ })).toBeVisible();
   });
 
-  test('the hero badge switches to its short label and stays on one line on narrow phones', async ({ page }) => {
+  test('the hero badge stays on one line on narrow phones', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/');
-    const badge = page.getByRole('link', { name: /Built by AI agents/ });
+    const badge = page.getByRole('link', { name: /Built with AI agents/ });
 
     await expect(badge).toBeInViewport();
-    await expect(page.getByText('This site was built by AI agents')).toBeHidden();
     expect((await badge.boundingBox())!.height).toBeLessThan(52);
   });
 
