@@ -1,0 +1,263 @@
+:host {
+  --icon: 3.25rem;
+  --cols: 6;
+  --gap: 1rem;
+
+  position: relative;
+  display: block;
+  padding: 2rem 1.5rem 1.5rem;
+}
+
+.pipe {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  /* The track every change travels along */
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--icon) / 2 - 1px);
+    inset-inline: calc(100% / (var(--cols) * 2));
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-accent) 55%, var(--color-accent-secondary) 70%);
+    opacity: 0.55;
+  }
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: center;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-text-strong);
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+}
+
+/* Above the travelling packets */
+.step-icon {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--icon);
+  height: var(--icon);
+  margin-block-end: 0.4rem;
+  border-radius: 50%;
+  border: 2px solid var(--step-color, var(--color-accent));
+  background-color: var(--color-surface-elevated);
+  color: var(--step-color, var(--color-accent));
+}
+
+svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.deploy {
+  --step-color: var(--color-accent-secondary);
+}
+
+.step-index {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-text-subtle);
+}
+
+.step-code {
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.35rem;
+  background-color: color-mix(in srgb, var(--step-color, var(--color-accent)) 14%, transparent);
+  color: var(--step-color, var(--color-accent));
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.step-badge {
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.3rem;
+  background-color: #f59e0b;
+  color: #13111c;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.checks {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  text-align: start;
+
+  li::before {
+    content: '✓ ';
+    font-weight: 700;
+    color: var(--color-accent-secondary);
+  }
+}
+
+/* Sits on the track between the gates and develop */
+.human {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(var(--icon) / 2);
+  inset-inline-start: calc((100% - 5 * var(--gap)) * 4 / 6 + 3.5 * var(--gap));
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--color-text-subtle);
+  background-color: var(--color-surface);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+
+  svg {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+}
+
+/* Spans the track; the dot moves by translate, so no layout */
+.packet {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(2rem + var(--icon) / 2 - 5px);
+  inset-inline: 9%;
+  height: 10px;
+  container-type: inline-size;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    box-shadow: 0 0 12px var(--color-accent);
+    animation: travel 6s linear infinite;
+  }
+
+  &:nth-of-type(2)::before {
+    animation-delay: -2s;
+  }
+
+  &:nth-of-type(3)::before {
+    animation-delay: -4s;
+  }
+}
+
+@keyframes travel {
+  to {
+    translate: 100cqw;
+  }
+}
+
+.zones {
+  display: grid;
+  grid-template-columns: 3fr 1fr 2fr;
+  gap: var(--gap);
+  margin-block-start: 1.5rem;
+
+  span {
+    padding-block-start: 0.5rem;
+    border-block-start: 1px dashed var(--color-border-strong);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packet {
+    display: none;
+  }
+}
+
+/* Phones and tablets: a vertical stepper */
+@media (max-width: 991.98px) {
+  :host {
+    --icon: 2.75rem;
+    --cols: 1;
+
+    padding: 1.25rem 1rem;
+  }
+
+  .pipe::before {
+    inset-block: calc(var(--icon) / 2);
+    inset-inline: calc(var(--icon) / 2 - 1px) auto;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(var(--color-accent) 60%, var(--color-accent-secondary) 72%);
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: var(--icon) 1fr;
+    column-gap: 0.85rem;
+    align-items: start;
+    text-align: start;
+
+    > :not(.step-icon) {
+      grid-column: 2;
+      justify-self: start;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .step-icon {
+    grid-row: span 5;
+    margin: 0;
+  }
+
+  .human {
+    position: relative;
+    inset: auto;
+    translate: none;
+    justify-self: start;
+    margin-block: -0.4rem;
+  }
+
+  .packet,
+  .zones {
+    display: none;
+  }
+}

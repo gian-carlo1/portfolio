@@ -1,0 +1,132 @@
+<header class="story-hero">
+  <div class="portfolio-container">
+    <p class="crumbs land">
+      <a routerLink="/" fragment="work">Projects</a> / <span aria-current="page">This portfolio</span> / case study
+    </p>
+    <h1 class="land" style="--i: 1">How this site was <span class="text-accent">built</span>, and who built it.</h1>
+    <p class="lede land" style="--i: 2">
+      A one-page portfolio is a small app. This one runs on deliberately overkill tooling: prerendered on the edge,
+      written by AI agents under strict house rules, and checked by four automated gates before anything ships.
+    </p>
+    <ul class="meta land" style="--i: 3" aria-label="Project in numbers">
+      @for (item of meta; track item.label) {
+        <li>
+          <strong>{{ item.value }}</strong> {{ item.label }}
+        </li>
+      }
+    </ul>
+    <nav class="toc" aria-label="Chapters">
+      @for (chapter of chapters; track chapter.id; let i = $index) {
+        <a class="land" [href]="chapter.href" [style.--i]="4 + i">
+          <span class="toc-index" aria-hidden="true">{{ '0' + (i + 1) }}</span>
+          <strong>{{ chapter.label }}</strong>
+          <small>{{ chapter.summary }}</small>
+        </a>
+      }
+    </nav>
+  </div>
+</header>
+
+<section id="setup" class="chapter" aria-labelledby="setup-heading">
+  <div class="portfolio-container">
+    <div class="section-heading chapter-heading">
+      <span class="section-index" aria-hidden="true">01</span>
+      <h2 id="setup-heading">Setup</h2>
+    </div>
+    <p class="chapter-lede reveal">
+      Every page is rendered to HTML at build time, then served by a Cloudflare Worker close to the visitor. The browser
+      gets real content first, and Angular hydrates it afterwards.
+    </p>
+    <div class="two-col">
+      <ol appStackDiagram class="reveal" style="--i: 1" aria-label="From source code to the visitor"></ol>
+      <ul class="facts reveal" style="--i: 2">
+        @for (fact of facts; track fact.kicker) {
+          <li class="surface-card fact">
+            <span class="kicker">{{ fact.kicker }}</span>
+            <strong>{{ fact.title }}</strong>
+            <span>{{ fact.text }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="workflow" class="chapter" aria-labelledby="workflow-heading">
+  <div class="portfolio-container">
+    <div class="section-heading chapter-heading">
+      <span class="section-index" aria-hidden="true">02</span>
+      <h2 id="workflow-heading">Workflow</h2>
+    </div>
+    <p class="chapter-lede reveal">
+      The real git history, drawn from the repo. Day one: pull requests straight into main. From day two: every change
+      lives on its own branch, merges into develop only after a human confirms, and reaches main through a release PR.
+    </p>
+    <figure appGitGraph class="reveal" style="--i: 1" [history]="history"></figure>
+  </div>
+</section>
+
+<section id="cicd" class="chapter" aria-labelledby="cicd-heading">
+  <div class="portfolio-container">
+    <div class="section-heading chapter-heading">
+      <span class="section-index" aria-hidden="true">03</span>
+      <h2 id="cicd-heading">CI / CD</h2>
+    </div>
+    <p class="chapter-lede reveal">
+      The same four gates run locally before every merge and again in GitHub Actions on every release PR. Each
+      environment is a separate Cloudflare Worker that builds from its own branch.
+    </p>
+    <div appPipelineDiagram class="reveal" style="--i: 1"></div>
+    <div class="workflows">
+      @for (workflow of workflows; track workflow.file) {
+        <article class="surface-card workflow reveal" [style.--i]="2 + $index">
+          <h3>{{ workflow.file }}</h3>
+          <p>
+            {{ workflow.trigger }} <code class="text-accent">{{ workflow.triggerCode }}</code>
+          </p>
+          <ol class="jobs">
+            @for (job of workflow.jobs; track job.name) {
+              <li [class.ai]="job.ai">{{ job.name }}</li>
+            }
+          </ol>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section id="agents" class="chapter" aria-labelledby="agents-heading">
+  <div class="portfolio-container">
+    <div class="section-heading chapter-heading">
+      <span class="section-index" aria-hidden="true">04</span>
+      <h2 id="agents-heading">Agents</h2>
+    </div>
+    <p class="chapter-lede reveal">
+      Most of the code was written by AI agents. Whether one runs in the editor or in CI, it reads the same rulebook,
+      uses the same skills and must pass the same gates. The merge is always a human decision.
+    </p>
+    <div class="two-col">
+      <svg appAgentLoop class="reveal" style="--i: 1"></svg>
+      <div class="surface-card skills reveal" style="--i: 2">
+        <h3>What every agent loads</h3>
+        @for (group of skillGroups; track group.label) {
+          <h4>{{ group.label }}</h4>
+          <ul class="skill-list">
+            @for (skill of group.skills; track skill) {
+              <li class="skill-pill">
+                <span class="skill-dot" [class.vendor]="group.vendor" aria-hidden="true"></span>{{ skill }}
+              </li>
+            }
+          </ul>
+        }
+        <blockquote>
+          <p>“Never commit or push directly to develop or main.”</p>
+          <cite>AGENTS.md · hard rule 2</cite>
+        </blockquote>
+      </div>
+    </div>
+    <p class="back reveal">
+      <a class="pill-btn pill-btn-accent" appPortfolioReturn>← Back to the portfolio</a>
+    </p>
+  </div>
+</section>

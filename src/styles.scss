@@ -90,6 +90,12 @@ html.section-scroll {
   scroll-behavior: auto;
 }
 
+/* Long-form pages: no snapping, and the router's scroll to the top on arrival is instant. */
+html:has(main.build-story) {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
 html,
 body {
   margin: 0;
@@ -925,7 +931,7 @@ button {
     }
   }
 
-  .surface-card:not(.project-card),
+  .surface-card:not(.project-card, .build-story-card),
   #about .surface-card,
   .project-body {
     padding: 1.15rem;
@@ -1002,11 +1008,13 @@ button {
   animation-delay: calc(var(--i, 0) * 120ms + 150ms);
 }
 
-.hero-section .avatar-ring {
-  animation-name: reveal-scale;
+/* Case-study hero lands in a stagger after the page transition */
+.land {
+  animation: reveal-up 0.8s var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 150ms);
 }
 
-.reveal-ready .section-block .reveal {
+.reveal-ready :is(.section-block, .chapter) .reveal {
   --reveal-delay: calc(var(--i, 0) * var(--reveal-step));
   opacity: 0;
   transform: translate3d(0, 2.25rem, 0) scale(0.985);
@@ -1181,16 +1189,47 @@ button {
   }
 }
 
-@keyframes reveal-scale {
+/* Page change: the old page lifts away, the new one lands; no blur, it's costly on full-screen snapshots */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition {
+    background-color: var(--color-bg);
+  }
+
+  ::view-transition-old(root) {
+    animation: page-exit 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-land 0.55s var(--ease-out-soft) 0.12s both;
+  }
+
+  /* Old links leave before the new ones arrive, so they never overlap */
+  ::view-transition-old(site-nav-links) {
+    animation: page-fade 0.12s ease-in both;
+  }
+
+  ::view-transition-new(site-nav-links) {
+    animation: page-fade 0.25s ease-out 0.12s reverse both;
+  }
+}
+
+@keyframes page-exit {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -2.25rem, 0) scale(0.985);
+  }
+}
+
+@keyframes page-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-land {
   from {
     opacity: 0;
-    transform: scale(0.85);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
+    transform: translate3d(0, 2.25rem, 0) scale(0.985);
   }
 }
 
@@ -1219,7 +1258,8 @@ button {
   }
 
   .reveal,
-  .reveal-ready .section-block .reveal,
+  .land,
+  .reveal-ready :is(.section-block, .chapter) .reveal,
   .reveal-ready .section-heading *,
   .reveal-ready .section-heading::after,
   .reveal-ready .skill-pill,

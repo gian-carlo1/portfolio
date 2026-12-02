@@ -10,6 +10,8 @@
 }
 
 .glass-nav {
+  /* Morphs between pages' widths while the page underneath transitions */
+  view-transition-name: site-nav;
   --nav-gap: clamp(0.5rem, 2vw, 1.25rem);
 
   pointer-events: auto;
@@ -29,6 +31,8 @@
 }
 
 .nav-links {
+  /* Links swap on their own during page transitions */
+  view-transition-name: site-nav-links;
   display: flex;
   align-items: center;
   gap: var(--nav-gap);
@@ -64,6 +68,16 @@
   &:active {
     background-color: var(--color-surface-hover);
     scale: var(--press-scale);
+  }
+}
+
+.nav-home {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  svg {
+    flex-shrink: 0;
   }
 }
 

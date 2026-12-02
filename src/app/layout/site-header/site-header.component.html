@@ -3,10 +3,17 @@
 }
 
 <nav aria-label="Primary navigation" class="glass-nav" [class.is-open]="menuOpen()">
-  <a href="#home" class="nav-brand" (click)="onNavClick('home', $event)">
-    <span aria-hidden="true">{{ initials }}</span>
-    <span class="visually-hidden">Home</span>
-  </a>
+  @if (onStory()) {
+    <a routerLink="/" class="nav-brand">
+      <span aria-hidden="true">{{ initials }}</span>
+      <span class="visually-hidden">Portfolio home</span>
+    </a>
+  } @else {
+    <a href="#home" class="nav-brand" (click)="onNavClick('home', $event)">
+      <span aria-hidden="true">{{ initials }}</span>
+      <span class="visually-hidden">Home</span>
+    </a>
+  }
 
   <!-- Small screens show the current section's number here instead of above its heading. -->
   <span class="nav-current" aria-hidden="true">
@@ -20,7 +27,31 @@
 
   <div class="nav-panel">
     <ul id="primary-nav-links" class="nav-links">
-      @for (link of navLinks; track link.id) {
+      <li>
+        @if (onStory()) {
+          <a routerLink="/" class="nav-link nav-home" (click)="closeMenu()">
+            <svg appIcon="home" width="16" height="16"></svg>
+            Home
+          </a>
+        } @else {
+          <a
+            href="#home"
+            class="nav-link nav-home"
+            [class.is-active]="activeSection() === 'home'"
+            [attr.aria-current]="activeSection() === 'home' ? 'location' : null"
+            (click)="onNavClick('home', $event)"
+          >
+            <svg appIcon="home" width="16" height="16"></svg>
+            Home
+          </a>
+        }
+      </li>
+      @if (onStory()) {
+        <li>
+          <a appPortfolioReturn class="nav-link nav-back" (click)="closeMenu()">← Back</a>
+        </li>
+      }
+      @for (link of navLinks(); track link.id) {
         <li>
           <a
             [href]="link.href"
