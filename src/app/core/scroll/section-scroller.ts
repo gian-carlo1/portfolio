@@ -41,6 +41,9 @@ const VELOCITY_WINDOW_MS = 100;
 /** Momentum decay time constant (ms) after a flick, close to native scrolling. */
 const FLING_DECAY_MS = 325;
 
+/** Window event asking for an animated return to the top; the scroller marks it handled with `preventDefault()`. */
+export const SCROLL_TO_TOP_EVENT = 'app:scroll-to-top';
+
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End']);
 
 type Easing = (t: number) => number;
@@ -125,6 +128,7 @@ export class SectionScroller {
     win.addEventListener('scroll', () => this.onScroll(), { passive: true, signal });
     win.addEventListener('scrollend', () => this.settle(), { signal });
     doc.addEventListener('click', (event) => this.onClick(event), { signal });
+    win.addEventListener(SCROLL_TO_TOP_EVENT, (event) => this.onScrollToTop(event), { signal });
     doc.documentElement.classList.add('section-scroll');
   }
 
@@ -597,6 +601,13 @@ export class SectionScroller {
       }
       target.focus({ preventScroll: true });
     });
+  }
+
+  private onScrollToTop(event: Event): void {
+    event.preventDefault();
+    this.push = null;
+    clearTimeout(this.pushTimer);
+    this.animateTo(0);
   }
 
   // --- Scroll sync --------------------------------------------------------
