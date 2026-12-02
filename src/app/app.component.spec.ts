@@ -39,7 +39,7 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('#about')).toBeNull();
 
     const navLabels = Array.from(compiled.querySelectorAll('.nav-link')).map((link) => link.textContent?.trim());
-    expect(navLabels).toEqual(['← Portfolio', 'Setup', 'Workflow', 'CI / CD', 'Agents']);
+    expect(navLabels).toEqual(['Home', '← Back', 'Setup', 'Workflow', 'CI / CD', 'Agents']);
   });
 
   it('should send unknown paths back to the portfolio', async () => {

@@ -324,7 +324,7 @@ test.describe('Case study: how this site was built', () => {
     expect((await badge.boundingBox())!.height).toBeLessThan(52);
   });
 
-  test('chapter links stay on the page, and the way back lands on the projects', async ({ page }) => {
+  test('chapter links stay on the page, and the way back lands on the projects on a direct visit', async ({ page }) => {
     await page.goto('/how-its-built');
     const nav = page.getByRole('navigation', { name: 'Primary navigation' });
 
@@ -333,10 +333,35 @@ test.describe('Case study: how this site was built', () => {
     await expect(page.locator('#agents h2')).toBeInViewport();
     await expect(nav.getByRole('link', { name: 'Agents' })).toHaveClass(/is-active/);
 
-    await nav.getByRole('link', { name: '← Portfolio' }).click();
+    await nav.getByRole('link', { name: '← Back' }).click();
     await expect(page).toHaveURL(/\/#work$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Latest projects' })).toBeInViewport();
     await expect(page.locator('html')).toHaveClass(/section-scroll/);
+  });
+
+  test('the way back returns to the spot the visitor left, and Home opens the top', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+    await nav.getByRole('link', { name: 'Experience' }).click();
+    const left = await sectionTop(page, 'experience');
+    await expect.poll(() => scrollY(page)).toBe(left);
+
+    // Leave from Experience through the hero badge (off screen by now), then wander between chapters.
+    await page.locator('a.conic-badge').evaluate((badge: HTMLAnchorElement) => badge.click());
+    await expect(page).toHaveURL(/\/how-its-built$/);
+    await nav.getByRole('link', { name: 'Agents' }).click();
+    await expect(page).toHaveURL(/#agents$/);
+
+    await nav.getByRole('link', { name: '← Back' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect.poll(() => scrollY(page)).toBe(left);
+    await expect(nav.getByRole('link', { name: 'Experience' })).toHaveClass(/is-active/);
+
+    await page.getByRole('link', { name: 'See how it was built →' }).click();
+    await expect(page).toHaveURL(/\/how-its-built$/);
+    await nav.getByRole('link', { name: 'Home' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect.poll(() => scrollY(page)).toBe(0);
   });
 
   test('the back-to-top button appears once scrolled and returns to the top', async ({ page }) => {

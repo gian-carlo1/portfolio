@@ -2,6 +2,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, PLATFORM_ID } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { PortfolioReturnLinkDirective } from '../../core/navigation/portfolio-return';
 import { observeReveals } from '../../core/scroll/reveal-on-scroll';
 import { ActiveSectionService } from '../../core/services/active-section.service';
 import {
@@ -20,7 +21,14 @@ import { StackDiagramComponent } from './diagrams/stack/stack-diagram.component'
 /** `/how-its-built`: case study of how this site was set up, developed, shipped and agent-built. */
 @Component({
   selector: 'main[appBuildStoryPage]',
-  imports: [RouterLink, StackDiagramComponent, GitGraphComponent, PipelineDiagramComponent, AgentLoopComponent],
+  imports: [
+    RouterLink,
+    PortfolioReturnLinkDirective,
+    StackDiagramComponent,
+    GitGraphComponent,
+    PipelineDiagramComponent,
+    AgentLoopComponent,
+  ],
   templateUrl: './build-story-page.component.html',
   styleUrl: './build-story-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
