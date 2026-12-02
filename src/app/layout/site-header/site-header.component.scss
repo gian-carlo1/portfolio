@@ -71,6 +71,16 @@
   }
 }
 
+.nav-home {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
 .nav-brand,
 .nav-current,
 .nav-menu-toggle {

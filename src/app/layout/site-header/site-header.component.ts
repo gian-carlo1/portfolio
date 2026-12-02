@@ -13,10 +13,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { PortfolioReturnLinkDirective } from '../../core/navigation/portfolio-return';
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
 import { ActiveSectionService } from '../../core/services/active-section.service';
 import { BUILD_STORY_CHAPTERS, BUILD_STORY_PATH } from '../../data/build-story-content';
 import { NAV_LINKS, NavLink, PORTFOLIO_PROFILE } from '../../data/portfolio-content';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 
 const padSectionNumber = (n: number): string => String(n).padStart(2, '0');
@@ -24,7 +26,7 @@ const padSectionNumber = (n: number): string => String(n).padStart(2, '0');
 /** Floating site header: primary navigation and theme toggle (in a collapsible menu on small screens), and the develop-only badge. */
 @Component({
   selector: 'header[appSiteHeader]',
-  imports: [RouterLink, ThemeToggleComponent],
+  imports: [RouterLink, IconComponent, PortfolioReturnLinkDirective, ThemeToggleComponent],
   templateUrl: './site-header.component.html',
   styleUrl: './site-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

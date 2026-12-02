@@ -27,9 +27,28 @@
 
   <div class="nav-panel">
     <ul id="primary-nav-links" class="nav-links">
+      <li>
+        @if (onStory()) {
+          <a routerLink="/" class="nav-link nav-home" (click)="closeMenu()">
+            <svg appIcon="home" width="16" height="16"></svg>
+            Home
+          </a>
+        } @else {
+          <a
+            href="#home"
+            class="nav-link nav-home"
+            [class.is-active]="activeSection() === 'home'"
+            [attr.aria-current]="activeSection() === 'home' ? 'location' : null"
+            (click)="onNavClick('home', $event)"
+          >
+            <svg appIcon="home" width="16" height="16"></svg>
+            Home
+          </a>
+        }
+      </li>
       @if (onStory()) {
         <li>
-          <a routerLink="/" fragment="work" class="nav-link nav-back" (click)="closeMenu()">← Portfolio</a>
+          <a appPortfolioReturn class="nav-link nav-back" (click)="closeMenu()">← Back</a>
         </li>
       }
       @for (link of navLinks(); track link.id) {
