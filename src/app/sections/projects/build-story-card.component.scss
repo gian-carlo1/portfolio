@@ -1,6 +1,7 @@
 :host {
   grid-column: 1 / -1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: 0;
   overflow: hidden;
   border-color: var(--color-accent);
@@ -91,7 +92,8 @@
     flex-direction: column;
     align-items: center;
     gap: 0.35rem;
-    width: 3rem;
+    flex: 0 1 3rem;
+    min-width: 0;
   }
 }
 
@@ -160,5 +162,28 @@
 
   .story-text h3 {
     font-size: 1.25rem;
+  }
+
+  .mini-pipe::before {
+    inset-block-start: 1rem;
+  }
+
+  .mini-node {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.65rem;
+  }
+
+  .mini-stats {
+    gap: 0.4rem;
+
+    li {
+      padding: 0.5rem 0.45rem;
+      font-size: 0.68rem;
+    }
+
+    strong {
+      font-size: 1.1rem;
+    }
   }
 }
