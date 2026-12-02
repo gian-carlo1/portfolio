@@ -1,26 +1,28 @@
 <div class="hero-inner portfolio-container">
-  <div class="avatar-ring reveal" style="--i: 0" aria-hidden="true">
-    <span class="avatar-initials">{{ profile.initials }}</span>
-  </div>
-
-  <div class="badge-wrapper reveal" style="--i: 1">
-    <span class="conic-badge">
+  <div class="badge-wrapper reveal" style="--i: 0">
+    <a class="conic-badge" [routerLink]="storyPath">
       <span class="conic-spin" aria-hidden="true"></span>
-      <span class="conic-content">{{ profile.badge }}</span>
-    </span>
+      <span class="conic-content">
+        <span class="badge-spark" aria-hidden="true">✦</span>
+        <span>{{ profile.storyBadge }}</span>
+        <span class="badge-cta">
+          {{ profile.storyBadgeCta }}
+          <span class="badge-arrow" aria-hidden="true">→</span>
+        </span>
+      </span>
+    </a>
   </div>
 
-  <p class="hero-greeting reveal" style="--i: 2">{{ profile.greeting }}</p>
-  <h1 id="hero-heading" class="hero-title reveal" style="--i: 3">{{ profile.name }}</h1>
+  <h1 id="hero-heading" class="hero-title reveal" style="--i: 1">{{ profile.name }}</h1>
 
-  <p class="hero-subtitle reveal" style="--i: 4">
+  <p class="hero-subtitle reveal" style="--i: 2">
     <strong>{{ profile.headlineRole }}</strong>
     with
     <span class="text-accent">{{ profile.headlineExperience }}</span>
     {{ profile.headlineSuffix }}
   </p>
 
-  <div class="hero-actions reveal" style="--i: 5">
+  <div class="hero-actions reveal" style="--i: 3">
     <button
       type="button"
       class="pill-btn pointer-only"

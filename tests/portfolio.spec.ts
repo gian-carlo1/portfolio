@@ -305,6 +305,25 @@ test.describe('Case study: how this site was built', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the hero badge is on the first screen and opens the case study', async ({ page }) => {
+    await page.goto('/');
+    const badge = page.getByRole('link', { name: /Built with AI agents/ });
+
+    await expect(badge).toBeInViewport();
+    await badge.click();
+    await expect(page).toHaveURL(/\/how-its-built$/);
+    await expect(page.getByRole('heading', { level: 1, name: /How this site was built/ })).toBeVisible();
+  });
+
+  test('the hero badge stays on one line on narrow phones', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/');
+    const badge = page.getByRole('link', { name: /Built with AI agents/ });
+
+    await expect(badge).toBeInViewport();
+    expect((await badge.boundingBox())!.height).toBeLessThan(52);
+  });
+
   test('chapter links stay on the page, and the way back lands on the projects', async ({ page }) => {
     await page.goto('/how-its-built');
     const nav = page.getByRole('navigation', { name: 'Primary navigation' });

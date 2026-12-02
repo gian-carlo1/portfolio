@@ -17,35 +17,22 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1rem;
+  --hero-gap: 1rem;
+  gap: var(--hero-gap);
   width: 100%;
-}
-
-.avatar-ring {
-  width: 7.5rem;
-  height: 7.5rem;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--color-surface);
-  border: 2px solid var(--color-accent);
-  box-shadow: 0 0 32px var(--color-accent-soft);
-}
-
-.avatar-initials {
-  font-size: 2.25rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--color-accent);
 }
 
 .conic-badge {
   position: relative;
   display: inline-flex;
+  max-width: 100%;
   overflow: hidden;
   border-radius: var(--radius-pill);
   padding: 2px;
-  transition: translate 0.2s var(--ease-out-soft);
+  box-shadow: 0 0 36px -6px var(--color-accent-soft);
+  transition:
+    translate 0.2s var(--ease-out-soft),
+    var(--press-transition);
 
   /* Chip hover; the fill is mixed opaque so the spinning border stays hidden behind it. */
   @media (hover: hover) {
@@ -55,7 +42,15 @@
       .conic-content {
         background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
       }
+
+      .badge-arrow {
+        translate: 3px 0;
+      }
     }
+  }
+
+  &:active {
+    scale: var(--press-scale);
   }
 }
 
@@ -73,19 +68,44 @@
 
 .conic-content {
   position: relative;
-  padding: 0.35rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-block: 0.45rem;
+  padding-inline: 1.1rem 0.5rem;
   border-radius: var(--radius-pill);
   background-color: var(--color-bg);
   color: var(--color-text-strong);
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 1.3;
   transition: background-color 0.2s ease;
 }
 
-.hero-greeting {
-  margin: 0;
-  font-weight: 300;
-  color: var(--color-text-muted);
+.badge-spark {
+  color: var(--color-accent);
+  font-size: 1.05rem;
+}
+
+.badge-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.badge-arrow {
+  transition: translate 0.2s var(--ease-out-soft);
+}
+
+/* One text line (1.6rem) of extra room keeps the badge visually apart from the name. */
+.badge-wrapper {
+  margin-block-end: calc(1.6rem + var(--hero-gap));
 }
 
 .hero-title {
@@ -129,16 +149,18 @@
   }
 
   .hero-inner {
-    gap: 0.7rem;
+    --hero-gap: 0.7rem;
   }
 
-  .avatar-ring {
-    width: 5.5rem;
-    height: 5.5rem;
+  .conic-content {
+    gap: 0.5rem;
+    padding-inline-start: 0.9rem;
+    font-size: 0.88rem;
   }
 
-  .avatar-initials {
-    font-size: 1.65rem;
+  .badge-cta {
+    padding: 0.28rem 0.65rem;
+    font-size: 0.78rem;
   }
 
   .hero-subtitle {
@@ -166,15 +188,21 @@
   }
 
   .hero-inner {
-    gap: 0.55rem;
-  }
-
-  .avatar-ring {
-    width: 4.75rem;
-    height: 4.75rem;
+    --hero-gap: 0.55rem;
   }
 
   .scroll-down {
     display: none;
+  }
+}
+
+/* High contrast drops the spinning gradient, so the link needs a real border. */
+@media (forced-colors: active) {
+  .conic-badge {
+    border: 1px solid LinkText;
+  }
+
+  .badge-cta {
+    border: 1px solid ButtonText;
   }
 }
