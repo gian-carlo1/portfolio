@@ -17,7 +17,8 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1rem;
+  --hero-gap: 1rem;
+  gap: var(--hero-gap);
   width: 100%;
 }
 
@@ -102,10 +103,9 @@
   transition: translate 0.2s var(--ease-out-soft);
 }
 
-.hero-greeting {
-  margin: 0;
-  font-weight: 300;
-  color: var(--color-text-muted);
+/* One text line (1.6rem) of extra room keeps the badge visually apart from the name. */
+.badge-wrapper {
+  margin-block-end: calc(1.6rem + var(--hero-gap));
 }
 
 .hero-title {
@@ -149,7 +149,7 @@
   }
 
   .hero-inner {
-    gap: 0.7rem;
+    --hero-gap: 0.7rem;
   }
 
   .conic-content {
@@ -188,7 +188,7 @@
   }
 
   .hero-inner {
-    gap: 0.55rem;
+    --hero-gap: 0.55rem;
   }
 
   .scroll-down {

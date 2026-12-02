@@ -45,7 +45,6 @@ export const PORTFOLIO_PROFILE = {
   initials: 'GG',
   storyBadge: 'Built with AI agents',
   storyBadgeCta: 'See how',
-  greeting: 'Hi, let me introduce myself:',
   headlineRole: 'Senior Frontend Developer',
   headlineExperience: '5+ years',
   headlineSuffix: 'of experience building Angular enterprise applications & micro-frontend architectures.',
