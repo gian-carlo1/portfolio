@@ -1,0 +1,80 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-dasharray: 2 6;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+
+  &.to-human {
+    stroke: var(--color-accent-secondary);
+  }
+}
+
+.arrowhead {
+  fill: var(--color-accent);
+}
+
+.core {
+  fill: var(--color-accent-soft);
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+.core-title {
+  fill: var(--color-text-strong);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.core-sub {
+  fill: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.node {
+  fill: var(--color-surface);
+  stroke: var(--color-accent);
+  stroke-width: 2;
+
+  &.human {
+    stroke: var(--color-accent-secondary);
+    stroke-dasharray: 4 3;
+  }
+}
+
+.num {
+  fill: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.person {
+  fill: none;
+  stroke: var(--color-accent-secondary);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.label {
+  fill: var(--color-text-muted);
+  font-size: 13px;
+
+  &.strong {
+    fill: var(--color-text-strong);
+    font-weight: 700;
+  }
+}
