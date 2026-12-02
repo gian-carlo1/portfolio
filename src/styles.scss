@@ -931,7 +931,7 @@ button {
     }
   }
 
-  .surface-card:not(.project-card),
+  .surface-card:not(.project-card, .build-story-card),
   #about .surface-card,
   .project-body {
     padding: 1.15rem;
