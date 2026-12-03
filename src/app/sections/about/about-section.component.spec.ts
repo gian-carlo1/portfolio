@@ -10,8 +10,18 @@ describe('AboutSectionComponent', () => {
   }
 
   it('should group skills under their category headings', () => {
-    const headings = Array.from(render().querySelectorAll('.skill-group h4')).map((h) => h.textContent);
+    const headings = Array.from(render().querySelectorAll('.skill-group h4')).map((h) =>
+      h.textContent?.replace('Main focus', '').trim()
+    );
     expect(headings).toEqual(SKILL_GROUPS.map((group) => group.label));
+  });
+
+  it('should lead with the featured Frontend group', () => {
+    const first = render().querySelector('.skill-group');
+
+    expect(first?.classList).toContain('is-featured');
+    expect(first?.querySelector('h4')?.textContent).toContain('Frontend');
+    expect(first?.querySelector('.skill-group-badge')?.textContent).toBe('Main focus');
   });
 
   it('should mark core skills with text as well as styling', () => {

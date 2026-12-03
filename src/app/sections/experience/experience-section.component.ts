@@ -3,7 +3,7 @@ import { TIMELINE_ENTRIES } from '../../data/portfolio-content';
 import { SectionHeadingComponent } from '../../shared/section-heading/section-heading.component';
 import { TimelineEntryComponent } from './timeline-entry.component';
 
-/** "02. Experience & education": work timeline, then education. */
+/** "02. Experience & education": one timeline, work then education. */
 @Component({
   selector: 'section[appExperienceSection]',
   imports: [SectionHeadingComponent, TimelineEntryComponent],
@@ -17,10 +17,8 @@ import { TimelineEntryComponent } from './timeline-entry.component';
         @for (entry of work; track entry.id) {
           <article appTimelineEntry [entry]="entry" style="--i: 1"></article>
         }
-      </div>
 
-      <h3 class="timeline-group-title reveal">Education</h3>
-      <div class="timeline timeline-education">
+        <h3 class="timeline-group-title reveal">Education</h3>
         @for (entry of education; track entry.id) {
           <article appTimelineEntry [entry]="entry" style="--i: 1"></article>
         }

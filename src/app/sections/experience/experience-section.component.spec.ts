@@ -16,12 +16,15 @@ describe('ExperienceSectionComponent', () => {
     expect(details.querySelectorAll('article.timeline-child').length).toBe(7);
   });
 
-  it('should list education in its own group after the work timeline', () => {
-    const section = render();
-    const [work, education] = Array.from(section.querySelectorAll('.timeline'));
+  it('should keep work and education on one timeline, with education after an Education label', () => {
+    const timelines = render().querySelectorAll('.timeline');
+    const timeline = timelines[0];
+    const items = Array.from(timeline.children).map((el) => el.textContent ?? '');
+    const label = items.findIndex((text) => text === 'Education');
 
-    expect(section.querySelector('.timeline-group-title')?.textContent).toBe('Education');
-    expect(work.textContent).not.toContain('Università Telematica Pegaso');
-    expect(education.textContent).toContain('Università Telematica Pegaso');
+    expect(timelines.length).toBe(1);
+    expect(label).toBeGreaterThan(0);
+    expect(items.slice(0, label).join()).not.toContain('Università Telematica Pegaso');
+    expect(items.slice(label).join()).toContain('Università Telematica Pegaso');
   });
 });

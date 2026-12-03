@@ -6,6 +6,8 @@ export interface NavLink {
 
 export interface SkillGroup {
   readonly label: string;
+  /** Shown first, full width, as the main area of work. */
+  readonly featured?: boolean;
   readonly skills: readonly { readonly name: string; readonly core?: boolean }[];
 }
 
@@ -97,29 +99,31 @@ export const SECTION_DOTS: readonly NavLink[] = [{ id: 'home', label: 'Home', hr
 export const SKILL_GROUPS: readonly SkillGroup[] = [
   {
     label: 'Frontend',
+    featured: true,
     skills: [
       { name: 'Angular', core: true },
       { name: 'TypeScript', core: true },
+      { name: 'JavaScript', core: true },
       { name: 'RxJS', core: true },
       { name: 'Signals', core: true },
-      { name: 'Reactive Forms' },
-      { name: 'Angular Material' },
+      { name: 'Reactive Forms', core: true },
+      { name: 'HTML & CSS', core: true },
+      { name: 'Angular Material', core: true },
       { name: 'PrimeNG' },
       { name: 'Bootstrap' },
-      { name: 'HTML & CSS' },
-      { name: 'JavaScript' },
+      { name: 'QuillJS' },
+      { name: 'Leaflet' },
       { name: 'Vue / Vuex' },
     ],
   },
   {
     label: 'Architecture',
     skills: [
-      { name: 'Module Federation', core: true },
-      { name: 'NgRx', core: true },
+      { name: 'REST API integration', core: true },
+      { name: 'NgRx' },
+      { name: 'Module Federation' },
       { name: 'Keycloak / JWT Auth' },
       { name: 'OpenAPI client generation' },
-      { name: 'REST API integration' },
-      { name: 'SSR & prerendering' },
     ],
   },
   {
@@ -127,15 +131,8 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
     skills: [{ name: 'Java / Spring Boot' }, { name: 'PostgreSQL / MySQL' }, { name: 'OracleSQL' }],
   },
   {
-    label: 'Quality & delivery',
-    skills: [
-      { name: 'Playwright & axe', core: true },
-      { name: 'Unit testing' },
-      { name: 'Git & GitHub Actions' },
-      { name: 'Cloudflare Workers' },
-      { name: 'AI agent workflows' },
-      { name: 'QuillJS · Leaflet' },
-    ],
+    label: 'Tools',
+    skills: [{ name: 'Git', core: true }, { name: 'DevTools / VSCode' }],
   },
 ];
 
@@ -151,8 +148,8 @@ export const WORK_PRINCIPLES: readonly WorkPrinciple[] = [
     text: 'Owned the frontend architecture of a new law-enforcement portal from its first commit.',
   },
   {
-    title: 'Leading a team',
-    text: 'Frontend Team Lead at TSI since 2024: standards, reviews and onboarding.',
+    title: 'Leading frontend decisions',
+    text: 'Frontend Lead at TSI since 2024: frontend architecture, libraries and coding standards.',
   },
   {
     title: 'Shared libraries',
@@ -186,12 +183,12 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
   {
     id: 'tsi-group',
     organization: 'TSI S.r.l.',
-    role: 'Intern → Frontend Developer → Frontend Team Lead',
+    role: 'Intern → Frontend Developer → Frontend Lead',
     period: 'Sep 2021 — May 2025',
     active: false,
     kind: 'work',
     summary:
-      'Grew from intern to Frontend Team Lead across 3+ years of consulting engagements spanning OSInt, energy, banking, public-sector, and corporate management domains.',
+      'Grew from intern to Frontend Lead across 3+ years of consulting engagements spanning OSInt, energy, banking, public-sector, and corporate management domains.',
     stack: ['Angular 12-18', 'REST Api', 'RxJS', 'NgRx', 'Angular Material', 'PrimeNG', 'Java', 'Spring', 'PostgreSQL'],
     children: [
       {
@@ -230,12 +227,12 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
       {
         id: 'tsi-lead',
         organization: 'TSI S.r.l.',
-        role: 'Full-stack Developer / Frontend Team Lead',
+        role: 'Full-stack Developer / Frontend Lead',
         period: 'Jan 2024 — Jun 2024',
         active: false,
         kind: 'work',
         summary:
-          'Internal corporate management platform across Angular, Java, Spring, and MySQL; promoted to Frontend Team Lead.',
+          'Internal corporate management platform across Angular, Java, Spring, and MySQL; promoted to Frontend Lead.',
         stack: ['Angular', 'Java', 'Spring', 'MySQL'],
       },
       {
@@ -334,5 +331,5 @@ export const HERO_FACTS: readonly HeroFact[] = [
   { value: '5+ yrs', label: 'Angular in production' },
   { value: String(workEngagements.length), label: 'enterprise engagements' },
   { value: '5', label: 'industries' },
-  { value: 'Team Lead', label: 'since 2024' },
+  { value: 'Frontend Lead', label: 'since 2024' },
 ];

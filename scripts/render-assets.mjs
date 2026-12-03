@@ -64,7 +64,7 @@ function ogCard() {
     </div>
     <div style="display:flex;gap:14px;font-size:22px;font-weight:600">
       <span style="padding:8px 18px;border:2px solid #3d3654;border-radius:999px">5+ years</span>
-      <span style="padding:8px 18px;border:2px solid #3d3654;border-radius:999px">Team Lead</span>
+      <span style="padding:8px 18px;border:2px solid #3d3654;border-radius:999px">Frontend Lead</span>
       <span style="padding:8px 18px;border:2px solid #34d399;color:#34d399;border-radius:999px">Open to new roles</span>
     </div>
   </div></body></html>`;

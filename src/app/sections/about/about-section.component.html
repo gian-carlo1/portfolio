@@ -23,8 +23,13 @@
         <h3>Technologies &amp; tools</h3>
         <div class="skill-groups">
           @for (group of skillGroups; track group.label) {
-            <div class="skill-group">
-              <h4>{{ group.label }}</h4>
+            <div class="skill-group" [class.is-featured]="group.featured">
+              <h4>
+                {{ group.label }}
+                @if (group.featured) {
+                  <span class="skill-group-badge">Main focus</span>
+                }
+              </h4>
               <ul class="skills-list">
                 @for (skill of group.skills; track skill.name) {
                   <li class="skill-pill" [class.is-core]="skill.core" [style.--j]="$index">
@@ -40,7 +45,7 @@
           }
         </div>
         <p class="skills-legend">
-          <span class="skill-dot is-core" aria-hidden="true"></span> Daily drivers ·
+          <span class="legend-swatch" aria-hidden="true"></span> Daily drivers ·
           <span class="languages-label">Languages:</span>
           @for (language of languages; track language.name; let last = $last) {
             {{ language.name }} ({{ language.level }}){{ last ? '' : ' · ' }}

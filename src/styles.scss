@@ -475,6 +475,9 @@ button {
   gap: 1.1rem;
 
   h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin: 0 0 0.5rem;
     font-size: 0.72rem;
     font-weight: 700;
@@ -482,6 +485,34 @@ button {
     text-transform: uppercase;
     color: var(--color-text-subtle);
   }
+}
+
+/* Frontend is the main area of work: its own tinted panel across the full width. */
+.skill-group.is-featured {
+  grid-column: 1 / -1;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
+
+  h4 {
+    margin-block-end: 0.75rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--color-text-strong);
+  }
+}
+
+.skill-group-badge {
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .skills-legend {
@@ -536,16 +567,34 @@ button {
   background-color: var(--color-border-strong);
 }
 
-/* Core skills get a filled accent dot and bolder text, so it never relies on colour alone. */
-.skill-pill.is-core {
-  font-weight: 700;
-  color: var(--color-text-strong);
+/* Daily drivers: accent outline, tinted fill and bold text, so it never relies on colour alone. */
+.skill-pill.is-core,
+.legend-swatch {
+  border: 2px solid var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
 }
 
-.skill-pill.is-core .skill-dot,
-.skill-dot.is-core {
-  background-color: var(--color-accent);
-  box-shadow: 0 0 0 2px var(--color-accent-soft);
+.skill-pill.is-core {
+  padding-block: 0.25rem;
+  font-weight: 700;
+  color: var(--color-text-strong);
+
+  .skill-dot {
+    background-color: var(--color-accent);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: color-mix(in srgb, var(--color-accent) 26%, var(--color-surface));
+    }
+  }
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 1.6rem;
+  height: 0.9rem;
+  border-radius: 0.4rem;
 }
 
 .timeline {
@@ -822,8 +871,9 @@ button {
   display: inline;
 }
 
+/* Sits inside the timeline, so one rail runs from the first job to the last course. */
 .timeline-group-title {
-  margin: 3rem 0 1.25rem;
+  margin: 0.75rem 0 -0.75rem;
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1134,7 +1184,7 @@ button {
 
 @media (min-width: 768px) {
   .skill-groups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .bio-columns,
@@ -1388,23 +1438,16 @@ button {
 /* Scroll-linked polish: rail grows with scroll, pages recede as they leave */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    #experience {
-      view-timeline-name: --experience;
-    }
-
+    /* Each rail's tip stays --experience-end-space above the viewport bottom, so unfolding the
+       engagements never moves it, the nested rail draws in step, and both complete at rest. */
     .reveal-ready .timeline::before,
-    .reveal-ready .timeline.is-inview::before {
+    .reveal-ready .timeline.is-inview::before,
+    .reveal-ready .timeline-children::before {
+      transform-origin: top;
       transition: none;
-      /* rail-grow: tip stays --experience-end-space above the viewport bottom, so it completes at rest.
-         rail-lag (added): scales the rail from 1/3 at the section top to 1 at its bottom. */
-      animation:
-        rail-grow linear both,
-        rail-lag linear both;
-      animation-composition: replace, add;
-      animation-timeline: view(), --experience;
-      animation-range:
-        cover var(--experience-end-space) cover calc(100% - 100vh + var(--experience-end-space)),
-        contain 0% contain 100%;
+      animation: rail-grow linear both;
+      animation-timeline: view();
+      animation-range: cover var(--experience-end-space) cover calc(100% - 100vh + var(--experience-end-space));
     }
 
     .hero-inner,
@@ -1419,15 +1462,6 @@ button {
 @keyframes rail-grow {
   from {
     transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes rail-lag {
-  from {
-    transform: scaleY(calc(1 / 3));
   }
   to {
     transform: scaleY(1);
