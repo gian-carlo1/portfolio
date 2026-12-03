@@ -120,6 +120,7 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
     label: 'Architecture',
     skills: [
       { name: 'REST API integration', core: true },
+      { name: 'Microfrontend', core: true },
       { name: 'NgRx' },
       { name: 'Module Federation' },
       { name: 'Keycloak / JWT Auth' },
@@ -132,7 +133,10 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
   },
   {
     label: 'Tools',
-    skills: [{ name: 'Git', core: true }, { name: 'DevTools / VSCode' }],
+    skills: [
+      { name: 'Git', core: true },
+      { name: 'DevTools / VSCode', core: true },
+    ],
   },
 ];
 
