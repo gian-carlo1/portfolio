@@ -134,7 +134,7 @@ export const EN_PORTFOLIO: PortfolioText = {
     storyBadgeCta: 'See how',
     headlineRole: 'Senior Frontend Developer & Angular architect.',
     headlinePitch:
-      'I design and ship micro-frontend platforms for law-enforcement, energy and banking clients, from the first commit to production.',
+      'I design and ship frontend platforms, from the first commit to production.',
     availability: 'Open to Senior and Lead Frontend roles',
     availabilityDetail: 'Rome or remote',
     studyingAt: 'Università Telematica Pegaso — Computer Science',
@@ -212,7 +212,7 @@ export const EN_PORTFOLIO: PortfolioText = {
     },
     {
       title: 'Leading frontend decisions',
-      text: 'Frontend Lead at TSI since 2024: frontend architecture, libraries and coding standards.',
+      text: 'Frontend Lead 2024: frontend architecture, libraries and coding standards.',
     },
     {
       title: 'Shared libraries',
@@ -257,7 +257,7 @@ export const EN_PORTFOLIO: PortfolioText = {
     },
   ],
   heroFacts: [
-    { value: '5+ yrs', label: 'Angular in production' },
+    { value: '5+ yrs', label: 'developing in Angular' },
     { value: String(countEngagements(TIMELINE)), label: 'enterprise engagements' },
     { value: '5', label: 'industries' },
     { value: 'Frontend Lead', label: 'since 2024' },

@@ -135,7 +135,7 @@ export const IT_PORTFOLIO: PortfolioText = {
     storyBadgeCta: 'Scopri come',
     headlineRole: 'Senior Frontend Developer e architetto Angular.',
     headlinePitch:
-      'Progetto e realizzo piattaforme micro-frontend per clienti delle forze dell’ordine, dell’energia e del settore bancario, dal primo commit alla produzione.',
+      'Progetto e realizzo piattaforme frontend, dal primo commit alla produzione.',
     availability: 'Disponibile per ruoli Senior e Lead Frontend',
     availabilityDetail: 'Roma o da remoto',
     studyingAt: 'Università Telematica Pegaso — Informatica',
@@ -144,7 +144,7 @@ export const IT_PORTFOLIO: PortfolioText = {
     bioPrimary:
       'Frontend Developer con oltre 5 anni di esperienza, attualmente Senior Frontend Developer in Experis S.r.l., specializzato in Angular, TypeScript e in tutti i principali strumenti e librerie Angular/Frontend (come RxJS, Material e Bootstrap, per citarne alcuni).',
     bioSecondary:
-      'Studente di Informatica all’Università Telematica Pegaso, con base a Roma. Esperienza nel guidare architettura, progettazione e sviluppo di progetti interamente da zero.',
+      'Studente di Informatica presso Università Telematica Pegaso, con sede a Roma. Esperienza nell’architettura, progettazione e sviluppo di progetti interamente da zero.',
     projectsIntro:
       'Una selezione di piattaforme e architetture enterprise realizzate per forze dell’ordine, OSInt, energia, settore bancario e pubblica amministrazione.',
     pageTitle: 'Gian Carlo Guidotti — Frontend Developer | Angular e TypeScript',
@@ -212,7 +212,7 @@ export const IT_PORTFOLIO: PortfolioText = {
     },
     {
       title: 'Guida delle scelte frontend',
-      text: 'Frontend Lead in TSI dal 2024: architettura frontend, librerie e standard di codice.',
+      text: 'Frontend Lead dal 2024: architettura frontend, librerie e standard di codice.',
     },
     {
       title: 'Librerie condivise',
@@ -257,7 +257,7 @@ export const IT_PORTFOLIO: PortfolioText = {
     },
   ],
   heroFacts: [
-    { value: '5+ anni', label: 'di Angular in produzione' },
+    { value: '5+ anni', label: 'di sviluppo con Angular' },
     { value: String(countEngagements(TIMELINE)), label: 'progetti enterprise' },
     { value: '5', label: 'settori' },
     { value: 'Frontend Lead', label: 'dal 2024' },
