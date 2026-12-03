@@ -580,15 +580,6 @@ button {
   }
 }
 
-/* Same accent dot as the daily-driver pills, centred on the text line. */
-.legend-swatch {
-  flex: none;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background-color: var(--color-accent);
-}
-
 .timeline {
   position: relative;
   padding-inline-start: 2rem;

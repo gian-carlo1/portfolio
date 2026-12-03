@@ -2,6 +2,10 @@
   <p class="dev-env-badge">DEV ENVIRONMENT</p>
 }
 
+@if (onStory()) {
+  <a appStoryBack (click)="closeMenu()"></a>
+}
+
 <nav aria-label="Primary navigation" class="glass-nav" [class.is-open]="menuOpen()">
   @if (onStory()) {
     <a routerLink="/" class="nav-brand">
@@ -46,11 +50,6 @@
           </a>
         }
       </li>
-      @if (onStory()) {
-        <li>
-          <a appPortfolioReturn class="nav-link nav-back" (click)="closeMenu()">← Back</a>
-        </li>
-      }
       @for (link of navLinks(); track link.id) {
         <li>
           <a

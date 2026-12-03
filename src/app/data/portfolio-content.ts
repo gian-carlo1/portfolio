@@ -143,7 +143,7 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
 /** Check the English level before publishing. */
 export const SPOKEN_LANGUAGES: readonly SpokenLanguage[] = [
   { name: 'Italian', level: 'Native' },
-  { name: 'English', level: 'Professional working proficiency' },
+  { name: 'English', level: 'Professional' },
 ];
 
 export const WORK_PRINCIPLES: readonly WorkPrinciple[] = [

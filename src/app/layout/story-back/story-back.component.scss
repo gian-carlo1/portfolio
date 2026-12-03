@@ -1,0 +1,56 @@
+/* Same glass as the nav bar, pinned to the left of the bar's row. */
+:host {
+  pointer-events: auto;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-inline: 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface-glass);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text);
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    var(--press-transition);
+}
+
+@media (hover: hover) {
+  :host(:hover) {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+}
+
+:host(:active) {
+  scale: var(--press-scale);
+}
+
+/* Small screens: an arrow-only square beside the bar instead of over it. */
+@media (max-width: 767.98px) {
+  :host {
+    position: static;
+    flex: none;
+    justify-content: center;
+    width: 3.6rem;
+    padding: 0;
+    font-size: 1.1rem;
+  }
+
+  .story-back-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}

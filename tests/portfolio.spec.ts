@@ -387,7 +387,7 @@ test.describe('Case study: how this site was built', () => {
     await expect(page.locator('#agents h2')).toBeInViewport();
     await expect(nav.getByRole('link', { name: 'Agents' })).toHaveClass(/is-active/);
 
-    await nav.getByRole('link', { name: '← Back' }).click();
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
     await expect(page).toHaveURL(/\/#work$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Latest projects' })).toBeInViewport();
     await expect(page.locator('html')).toHaveClass(/section-scroll/);
@@ -406,7 +406,7 @@ test.describe('Case study: how this site was built', () => {
     await nav.getByRole('link', { name: 'Agents' }).click();
     await expect(page).toHaveURL(/#agents$/);
 
-    await nav.getByRole('link', { name: '← Back' }).click();
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect.poll(() => scrollY(page)).toBe(left);
     await expect(nav.getByRole('link', { name: 'Experience' })).toHaveClass(/is-active/);
