@@ -142,6 +142,7 @@ export interface PortfolioUi {
     readonly location: string;
     readonly copyEmailValue: (email: string) => string;
     readonly copyPhoneValue: (phone: string) => string;
+    readonly form: ContactFormText;
   };
   readonly cv: {
     readonly title: string;
@@ -156,6 +157,25 @@ export interface PortfolioUi {
     readonly education: string;
     readonly languages: string;
   };
+}
+
+/** Labels, validation messages and status lines of the contact form. */
+export interface ContactFormText {
+  readonly title: string;
+  readonly intro: string;
+  readonly name: string;
+  readonly email: string;
+  readonly message: string;
+  readonly messagePlaceholder: string;
+  readonly send: string;
+  readonly sending: string;
+  readonly sent: string;
+  readonly failed: string;
+  readonly nameRequired: string;
+  readonly emailRequired: string;
+  readonly emailInvalid: string;
+  readonly messageTooShort: (min: number) => string;
+  readonly charCount: (count: number, max: number) => string;
 }
 
 /** Everything the portfolio and CV pages show in one language. */

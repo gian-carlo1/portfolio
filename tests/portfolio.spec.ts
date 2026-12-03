@@ -309,11 +309,13 @@ test.describe('Mobile', () => {
     await page.goto('/');
     const cdp = await context.newCDPSession(page);
     const contactTop = await sectionTop(page, 'contact');
-    const bottom = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
 
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('link', { name: 'Contacts' }).click();
     await expect.poll(() => scrollY(page)).toBe(contactTop);
+    // The contact form is deferred, so the page reaches its full height only once Contact is in view.
+    await expect(page.locator('form.contact-form')).toBeAttached();
+    const bottom = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
 
     // Scrolls within Contact all the way down to the footer.
     for (let i = 0; i < 3 && (await scrollY(page)) < bottom; i++) {

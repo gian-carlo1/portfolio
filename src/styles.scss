@@ -16,6 +16,7 @@
   --color-accent-dim: #a855f7;
   --color-accent-soft: rgba(192, 132, 252, 0.14);
   --color-accent-secondary: #34d399;
+  --color-error: #fca5a5;
   --color-accent-contrast: #13111c;
   --color-border: #2e2940;
   --color-border-strong: #3d3654;
@@ -39,6 +40,7 @@
   --color-accent-dim: #5b21b6;
   --color-accent-soft: rgba(109, 40, 217, 0.1);
   --color-accent-secondary: #047857;
+  --color-error: #b91c1c;
   --color-accent-contrast: #ffffff;
   --color-border: #e6e2d8;
   --color-border-strong: #cfc9bb;
@@ -1149,6 +1151,17 @@ button {
     font-size: 1rem;
     font-weight: 700;
     color: var(--color-text-strong);
+  }
+}
+
+/* Matches the deferred contact form's box, so loading it does not shift the page. */
+.contact-form-placeholder {
+  height: 33.125rem;
+  margin-block-start: 1.5rem;
+
+  @media (max-width: 767.98px) {
+    height: 41.25rem;
+    margin-block-start: 1rem;
   }
 }
 
