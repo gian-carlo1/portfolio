@@ -1,32 +1,35 @@
+@let text = content().profile;
+@let ui = content().ui.about;
+
 <div class="portfolio-container">
   <div appSectionHeading [index]="1">
-    <h2 id="about-heading">About me</h2>
+    <h2 id="about-heading">{{ ui.heading }}</h2>
   </div>
 
   <div class="bento-grid">
     <article class="surface-card bio-card reveal" style="--i: 1">
-      <h3>Who is {{ profile.name }}?</h3>
+      <h3>{{ text.bioTitle }}</h3>
       <div class="bio-columns">
-        <p>{{ profile.bioPrimary }}</p>
-        <p>{{ profile.bioSecondary }}</p>
+        <p>{{ text.bioPrimary }}</p>
+        <p>{{ text.bioSecondary }}</p>
       </div>
     </article>
 
     <div class="status-grid">
-      @for (item of statusItems; track item.label) {
+      @for (item of statusItems(); track item.icon) {
         <article appStatusCard [item]="item" style="--i: 2"></article>
       }
     </div>
 
     <article class="surface-card skills-card reveal" style="--i: 3">
-      <h3>Technologies &amp; tools</h3>
+      <h3>{{ ui.skillsTitle }}</h3>
       <div class="skill-groups">
-        @for (group of skillGroups; track group.label) {
+        @for (group of content().skillGroups; track group.label) {
           <div class="skill-group" [class.is-featured]="group.featured">
             <h4>
               {{ group.label }}
               @if (group.featured) {
-                <span class="skill-group-badge">Main focus</span>
+                <span class="skill-group-badge">{{ ui.mainFocus }}</span>
               }
             </h4>
             <ul class="skills-list">
@@ -35,7 +38,7 @@
                   <span class="skill-dot" aria-hidden="true"></span>
                   <span>{{ skill.name }}</span>
                   @if (skill.core) {
-                    <span class="visually-hidden">(core skill)</span>
+                    <span class="visually-hidden">{{ ui.coreSkill }}</span>
                   }
                 </li>
               }
@@ -44,17 +47,17 @@
         }
       </div>
       <p class="skills-legend">
-        <span class="languages-label">Languages:</span>
-        @for (language of languages; track language.name; let last = $last) {
+        <span class="languages-label">{{ ui.languages }}</span>
+        @for (language of content().spokenLanguages; track language.name; let last = $last) {
           {{ language.name }} ({{ language.level }}){{ last ? '' : ' · ' }}
         }
       </p>
     </article>
 
     <aside class="surface-card highlights-card reveal" style="--i: 4" aria-labelledby="how-i-work-heading">
-      <h3 id="how-i-work-heading">How I work</h3>
+      <h3 id="how-i-work-heading">{{ ui.howIWork }}</h3>
       <ul class="highlights-list">
-        @for (item of principles; track item.title) {
+        @for (item of content().workPrinciples; track item.title) {
           <li class="highlight-item">
             <h4>{{ item.title }}</h4>
             <p class="highlight-inst">{{ item.text }}</p>

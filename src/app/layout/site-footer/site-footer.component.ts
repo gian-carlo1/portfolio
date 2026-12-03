@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { LanguageService } from '../../core/i18n/language.service';
 import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { CopyToClipboardDirective } from '../../shared/copy-to-clipboard/copy-to-clipboard.directive';
 import { IconComponent } from '../../shared/icon/icon.component';
@@ -12,10 +13,10 @@ import { IconComponent } from '../../shared/icon/icon.component';
       <p class="footer-copy">{{ profile.footerCopyright }}</p>
 
       <div class="footer-links">
-        <button type="button" [appCopyToClipboard]="profile.email" aria-label="Copy email address">
+        <button type="button" [appCopyToClipboard]="profile.email" [attr.aria-label]="ui().copyEmail">
           <svg appIcon="email" width="18" height="18"></svg>
         </button>
-        <button type="button" [appCopyToClipboard]="profile.phone" aria-label="Copy phone number">
+        <button type="button" [appCopyToClipboard]="profile.phone" [attr.aria-label]="ui().copyPhone">
           <svg appIcon="phone" width="18" height="18"></svg>
         </button>
       </div>
@@ -26,5 +27,8 @@ import { IconComponent } from '../../shared/icon/icon.component';
   host: { class: 'site-footer' },
 })
 export class SiteFooterComponent {
+  private readonly language = inject(LanguageService);
+
   protected readonly profile = PORTFOLIO_PROFILE;
+  protected readonly ui = computed(() => this.language.portfolio().ui);
 }

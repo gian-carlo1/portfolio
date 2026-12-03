@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
+import { LanguageService } from '../../core/i18n/language.service';
 import { ThemeService } from '../../core/services/theme.service';
 
 /** Light/dark theme switch: `<button appThemeToggle></button>`. */
 @Component({
   selector: 'button[appThemeToggle]',
   template: `
-    <span class="theme-label">{{ isDark() ? 'Dark mode' : 'Light mode' }}</span>
+    <span class="theme-label">{{ isDark() ? text().dark : text().light }}</span>
     <span class="theme-switch" aria-hidden="true">
       <span class="theme-thumb">
         @if (isDark()) {
@@ -29,14 +30,16 @@ import { ThemeService } from '../../core/services/theme.service';
     class: 'theme-toggle',
     '[class.is-dark]': 'isDark()',
     // Starts with the visible label so voice control matches it.
-    '[attr.aria-label]': "isDark() ? 'Dark mode, switch to light mode' : 'Light mode, switch to dark mode'",
+    '[attr.aria-label]': 'isDark() ? text().darkAria : text().lightAria',
     '(click)': 'toggle($event)',
   },
 })
 export class ThemeToggleComponent {
   private readonly themeService = inject(ThemeService);
+  private readonly language = inject(LanguageService);
 
   protected readonly isDark = computed(() => this.themeService.theme() === 'dark');
+  protected readonly text = computed(() => this.language.portfolio().ui.themeToggle);
 
   protected toggle(event: MouseEvent): void {
     this.themeService.toggleTheme();

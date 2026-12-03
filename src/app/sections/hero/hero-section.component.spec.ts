@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { HERO_FACTS, PORTFOLIO_PROFILE } from '../../data/portfolio-content';
+import { EN_PORTFOLIO } from '../../data/en/portfolio';
+import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { HeroSectionComponent } from './hero-section.component';
 
 describe('HeroSectionComponent', () => {
@@ -15,7 +16,7 @@ describe('HeroSectionComponent', () => {
     const actions = render().querySelector('.hero-actions')!;
     const cv = actions.querySelector('a.pill-btn-accent');
 
-    expect(cv?.getAttribute('href')).toBe(PORTFOLIO_PROFILE.cvPdfPath);
+    expect(cv?.getAttribute('href')).toBe(EN_PORTFOLIO.profile.cvPdfPath);
     expect(cv?.hasAttribute('download')).toBeTrue();
     expect(actions.querySelector(`a[href="${PORTFOLIO_PROFILE.githubUrl}"]`)?.textContent).toContain('GitHub');
   });
@@ -32,9 +33,9 @@ describe('HeroSectionComponent', () => {
   it('should state availability and list the proof figures as a description list', () => {
     const hero = render();
 
-    expect(hero.querySelector('.hero-availability')?.textContent).toContain(PORTFOLIO_PROFILE.availability);
+    expect(hero.querySelector('.hero-availability')?.textContent).toContain(EN_PORTFOLIO.profile.availability);
     expect(Array.from(hero.querySelectorAll('.hero-facts dt')).map((dt) => dt.textContent)).toEqual(
-      HERO_FACTS.map((fact) => fact.label)
+      EN_PORTFOLIO.heroFacts.map((fact) => fact.label)
     );
   });
 });

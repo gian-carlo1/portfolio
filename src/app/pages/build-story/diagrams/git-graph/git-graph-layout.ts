@@ -1,4 +1,4 @@
-import { HistoryEvent } from '../../../../data/build-story-content';
+import { GitGraphText, HistoryEvent } from '../../../../data/build-story-content';
 
 export type GraphLane = 'main' | 'develop' | 'feat' | 'fix';
 
@@ -33,18 +33,20 @@ const WIDTH = 1100;
 const LEFT = 92;
 const RIGHT = 96;
 const LANE_Y: Record<GraphLane, number> = { main: 64, develop: 120, feat: 172, fix: 214 };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const round = (n: number): number => Math.round(n * 10) / 10;
 
-/** `2026-11-30` → `Nov 30`, without locale APIs so server and browser agree. */
-export function formatDay(iso: string): string {
+/** Day label for an ISO date, without locale APIs so server and browser agree. */
+export function formatDay(iso: string, text: Pick<GitGraphText, 'day'>): string {
   const [, month, day] = iso.split('-').map(Number);
-  return `${MONTHS[month - 1]} ${day}`;
+  return text.day(month, day);
 }
 
 /** Lays the history out left to right: one column per event, branches dip to their lane and merge back. */
-export function layoutGitGraph(events: readonly HistoryEvent[]): GitGraphLayout {
+export function layoutGitGraph(
+  events: readonly HistoryEvent[],
+  text: Pick<GitGraphText, 'day' | 'phase1' | 'phase2'>
+): GitGraphLayout {
   const step = (WIDTH - LEFT - RIGHT) / Math.max(1, events.length - 1);
   const x = (i: number): number => round(LEFT + i * step);
   const s = (k: number): number => round(step * k);
@@ -59,7 +61,11 @@ export function layoutGitGraph(events: readonly HistoryEvent[]): GitGraphLayout 
   events.forEach((event, i) => {
     const bx = x(i);
     if (event.kind !== 'release' && event.date !== lastDay) {
-      days.push({ x: i === 0 ? LEFT - 30 : round(bx - step / 2), label: formatDay(event.date), separator: i > 0 });
+      days.push({
+        x: i === 0 ? LEFT - 30 : round(bx - step / 2),
+        label: formatDay(event.date, text),
+        separator: i > 0,
+      });
       lastDay = event.date;
     }
 
@@ -101,10 +107,10 @@ export function layoutGitGraph(events: readonly HistoryEvent[]): GitGraphLayout 
     developRail = `M${round(d0 - s(0.6))},${my} C${round(d0 - s(0.2))},${my} ${round(d0 - s(0.4))},${dy} ${d0},${dy} L${x(events.length - 1)},${dy}`;
     const firstRelease = events.findIndex((e, i) => i > devStart && e.kind === 'release');
     const phaseX = firstRelease >= 0 ? round(x(firstRelease + 1) - step * 0.4) : d0;
-    phases.push({ x: phaseX, y: dy - 12, text: 'phase 2 · feat/fix → develop → release PRs' });
+    phases.push({ x: phaseX, y: dy - 12, text: text.phase2 });
   }
   if (devStart !== 0) {
-    phases.unshift({ x: x(0), y: LANE_Y.main - 18, text: 'phase 1 · PRs straight to main' });
+    phases.unshift({ x: x(0), y: LANE_Y.main - 18, text: text.phase1 });
   }
 
   const lastLane = [...events].reverse().find((e) => e.kind !== 'release')?.lane ?? 'main';

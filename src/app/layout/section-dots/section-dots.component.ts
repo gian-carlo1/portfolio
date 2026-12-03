@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
 import { ActiveSectionService } from '../../core/services/active-section.service';
-import { SECTION_DOTS } from '../../data/portfolio-content';
+import { LanguageService } from '../../core/i18n/language.service';
+import { NavLink } from '../../data/portfolio-content';
 
 /** Decorative section indicator, hidden from assistive tech; the primary nav has the same links. */
 @Component({
   selector: 'div[appSectionDots]',
   template: `
-    @for (dot of dots; track dot.id) {
+    @for (dot of dots(); track dot.id) {
       <a
         [href]="dot.href"
         class="section-dot"
@@ -28,7 +29,13 @@ import { SECTION_DOTS } from '../../data/portfolio-content';
 export class SectionDotsComponent {
   private readonly activeSectionService = inject(ActiveSectionService);
 
-  protected readonly dots = SECTION_DOTS;
+  private readonly language = inject(LanguageService);
+
+  /** The hero plus every primary nav section. */
+  protected readonly dots = computed<readonly NavLink[]>(() => {
+    const { navLinks, ui } = this.language.portfolio();
+    return [{ id: 'home', label: ui.header.home, href: '#home' }, ...navLinks];
+  });
   protected readonly activeSection = this.activeSectionService.activeSection;
 
   protected onDotClick(sectionId: string, event: MouseEvent): void {

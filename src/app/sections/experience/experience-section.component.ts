@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TIMELINE_ENTRIES } from '../../data/portfolio-content';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { LanguageService } from '../../core/i18n/language.service';
 import { SectionHeadingComponent } from '../../shared/section-heading/section-heading.component';
 import { TimelineEntryComponent } from './timeline-entry.component';
 
@@ -10,16 +10,16 @@ import { TimelineEntryComponent } from './timeline-entry.component';
   template: `
     <div class="portfolio-container">
       <div appSectionHeading [index]="2">
-        <h2 id="experience-heading">Experience &amp; education</h2>
+        <h2 id="experience-heading">{{ text().heading }}</h2>
       </div>
 
       <div class="timeline">
-        @for (entry of work; track entry.id) {
+        @for (entry of work(); track entry.id) {
           <article appTimelineEntry [entry]="entry" style="--i: 1"></article>
         }
 
-        <h3 class="timeline-group-title reveal">Education</h3>
-        @for (entry of education; track entry.id) {
+        <h3 class="timeline-group-title reveal">{{ text().education }}</h3>
+        @for (entry of education(); track entry.id) {
           <article appTimelineEntry [entry]="entry" style="--i: 1"></article>
         }
       </div>
@@ -33,6 +33,9 @@ import { TimelineEntryComponent } from './timeline-entry.component';
   },
 })
 export class ExperienceSectionComponent {
-  protected readonly work = TIMELINE_ENTRIES.filter((entry) => entry.kind === 'work');
-  protected readonly education = TIMELINE_ENTRIES.filter((entry) => entry.kind === 'education');
+  private readonly content = inject(LanguageService).portfolio;
+
+  protected readonly text = computed(() => this.content().ui.experience);
+  protected readonly work = computed(() => this.content().timeline.filter((entry) => entry.kind === 'work'));
+  protected readonly education = computed(() => this.content().timeline.filter((entry) => entry.kind === 'education'));
 }

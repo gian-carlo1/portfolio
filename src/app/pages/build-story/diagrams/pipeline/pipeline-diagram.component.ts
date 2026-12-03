@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { PIPELINE_HUMAN_BEFORE, PIPELINE_STEPS } from '../../../../data/build-story-content';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { PIPELINE_HUMAN_BEFORE } from '../../../../data/build-story-content';
 import { DIAGRAM_ICON_PATHS } from '../diagram-icons';
 
 /** Every change's path from issue to production, with the human sign-off on the track. */
@@ -7,11 +8,11 @@ import { DIAGRAM_ICON_PATHS } from '../diagram-icons';
   selector: 'div[appPipelineDiagram]',
   template: `
     <ol class="pipe">
-      @for (step of steps; track step.title; let i = $index) {
+      @for (step of story().pipelineSteps; track step.title; let i = $index) {
         @if (i === humanBefore) {
           <li class="human">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons.person" /></svg>
-            you confirm
+            {{ story().pipelineHuman }}
           </li>
         }
         <li class="step" [class.deploy]="step.deploy">
@@ -43,9 +44,9 @@ import { DIAGRAM_ICON_PATHS } from '../diagram-icons';
     <span class="packet" aria-hidden="true"></span>
     <span class="packet" aria-hidden="true"></span>
     <div class="zones" aria-hidden="true">
-      <span>Agentic</span>
-      <span>Verification</span>
-      <span>Cloudflare Workers</span>
+      @for (zone of story().pipelineZones; track zone) {
+        <span>{{ zone }}</span>
+      }
     </div>
   `,
   styleUrl: './pipeline-diagram.component.scss',
@@ -53,7 +54,7 @@ import { DIAGRAM_ICON_PATHS } from '../diagram-icons';
   host: { class: 'surface-card pipeline' },
 })
 export class PipelineDiagramComponent {
-  protected readonly steps = PIPELINE_STEPS;
+  protected readonly story = inject(LanguageService).story;
   protected readonly humanBefore = PIPELINE_HUMAN_BEFORE;
   protected readonly icons = DIAGRAM_ICON_PATHS;
 }
