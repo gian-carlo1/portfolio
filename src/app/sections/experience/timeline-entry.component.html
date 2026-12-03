@@ -24,9 +24,15 @@
 }
 
 @if (hasChildren()) {
-  <div class="timeline-children">
-    @for (child of item.children; track child.id) {
-      <article appTimelineChild [entry]="child" [style.--i]="($index % 2) + 1"></article>
-    }
-  </div>
+  <details class="timeline-details">
+    <summary class="timeline-toggle">
+      <span class="toggle-closed">Show the {{ item.children?.length }} engagements</span>
+      <span class="toggle-open">Hide the engagements</span>
+    </summary>
+    <div class="timeline-children">
+      @for (child of item.children; track child.id) {
+        <article appTimelineChild [entry]="child" [style.--i]="($index % 2) + 1"></article>
+      }
+    </div>
+  </details>
 }

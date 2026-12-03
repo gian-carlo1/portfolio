@@ -1,4 +1,4 @@
-import { NavLink } from './portfolio-content';
+import { NavLink, PORTFOLIO_PROFILE } from './portfolio-content';
 
 export type HistoryEventKind = 'start' | 'commit' | 'feat' | 'fix' | 'release';
 
@@ -73,11 +73,43 @@ export const BUILD_STORY_META = {
     'Case study of this portfolio: Angular 22 prerendered on Cloudflare Workers, built by AI agents under strict house rules, four automated gates and a human sign-off.',
 } as const;
 
-export const BUILD_STORY_CHAPTERS: readonly (NavLink & { readonly summary: string })[] = [
-  { id: 'setup', label: 'Setup', href: `${BUILD_STORY_PATH}#setup`, summary: 'Angular SSR on Cloudflare' },
-  { id: 'workflow', label: 'Workflow', href: `${BUILD_STORY_PATH}#workflow`, summary: 'Branches and human sign-off' },
-  { id: 'cicd', label: 'CI / CD', href: `${BUILD_STORY_PATH}#cicd`, summary: 'Gates, workflows, two Workers' },
-  { id: 'agents', label: 'Agents', href: `${BUILD_STORY_PATH}#agents`, summary: 'Rules, skills, the loop' },
+/** Link into the public repo on `main`; directories need `tree`, files `blob`. */
+function sourceLink(path: string, dir = false): { readonly path: string; readonly url: string } {
+  return { path, url: `${PORTFOLIO_PROFILE.repoUrl}/${dir ? 'tree' : 'blob'}/main/${path}` };
+}
+
+export const BUILD_STORY_CHAPTERS: readonly (NavLink & {
+  readonly summary: string;
+  readonly source: { readonly path: string; readonly url: string };
+})[] = [
+  {
+    id: 'setup',
+    label: 'Setup',
+    href: `${BUILD_STORY_PATH}#setup`,
+    summary: 'Angular SSR on Cloudflare',
+    source: sourceLink('wrangler.jsonc'),
+  },
+  {
+    id: 'workflow',
+    label: 'Workflow',
+    href: `${BUILD_STORY_PATH}#workflow`,
+    summary: 'Branches and human sign-off',
+    source: sourceLink('AGENTS.md'),
+  },
+  {
+    id: 'cicd',
+    label: 'CI / CD',
+    href: `${BUILD_STORY_PATH}#cicd`,
+    summary: 'Gates, workflows, two Workers',
+    source: sourceLink('.github/workflows', true),
+  },
+  {
+    id: 'agents',
+    label: 'Agents',
+    href: `${BUILD_STORY_PATH}#agents`,
+    summary: 'Rules, skills, the loop',
+    source: sourceLink('.agents', true),
+  },
 ];
 
 export const PIPELINE_STEPS: readonly PipelineStep[] = [

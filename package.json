@@ -15,7 +15,8 @@
     "deploy:cf:develop": "wrangler deploy --env develop",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "story:history": "node scripts/build-story-history.mjs"
+    "story:history": "node scripts/build-story-history.mjs",
+    "assets:render": "node scripts/render-assets.mjs"
   },
   "dependencies": {
     "@angular/common": "^22.3.0",

@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BUILD_STORY_PATH, PIPELINE_STEPS } from '../../data/build-story-content';
 import { BUILD_HISTORY } from '../../data/build-story-history';
+import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { TagListComponent } from '../../shared/tag-list/tag-list.component';
 
 /** Featured "this portfolio" card: teaser and entry point for the case-study page. */
 @Component({
   selector: 'article[appBuildStoryCard]',
-  imports: [RouterLink, TagListComponent],
+  imports: [RouterLink, TagListComponent, IconComponent],
   template: `
     <div class="story-text">
       <p class="live"><span class="live-dot" aria-hidden="true"></span>Live · you are here</p>
@@ -17,7 +19,13 @@ import { TagListComponent } from '../../shared/tag-list/tag-list.component';
         automated gates and a human sign-off.
       </p>
       <div appTagList [tags]="tags"></div>
-      <a class="pill-btn pill-btn-accent story-cta" [routerLink]="path">See how it was built →</a>
+      <div class="story-actions">
+        <a class="pill-btn pill-btn-accent story-cta" [routerLink]="path">See how it was built →</a>
+        <a class="pill-btn story-cta" [href]="repoUrl" target="_blank" rel="noopener">
+          <svg appIcon="github" class="btn-icon" width="18" height="18"></svg>
+          <span>Source</span>
+        </a>
+      </div>
     </div>
 
     <div class="story-visual" aria-hidden="true">
@@ -45,6 +53,7 @@ import { TagListComponent } from '../../shared/tag-list/tag-list.component';
 })
 export class BuildStoryCardComponent {
   protected readonly path = BUILD_STORY_PATH;
+  protected readonly repoUrl = PORTFOLIO_PROFILE.repoUrl;
   protected readonly steps = PIPELINE_STEPS;
   protected readonly tags = ['Angular 22 SSR', 'Cloudflare Workers', 'Claude Code', 'Playwright'];
   protected readonly stats = [

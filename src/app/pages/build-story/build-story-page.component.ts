@@ -3,16 +3,20 @@ import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject
 import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { PortfolioReturnLinkDirective } from '../../core/navigation/portfolio-return';
+import { setPageMeta } from '../../core/seo/page-meta';
 import { observeReveals } from '../../core/scroll/reveal-on-scroll';
 import { ActiveSectionService } from '../../core/services/active-section.service';
 import {
   AGENT_SKILL_GROUPS,
   BUILD_STORY_CHAPTERS,
   BUILD_STORY_META,
+  BUILD_STORY_PATH,
   SETUP_FACTS,
   WORKFLOW_CARDS,
 } from '../../data/build-story-content';
 import { BUILD_HISTORY } from '../../data/build-story-history';
+import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { AgentLoopComponent } from './diagrams/agent-loop/agent-loop.component';
 import { GitGraphComponent } from './diagrams/git-graph/git-graph.component';
 import { PipelineDiagramComponent } from './diagrams/pipeline/pipeline-diagram.component';
@@ -28,6 +32,7 @@ import { StackDiagramComponent } from './diagrams/stack/stack-diagram.component'
     GitGraphComponent,
     PipelineDiagramComponent,
     AgentLoopComponent,
+    IconComponent,
   ],
   templateUrl: './build-story-page.component.html',
   styleUrl: './build-story-page.component.scss',
@@ -41,6 +46,7 @@ export class BuildStoryPageComponent {
   private readonly activeSection = inject(ActiveSectionService);
 
   protected readonly history = BUILD_HISTORY;
+  protected readonly repoUrl = PORTFOLIO_PROFILE.repoUrl;
   protected readonly chapters = BUILD_STORY_CHAPTERS;
   protected readonly facts = SETUP_FACTS;
   protected readonly workflows = WORKFLOW_CARDS;
@@ -54,7 +60,7 @@ export class BuildStoryPageComponent {
   ];
 
   constructor() {
-    inject(Meta).updateTag({ name: 'description', content: BUILD_STORY_META.description });
+    setPageMeta(inject(Meta), { ...BUILD_STORY_META, path: BUILD_STORY_PATH });
     this.activeSection.set(BUILD_STORY_CHAPTERS[0].id);
 
     afterNextRender(() => {

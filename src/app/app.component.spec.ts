@@ -42,6 +42,13 @@ describe('AppComponent', () => {
     expect(navLabels).toEqual(['Home', '← Back', 'Setup', 'Workflow', 'CI / CD', 'Agents']);
   });
 
+  it('should render the printable CV at /cv', async () => {
+    const compiled = await renderAt('/cv');
+
+    expect(compiled.querySelector('main.cv-page h1')?.textContent).toContain('Gian Carlo Guidotti');
+    expect(compiled.querySelectorAll('main').length).toBe(1);
+  });
+
   it('should send unknown paths back to the portfolio', async () => {
     await renderAt('/nope');
     expect(TestBed.inject(Router).url).toBe('/');
