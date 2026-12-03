@@ -94,6 +94,11 @@
     padding-inline: 0.75rem;
   }
 
+  /* Leaves room for the case study's Back pill beside the bar. */
+  :host {
+    gap: 0.5rem;
+  }
+
   .glass-nav {
     flex: 1;
     display: grid;

@@ -387,7 +387,7 @@ test.describe('Case study: how this site was built', () => {
     await expect(page.locator('#agents h2')).toBeInViewport();
     await expect(nav.getByRole('link', { name: 'Agents' })).toHaveClass(/is-active/);
 
-    await nav.getByRole('link', { name: '← Back' }).click();
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
     await expect(page).toHaveURL(/\/#work$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Latest projects' })).toBeInViewport();
     await expect(page.locator('html')).toHaveClass(/section-scroll/);
@@ -406,7 +406,7 @@ test.describe('Case study: how this site was built', () => {
     await nav.getByRole('link', { name: 'Agents' }).click();
     await expect(page).toHaveURL(/#agents$/);
 
-    await nav.getByRole('link', { name: '← Back' }).click();
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect.poll(() => scrollY(page)).toBe(left);
     await expect(nav.getByRole('link', { name: 'Experience' })).toHaveClass(/is-active/);
@@ -429,6 +429,15 @@ test.describe('Case study: how this site was built', () => {
     await backToTop.click();
     await expect.poll(() => scrollY(page)).toBe(0);
     await expect(backToTop).toBeHidden();
+  });
+
+  test('the closing links fade in on a tall screen, where they never clear the reveal line', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1600 });
+    await page.goto('/how-its-built');
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator('p.back')).toHaveClass(/is-inview/);
+    await expect(page.getByRole('link', { name: '← Back to the portfolio' })).toHaveCSS('opacity', '1');
   });
 
   test('the case study is prerendered with its own description', async ({ request }) => {

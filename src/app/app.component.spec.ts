@@ -39,7 +39,10 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('#about')).toBeNull();
 
     const navLabels = Array.from(compiled.querySelectorAll('.nav-link')).map((link) => link.textContent?.trim());
-    expect(navLabels).toEqual(['Home', '← Back', 'Setup', 'Workflow', 'CI / CD', 'Agents']);
+    expect(navLabels).toEqual(['Home', 'Setup', 'Workflow', 'CI / CD', 'Agents']);
+    // Back sits outside the bar, away from Home.
+    expect(compiled.querySelector('nav .story-back')).toBeNull();
+    expect(compiled.querySelector('.story-back')?.textContent).toContain('Back');
   });
 
   it('should render the printable CV at /cv', async () => {
