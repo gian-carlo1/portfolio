@@ -130,9 +130,9 @@ test.describe('Gian Carlo Guidotti Portfolio', () => {
     const button = page.locator('.hero-actions .pill-btn-accent');
     const scale = () => button.evaluate((el) => getComputedStyle(el).scale);
 
-    expect(await page.locator('html').evaluate((el) => getComputedStyle(el).webkitTapHighlightColor)).toBe(
-      'rgba(0, 0, 0, 0)'
-    );
+    expect(
+      await page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'))
+    ).toBe('rgba(0, 0, 0, 0)');
     expect(await scale()).toBe('none');
     await button.hover();
     await page.mouse.down();
