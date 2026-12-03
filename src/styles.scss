@@ -53,7 +53,7 @@
   --radius-pill: 9999px;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --header-clearance: 6rem;
-  /* Space below the timeline; also the rail tip's gap above the viewport bottom. */
+  /* Space below the timeline. */
   --experience-end-space: max(8rem, 15vh);
   --reveal-step: 110ms;
   --footer-height: 4.5rem;
@@ -568,13 +568,9 @@ button {
 }
 
 /* Daily drivers: accent outline, tinted fill and bold text, so it never relies on colour alone. */
-.skill-pill.is-core,
-.legend-swatch {
+.skill-pill.is-core {
   border: 2px solid var(--color-accent);
   background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
-}
-
-.skill-pill.is-core {
   padding-block: 0.25rem;
   font-weight: 700;
   color: var(--color-text-strong);
@@ -590,11 +586,13 @@ button {
   }
 }
 
+/* Same accent dot as the daily-driver pills, centred on the text line. */
 .legend-swatch {
-  display: inline-block;
-  width: 1.6rem;
-  height: 0.9rem;
-  border-radius: 0.4rem;
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background-color: var(--color-accent);
 }
 
 .timeline {
@@ -776,10 +774,11 @@ button {
   display: grid;
   gap: 1.5rem;
 
+  /* Centred on the child markers' axis (the container's start edge). */
   &::before {
     content: '';
     position: absolute;
-    inset-inline-start: 0;
+    inset-inline-start: -1px;
     inset-block-start: 0.25rem;
     inset-block-end: 0.25rem;
     width: 2px;
@@ -1397,7 +1396,7 @@ button {
   transform: none;
 }
 
-/* Timeline: entries slide in from the rail, markers pop, rail draws */
+/* Timeline: entries slide in from the rail and markers pop; the rails stay static */
 .reveal-ready .section-block .timeline-item.reveal,
 .reveal-ready .section-block .timeline-child.reveal {
   transform: translate3d(-1.5rem, 0, 0);
@@ -1418,16 +1417,6 @@ button {
   transform: none;
 }
 
-.reveal-ready .timeline::before {
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 1.6s var(--ease-out-soft) 0.2s;
-}
-
-.reveal-ready .timeline.is-inview::before {
-  transform: none;
-}
-
 .hero-section .scroll-down {
   transition: var(--press-transition);
   animation:
@@ -1435,36 +1424,15 @@ button {
     bounce-arrow 1.6s ease-in-out infinite;
 }
 
-/* Scroll-linked polish: rail grows with scroll, pages recede as they leave */
+/* Scroll-linked polish: pages recede as they leave */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* Each rail's tip stays --experience-end-space above the viewport bottom, so unfolding the
-       engagements never moves it, the nested rail draws in step, and both complete at rest. */
-    .reveal-ready .timeline::before,
-    .reveal-ready .timeline.is-inview::before,
-    .reveal-ready .timeline-children::before {
-      transform-origin: top;
-      transition: none;
-      animation: rail-grow linear both;
-      animation-timeline: view();
-      animation-range: cover var(--experience-end-space) cover calc(100% - 100vh + var(--experience-end-space));
-    }
-
     .hero-inner,
     .section-block > .portfolio-container {
       animation: section-recede linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 90%;
     }
-  }
-}
-
-@keyframes rail-grow {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
   }
 }
 
@@ -1550,8 +1518,7 @@ button {
   .reveal-ready .section-heading::after,
   .reveal-ready .skill-pill,
   .reveal-ready .timeline-marker,
-  .reveal-ready .timeline-child-marker,
-  .reveal-ready .timeline::before {
+  .reveal-ready .timeline-child-marker {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;

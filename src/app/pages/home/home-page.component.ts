@@ -60,7 +60,7 @@ export class HomePageComponent {
       this.portfolioReturn.restore();
       const cleanups = [
         this.activeSection.observe(this.document),
-        observeReveals(this.document, '.section-block .reveal, .timeline'),
+        observeReveals(this.document, '.section-block .reveal'),
         enableSectionScrolling(this.document),
       ];
       this.destroyRef.onDestroy(() => cleanups.forEach((cleanup) => cleanup()));
