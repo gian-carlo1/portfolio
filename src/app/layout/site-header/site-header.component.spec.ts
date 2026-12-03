@@ -32,7 +32,7 @@ describe('SiteHeaderComponent', () => {
     fixture.detectChanges();
 
     const current = (fixture.nativeElement as HTMLElement).querySelector('[aria-current="location"]');
-    expect(current?.textContent?.trim()).toBe('Projects');
+    expect(current?.querySelector('.nav-label')?.textContent?.trim()).toBe('Projects');
     expect(current?.classList).toContain('is-active');
   });
 
@@ -61,18 +61,26 @@ describe('SiteHeaderComponent', () => {
     expect(current.textContent?.trim()).toBe('');
   });
 
-  it('should keep the theme toggle inside the navigation list', () => {
-    const fixture = render();
-    expect((fixture.nativeElement as HTMLElement).querySelector('#primary-nav-links .theme-toggle')).not.toBeNull();
+  it('should keep the language and theme switches inside the collapsible menu', () => {
+    const menu = (render().nativeElement as HTMLElement).querySelector('#primary-nav-menu')!;
+    expect(menu.querySelector('.lang-toggle')).not.toBeNull();
+    expect(menu.querySelector('.theme-toggle')).not.toBeNull();
+  });
+
+  it('should number the section links, keeping the numbers out of their names', () => {
+    const link = (render().nativeElement as HTMLElement).querySelector('a[href="#experience"]')!;
+    expect(link.querySelector('.nav-index')?.textContent).toBe('02');
+    expect(link.querySelector('.nav-index')?.getAttribute('aria-hidden')).toBe('true');
+    expect(link.querySelector('.nav-label')?.textContent?.trim()).toBe('Experience');
   });
 
   it('should open and close the small-screen menu', () => {
     const fixture = render();
     const compiled = fixture.nativeElement as HTMLElement;
     const toggle = compiled.querySelector<HTMLButtonElement>('.nav-menu-toggle')!;
-    const nav = compiled.querySelector('.glass-nav')!;
+    const nav = compiled.querySelector('.site-nav')!;
 
-    expect(toggle.getAttribute('aria-controls')).toBe('primary-nav-links');
+    expect(toggle.getAttribute('aria-controls')).toBe('primary-nav-menu');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
     toggle.click();
