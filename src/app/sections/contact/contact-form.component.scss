@@ -115,7 +115,8 @@ h3 {
     color: var(--color-accent-secondary);
   }
 
-  &[data-status='failed'] {
+  &[data-status='failed'],
+  &[data-status='rate_limited'] {
     color: var(--color-error);
   }
 }

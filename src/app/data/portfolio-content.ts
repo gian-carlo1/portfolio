@@ -171,6 +171,7 @@ export interface ContactFormText {
   readonly sending: string;
   readonly sent: string;
   readonly failed: string;
+  readonly rateLimited: string;
   readonly nameRequired: string;
   readonly emailRequired: string;
   readonly emailInvalid: string;

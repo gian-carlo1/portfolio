@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CONTACT_ENDPOINT, ContactFormComponent } from './contact-form.component';
+import { CONTACT_ENDPOINT } from '../../core/contact/contact-message';
+import { ContactFormComponent } from './contact-form.component';
 
 describe('ContactFormComponent', () => {
   let fixture: ComponentFixture<ContactFormComponent>;
@@ -58,5 +59,18 @@ describe('ContactFormComponent', () => {
     await settle();
 
     expect(form.querySelector('.contact-form-status')?.getAttribute('data-status')).toBe('failed');
+  });
+
+  it('should say so when the endpoint rate-limits the sender', async () => {
+    spyOn(window, 'fetch').and.resolveTo(new Response('{}', { status: 429 }));
+    const form = render();
+
+    type(form.querySelector('#contact-name')!, 'Maria Rossi');
+    type(form.querySelector('#contact-email')!, 'maria@example.com');
+    type(form.querySelector('#contact-message')!, 'We are hiring a senior Angular developer.');
+    form.dispatchEvent(new Event('submit'));
+    await settle();
+
+    expect(form.querySelector('.contact-form-status')?.textContent).toContain('Too many messages');
   });
 });

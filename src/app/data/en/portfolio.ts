@@ -322,6 +322,7 @@ export const EN_PORTFOLIO: PortfolioText = {
         sending: 'Sending…',
         sent: 'Thanks, your message is on its way. I will reply within a couple of days.',
         failed: 'The message could not be sent. Please try again, or write to me by email.',
+        rateLimited: 'Too many messages in a short time. Please wait a minute and try again.',
         nameRequired: 'Please enter your name.',
         emailRequired: 'Please enter your email address.',
         emailInvalid: 'This email address does not look right.',
