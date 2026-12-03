@@ -133,8 +133,7 @@ export const EN_PORTFOLIO: PortfolioText = {
     storyBadge: 'Built with AI agents',
     storyBadgeCta: 'See how',
     headlineRole: 'Senior Frontend Developer & Angular architect.',
-    headlinePitch:
-      'I design and ship frontend platforms, from the first commit to production.',
+    headlinePitch: 'I design and ship frontend platforms, from the first commit to production.',
     availability: 'Open to Senior and Lead Frontend roles',
     availabilityDetail: 'Rome or remote',
     studyingAt: 'Università Telematica Pegaso — Computer Science',
