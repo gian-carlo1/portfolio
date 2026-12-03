@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { BuildHistory } from '../../../../data/build-story-content';
 import { layoutGitGraph } from './git-graph-layout';
 
@@ -7,7 +8,7 @@ import { layoutGitGraph } from './git-graph-layout';
   selector: 'figure[appGitGraph]',
   template: `
     <figcaption class="graph-head">
-      <span class="graph-title">{{ branchCount() }} branches in {{ history().stats.days }} days</span>
+      <span class="graph-title">{{ text().title(branchCount(), history().stats.days) }}</span>
       <span class="legend" aria-hidden="true">
         <span class="lane-feat">feat</span>
         <span class="lane-fix">fix</span>
@@ -16,7 +17,7 @@ import { layoutGitGraph } from './git-graph-layout';
       </span>
     </figcaption>
 
-    <div class="graph-scroll" tabindex="0" role="region" aria-label="Git history graph, scrollable">
+    <div class="graph-scroll" tabindex="0" role="region" [attr.aria-label]="text().regionLabel">
       <svg [attr.viewBox]="'0 0 ' + layout().width + ' ' + layout().height" role="img" aria-labelledby="git-graph-desc">
         <desc id="git-graph-desc">{{ description() }}</desc>
 
@@ -93,17 +94,14 @@ import { layoutGitGraph } from './git-graph-layout';
   host: { class: 'surface-card git-graph' },
 })
 export class GitGraphComponent {
+  private readonly language = inject(LanguageService);
+
   readonly history = input.required<BuildHistory>();
 
-  protected readonly layout = computed(() => layoutGitGraph(this.history().events));
+  protected readonly text = computed(() => this.language.story().graph);
+  protected readonly layout = computed(() => layoutGitGraph(this.history().events, this.text()));
   protected readonly branchCount = computed(() => this.history().stats.featBranches + this.history().stats.fixBranches);
-  protected readonly description = computed(() => {
-    const { stats } = this.history();
-    return (
-      `${stats.featBranches} feature and ${stats.fixBranches} fix branches merged over ${stats.days} days. ` +
-      `Early work merged straight into main; later work merged into develop and reached main through ${stats.releases} release pull requests.`
-    );
-  });
+  protected readonly description = computed(() => this.text().description(this.history().stats));
 
   protected labelTransform(x: number): string {
     return `translate(${x},${this.layout().labelY}) rotate(40)`;

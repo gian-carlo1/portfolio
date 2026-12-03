@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SKILL_GROUPS, SPOKEN_LANGUAGES } from '../../data/portfolio-content';
+import { EN_PORTFOLIO } from '../../data/en/portfolio';
 import { AboutSectionComponent } from './about-section.component';
 
 describe('AboutSectionComponent', () => {
@@ -13,7 +13,7 @@ describe('AboutSectionComponent', () => {
     const headings = Array.from(render().querySelectorAll('.skill-group h4')).map((h) =>
       h.textContent?.replace('Main focus', '').trim()
     );
-    expect(headings).toEqual(SKILL_GROUPS.map((group) => group.label));
+    expect(headings).toEqual(EN_PORTFOLIO.skillGroups.map((group) => group.label));
   });
 
   it('should lead with the featured Frontend group', () => {
@@ -26,7 +26,7 @@ describe('AboutSectionComponent', () => {
 
   it('should mark core skills with text as well as styling', () => {
     const core = render().querySelectorAll('.skill-pill.is-core');
-    const expected = SKILL_GROUPS.flatMap((group) => group.skills).filter((skill) => skill.core).length;
+    const expected = EN_PORTFOLIO.skillGroups.flatMap((group) => group.skills).filter((skill) => skill.core).length;
 
     expect(core.length).toBe(expected);
     core.forEach((pill) => expect(pill.querySelector('.visually-hidden')?.textContent).toContain('core skill'));
@@ -35,7 +35,7 @@ describe('AboutSectionComponent', () => {
   it('should list spoken languages and replace the repeated education card with how I work', () => {
     const about = render();
 
-    SPOKEN_LANGUAGES.forEach((language) => expect(about.textContent).toContain(language.name));
+    EN_PORTFOLIO.spokenLanguages.forEach((language) => expect(about.textContent).toContain(language.name));
     expect(about.querySelector('#how-i-work-heading')?.textContent).toBe('How I work');
     expect(about.textContent).not.toContain('Education & Focus');
   });

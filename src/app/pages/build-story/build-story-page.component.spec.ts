@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Meta } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { BUILD_STORY_META } from '../../data/build-story-content';
+import { EN_BUILD_STORY } from '../../data/en/build-story';
 import { BUILD_HISTORY } from '../../data/build-story-history';
 import { BuildStoryPageComponent } from './build-story-page.component';
 
@@ -48,6 +48,6 @@ describe('BuildStoryPageComponent', () => {
 
   it('should set its own meta description', () => {
     render();
-    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe(BUILD_STORY_META.description);
+    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe(EN_BUILD_STORY.meta.description);
   });
 });

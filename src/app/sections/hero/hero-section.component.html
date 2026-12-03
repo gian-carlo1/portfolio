@@ -1,12 +1,15 @@
+@let text = content().profile;
+@let ui = content().ui.hero;
+
 <div class="hero-inner portfolio-container">
   <div class="badge-wrapper reveal" style="--i: 0">
-    <a class="conic-badge" [routerLink]="storyPath">
+    <a class="conic-badge" [routerLink]="storyPath()">
       <span class="conic-spin" aria-hidden="true"></span>
       <span class="conic-content">
         <span class="badge-spark" aria-hidden="true">✦</span>
-        <span>{{ profile.storyBadge }}</span>
+        <span>{{ text.storyBadge }}</span>
         <span class="badge-cta">
-          {{ profile.storyBadgeCta }}
+          {{ text.storyBadgeCta }}
           <span class="badge-arrow" aria-hidden="true">→</span>
         </span>
       </span>
@@ -18,20 +21,20 @@
   <p class="hero-availability reveal" style="--i: 2">
     <span class="availability-dot" aria-hidden="true"></span>
     <span
-      >{{ profile.availability }} <span class="availability-detail">· {{ profile.availabilityDetail }}</span></span
+      >{{ text.availability }} <span class="availability-detail">· {{ text.availabilityDetail }}</span></span
     >
   </p>
 
   <p class="hero-subtitle reveal" style="--i: 3">
-    <strong>{{ profile.headlineRole }}</strong>
-    {{ profile.headlinePitch }}
+    <strong>{{ text.headlineRole }}</strong>
+    {{ text.headlinePitch }}
   </p>
 
   <div class="hero-actions reveal" style="--i: 4">
-    <a class="pill-btn pill-btn-accent" [href]="profile.cvPdfPath" download>
+    <a class="pill-btn pill-btn-accent" [href]="text.cvPdfPath" download>
       <svg appIcon="download" class="btn-icon" width="18" height="18"></svg>
-      <span>Download CV</span>
-      <span class="visually-hidden">(PDF)</span>
+      <span>{{ ui.downloadCv }}</span>
+      <span class="visually-hidden">{{ ui.pdf }}</span>
     </a>
 
     @if (profile.linkedinUrl) {
@@ -49,20 +52,20 @@
     <button
       type="button"
       class="pill-btn pointer-only"
-      aria-label="Copy email address"
+      [attr.aria-label]="content().ui.copyEmail"
       [appCopyToClipboard]="profile.email"
     >
       <svg appIcon="email" class="btn-icon" width="18" height="18"></svg>
-      <span>Email</span>
+      <span>{{ ui.email }}</span>
     </button>
     <a class="pill-btn touch-only" [href]="profile.emailHref">
       <svg appIcon="email" class="btn-icon" width="18" height="18"></svg>
-      <span>Email</span>
+      <span>{{ ui.email }}</span>
     </a>
   </div>
 
   <dl class="hero-facts reveal" style="--i: 5">
-    @for (fact of facts; track fact.label) {
+    @for (fact of content().heroFacts; track fact.label) {
       <div class="hero-fact">
         <dt>{{ fact.label }}</dt>
         <dd>{{ fact.value }}</dd>
@@ -70,7 +73,7 @@
     }
   </dl>
 
-  <a href="#about" class="scroll-down" aria-label="Scroll to About section">
+  <a href="#about" class="scroll-down" [attr.aria-label]="ui.scrollDown">
     <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
       <path
         fill="none"

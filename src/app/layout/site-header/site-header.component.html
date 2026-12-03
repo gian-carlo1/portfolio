@@ -2,7 +2,7 @@
   <p class="dev-env-badge">DEV ENVIRONMENT</p>
 }
 
-<nav aria-label="Primary navigation" class="site-nav" [class.is-open]="menuOpen()">
+<nav [attr.aria-label]="text().navLabel" class="site-nav" [class.is-open]="menuOpen()">
   @if (onStory()) {
     <a appStoryBack (click)="closeMenu()"></a>
   }
@@ -22,9 +22,9 @@
       <ul class="nav-links">
         <li>
           @if (onStory()) {
-            <a routerLink="/" class="nav-link nav-home" (click)="closeMenu()">
+            <a [routerLink]="homePath()" class="nav-link nav-home" (click)="closeMenu()">
               <svg appIcon="home" class="nav-index" width="16" height="16"></svg>
-              <span class="nav-label">Home</span>
+              <span class="nav-label">{{ text().home }}</span>
             </a>
           } @else {
             <a
@@ -35,7 +35,7 @@
               (click)="onNavClick('home', $event)"
             >
               <svg appIcon="home" class="nav-index" width="16" height="16"></svg>
-              <span class="nav-label">Home</span>
+              <span class="nav-label">{{ text().home }}</span>
             </a>
           }
         </li>
@@ -73,6 +73,6 @@
     (click)="toggleMenu($event)"
   >
     <span class="nav-menu-icon" aria-hidden="true"></span>
-    <span class="visually-hidden">Menu</span>
+    <span class="visually-hidden">{{ text().menu }}</span>
   </button>
 </nav>

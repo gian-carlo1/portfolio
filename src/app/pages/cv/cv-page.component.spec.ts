@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Meta } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { CV_META } from '../../data/cv-content';
+import { EN_PORTFOLIO } from '../../data/en/portfolio';
 import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { CvPageComponent } from './cv-page.component';
 
@@ -25,7 +25,7 @@ describe('CvPageComponent', () => {
   it('should offer the PDF and set its own description', () => {
     const cv = render();
 
-    expect(cv.querySelector(`a[href="${PORTFOLIO_PROFILE.cvPdfPath}"]`)?.hasAttribute('download')).toBeTrue();
-    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe(CV_META.description);
+    expect(cv.querySelector(`a[href="${EN_PORTFOLIO.profile.cvPdfPath}"]`)?.hasAttribute('download')).toBeTrue();
+    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe(EN_PORTFOLIO.ui.cv.description);
   });
 });

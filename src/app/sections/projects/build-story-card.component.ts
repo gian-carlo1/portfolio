@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BUILD_STORY_PATH, PIPELINE_STEPS } from '../../data/build-story-content';
+import { LanguageService } from '../../core/i18n/language.service';
+import { BUILD_STORY_PATH } from '../../data/build-story-content';
 import { BUILD_HISTORY } from '../../data/build-story-history';
 import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { IconComponent } from '../../shared/icon/icon.component';
@@ -12,25 +13,22 @@ import { TagListComponent } from '../../shared/tag-list/tag-list.component';
   imports: [RouterLink, TagListComponent, IconComponent],
   template: `
     <div class="story-text">
-      <p class="live"><span class="live-dot" aria-hidden="true"></span>Live · you are here</p>
-      <h3>This portfolio</h3>
-      <p class="story-desc">
-        An Angular 22 site prerendered on Cloudflare's edge, built by AI agents working under strict house rules, four
-        automated gates and a human sign-off.
-      </p>
-      <div appTagList [tags]="tags"></div>
+      <p class="live"><span class="live-dot" aria-hidden="true"></span>{{ text().live }}</p>
+      <h3>{{ text().storyTitle }}</h3>
+      <p class="story-desc">{{ text().storyDescription }}</p>
+      <div appTagList [tags]="text().storyTags"></div>
       <div class="story-actions">
-        <a class="pill-btn pill-btn-accent story-cta" [routerLink]="path">See how it was built →</a>
+        <a class="pill-btn pill-btn-accent story-cta" [routerLink]="path()">{{ text().storyCta }}</a>
         <a class="pill-btn story-cta" [href]="repoUrl" target="_blank" rel="noopener">
           <svg appIcon="github" class="btn-icon" width="18" height="18"></svg>
-          <span>Source</span>
+          <span>{{ text().source }}</span>
         </a>
       </div>
     </div>
 
     <div class="story-visual" aria-hidden="true">
       <ol class="mini-pipe">
-        @for (step of steps; track step.short; let i = $index) {
+        @for (step of steps(); track step.short; let i = $index) {
           <li [class.deploy]="step.deploy">
             <span class="mini-node">{{ '0' + (i + 1) }}</span>
             <span class="mini-label">{{ step.short }}</span>
@@ -38,7 +36,7 @@ import { TagListComponent } from '../../shared/tag-list/tag-list.component';
         }
       </ol>
       <ul class="mini-stats">
-        @for (stat of stats; track stat.label) {
+        @for (stat of stats(); track stat.label) {
           <li>
             <strong>{{ stat.value }}</strong>
             <span>{{ stat.label }}</span>
@@ -52,13 +50,19 @@ import { TagListComponent } from '../../shared/tag-list/tag-list.component';
   host: { class: 'surface-card build-story-card reveal' },
 })
 export class BuildStoryCardComponent {
-  protected readonly path = BUILD_STORY_PATH;
+  private readonly language = inject(LanguageService);
+
+  protected readonly text = computed(() => this.language.portfolio().ui.projects);
+  protected readonly path = computed(() => this.language.path(BUILD_STORY_PATH));
   protected readonly repoUrl = PORTFOLIO_PROFILE.repoUrl;
-  protected readonly steps = PIPELINE_STEPS;
-  protected readonly tags = ['Angular 22 SSR', 'Cloudflare Workers', 'Claude Code', 'Playwright'];
-  protected readonly stats = [
-    { value: BUILD_HISTORY.stats.commits, label: `commits · ${BUILD_HISTORY.stats.days} days` },
-    { value: BUILD_HISTORY.stats.featBranches + BUILD_HISTORY.stats.fixBranches, label: 'branches merged' },
-    { value: BUILD_HISTORY.stats.unitTests + BUILD_HISTORY.stats.e2eTests, label: 'automated tests' },
-  ];
+  protected readonly steps = computed(() => this.language.story().pipelineSteps);
+  protected readonly stats = computed(() => {
+    const { stats } = BUILD_HISTORY;
+    const text = this.text();
+    return [
+      { value: stats.commits, label: text.commitsOver(stats.days) },
+      { value: stats.featBranches + stats.fixBranches, label: text.branchesMerged },
+      { value: stats.unitTests + stats.e2eTests, label: text.automatedTests },
+    ];
+  });
 }

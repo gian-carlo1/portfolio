@@ -1,4 +1,6 @@
 import { HistoryEvent } from '../../../../data/build-story-content';
+import { EN_BUILD_STORY } from '../../../../data/en/build-story';
+import { IT_BUILD_STORY } from '../../../../data/it/build-story';
 import { formatDay, layoutGitGraph } from './git-graph-layout';
 
 const EVENTS: HistoryEvent[] = [
@@ -10,7 +12,7 @@ const EVENTS: HistoryEvent[] = [
 ];
 
 describe('layoutGitGraph', () => {
-  const layout = layoutGitGraph(EVENTS);
+  const layout = layoutGitGraph(EVENTS, EN_BUILD_STORY.graph);
 
   it('should draw one branch per merged feat/fix branch, labelled without its prefix', () => {
     expect(layout.branches.map((b) => [b.kind, b.label, b.mergeLane])).toEqual([
@@ -39,7 +41,10 @@ describe('layoutGitGraph', () => {
   });
 
   it('should skip the develop rail when everything went to main', () => {
-    const mainOnly = layoutGitGraph(EVENTS.filter((e) => e.lane === 'main' && e.kind !== 'release'));
+    const mainOnly = layoutGitGraph(
+      EVENTS.filter((e) => e.lane === 'main' && e.kind !== 'release'),
+      EN_BUILD_STORY.graph
+    );
     expect(mainOnly.developRail).toBeNull();
     expect(mainOnly.phases.length).toBe(1);
   });
@@ -47,7 +52,11 @@ describe('layoutGitGraph', () => {
 
 describe('formatDay', () => {
   it('should format ISO dates without locale APIs', () => {
-    expect(formatDay('2026-11-30')).toBe('Nov 30');
-    expect(formatDay('2027-01-05')).toBe('Jan 5');
+    expect(formatDay('2026-11-30', EN_BUILD_STORY.graph)).toBe('Nov 30');
+    expect(formatDay('2027-01-05', EN_BUILD_STORY.graph)).toBe('Jan 5');
+  });
+
+  it('should put the day first in Italian', () => {
+    expect(formatDay('2026-11-30', IT_BUILD_STORY.graph)).toBe('30 nov');
   });
 });

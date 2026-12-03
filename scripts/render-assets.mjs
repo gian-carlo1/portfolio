@@ -1,18 +1,24 @@
-// Renders the CV PDF, link-preview image and touch icon into public/ from the production build: `npm run assets:render`.
+// Renders the English and Italian CV PDFs, link-preview image and touch icon into public/ from the production build: `npm run assets:render`.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT = 'dist/portfolio/browser';
-const CV_PDF = 'public/Gian-Carlo-Guidotti-CV.pdf';
+/** Each prerendered CV page and the PDF it is saved as; keep in step with `cvPdfPath` in each `portfolio.ts` under `src/app/data`. */
+const CV_PDFS = [
+  { route: '/cv', pdf: 'public/Gian-Carlo-Guidotti-CV.pdf' },
+  { route: '/it/cv', pdf: 'public/Gian-Carlo-Guidotti-CV-IT.pdf' },
+];
 const OG_IMAGE = 'public/og-image.png';
 const TOUCH_ICON = 'public/apple-touch-icon.png';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
-if (!existsSync(join(ROOT, 'cv', 'index.html'))) {
-  console.error(`No prerendered /cv in ${ROOT}. Run \`npm run build\` first.`);
-  process.exit(1);
+for (const { route } of CV_PDFS) {
+  if (!existsSync(join(ROOT, route, 'index.html'))) {
+    console.error(`No prerendered ${route} in ${ROOT}. Run \`npm run build\` first.`);
+    process.exit(1);
+  }
 }
 
 const server = createServer((req, res) => {
@@ -28,10 +34,12 @@ const base = `http://localhost:${server.address().port}`;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
   const page = await browser.newPage({ colorScheme: 'light' });
-  await page.goto(`${base}/cv`, { waitUntil: 'networkidle' });
   await page.emulateMedia({ media: 'print' });
-  await page.pdf({ path: CV_PDF, format: 'A4', printBackground: true, preferCSSPageSize: true });
-  console.log(`Wrote ${CV_PDF}`);
+  for (const { route, pdf } of CV_PDFS) {
+    await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
+    await page.pdf({ path: pdf, format: 'A4', printBackground: true, preferCSSPageSize: true });
+    console.log(`Wrote ${pdf}`);
+  }
 
   const card = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await card.setContent(ogCard());

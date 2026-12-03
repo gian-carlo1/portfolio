@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
+import { LanguageService } from '../../core/i18n/language.service';
 
-/** English/Italian switch, visual only until the Italian content exists: `<button appLanguageToggle></button>`. */
+/** English/Italian switch; opens the same page in the other language: `<button appLanguageToggle></button>`. */
 @Component({
   selector: 'button[appLanguageToggle]',
   template: `
-    <span class="lang-label" [attr.lang]="isItalian() ? 'it' : null">{{ isItalian() ? 'Italiano' : 'English' }}</span>
+    <span class="lang-label">{{ text().label }}</span>
     <span class="lang-switch" aria-hidden="true">
       <span class="lang-code lang-code-en"></span>
       <span class="lang-code lang-code-it"></span>
@@ -19,15 +20,18 @@ import { releasePointerFocus } from '../../core/dom/release-pointer-focus';
     class: 'lang-toggle',
     '[class.is-italian]': 'isItalian()',
     // Starts with the visible label so voice control matches it.
-    '[attr.aria-label]': "isItalian() ? 'Italiano, switch to English' : 'English, switch to Italian'",
+    '[attr.aria-label]': 'text().ariaLabel',
     '(click)': 'toggle($event)',
   },
 })
 export class LanguageToggleComponent {
-  protected readonly isItalian = signal(false);
+  private readonly language = inject(LanguageService);
+
+  protected readonly isItalian = computed(() => this.language.lang() === 'it');
+  protected readonly text = computed(() => this.language.portfolio().ui.languageToggle);
 
   protected toggle(event: MouseEvent): void {
-    this.isItalian.update((italian) => !italian);
     releasePointerFocus(event);
+    this.language.switchTo(this.isItalian() ? 'en' : 'it');
   }
 }
