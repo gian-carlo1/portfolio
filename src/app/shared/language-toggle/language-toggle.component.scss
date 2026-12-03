@@ -1,0 +1,108 @@
+/* Same track as the theme switch, wider so the thumb can carry the language code. */
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Desktop shows only the switch; the label still names it for assistive tech. */
+.lang-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lang-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 1.5rem;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface-pill);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  transition:
+    border-color 0.2s ease,
+    var(--press-transition);
+}
+
+:host(:active) .lang-switch {
+  scale: var(--press-scale);
+}
+
+/* Codes are drawn with empty alt text, so the button's name stays its visible label. */
+.lang-code {
+  position: absolute;
+  inset-inline-start: 2px;
+  width: 24px;
+  text-align: center;
+  color: var(--color-text-subtle);
+}
+
+.lang-code-en::before,
+.lang-thumb::before {
+  content: 'EN' / '';
+}
+
+.lang-code-it {
+  inset-inline-start: auto;
+  inset-inline-end: 2px;
+
+  &::before {
+    content: 'IT' / '';
+  }
+}
+
+.lang-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: var(--color-text-muted);
+  color: var(--color-surface);
+  transition: transform 0.25s var(--ease-out-soft);
+}
+
+:host(.is-italian) .lang-thumb {
+  transform: translateX(22px);
+
+  &::before {
+    content: 'IT' / '';
+  }
+}
+
+@media (hover: hover) {
+  :host(:hover) .lang-switch {
+    border-color: var(--color-accent);
+  }
+}
+
+/* Small screens: a labelled cell inside the menu. */
+@media (max-width: 767.98px) {
+  .lang-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}

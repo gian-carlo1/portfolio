@@ -1,137 +1,135 @@
 :host {
   position: fixed;
-  inset-block-start: 1.25rem;
+  inset-block-start: 0;
   inset-inline: 0;
   z-index: 50;
-  display: flex;
-  justify-content: center;
-  padding-inline: 1rem;
   pointer-events: none;
 }
 
-.glass-nav {
-  /* Morphs between pages' widths while the page underneath transitions */
+/* Full-width frosted strip: Back left, links centred, switches right. */
+.site-nav {
   view-transition-name: site-nav;
-  --nav-gap: clamp(0.5rem, 2vw, 1.25rem);
+  --nav-pad-block: 0.75rem;
+  --nav-pad-start: clamp(1rem, 4vw, 3rem);
+  --nav-pad-end: var(--nav-pad-start);
 
   pointer-events: auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: var(--nav-gap);
-  padding: 0.65rem 1.25rem;
-  border-radius: 1rem;
+  column-gap: 1.5rem;
+  padding: var(--nav-pad-block) var(--nav-pad-end) var(--nav-pad-block) var(--nav-pad-start);
   background-color: var(--color-surface-glass);
-  border: 1px solid var(--color-border-strong);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  border-block-end: 1px solid var(--color-border);
+  backdrop-filter: blur(12px);
 }
 
-.nav-panel {
+.story-back {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.nav-panel,
+.nav-panel-body {
   display: contents;
 }
 
 .nav-links {
-  /* Links swap on their own during page transitions */
   view-transition-name: site-nav-links;
+  grid-column: 2;
+  align-self: stretch;
   display: flex;
-  align-items: center;
-  gap: var(--nav-gap);
+  gap: clamp(1rem, 2.5vw, 2rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .nav-link {
-  display: block;
-  padding: 0.3rem 0.65rem;
-  border-radius: 0.5rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--color-text);
+  color: var(--color-text-muted);
   white-space: nowrap;
   transition:
     color 0.2s ease,
-    background-color 0.2s ease,
     var(--press-transition);
 
+  /* Active underline sits on the bar's bottom border. */
   &.is-active {
-    color: var(--color-accent);
+    color: var(--color-text-strong);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: calc(-1 * var(--nav-pad-block) - 1px);
+      height: 2px;
+      border-radius: 2px;
+      background-color: var(--color-accent);
+    }
   }
 
   @media (hover: hover) {
     &:hover {
-      color: var(--color-accent);
-      background-color: var(--color-accent-soft);
+      color: var(--color-text-strong);
     }
   }
 
   &:active {
-    background-color: var(--color-surface-hover);
     scale: var(--press-scale);
   }
 }
 
-.nav-home {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-
-  svg {
-    flex-shrink: 0;
-  }
-}
-
-.nav-brand,
+.nav-index,
+.nav-chevron,
 .nav-current,
 .nav-menu-toggle {
   display: none;
 }
 
-/* Small screens: brand, current section and menu button on one bar; links and theme drop down below it. */
+.nav-controls {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-controls-divider {
+  width: 1px;
+  height: 1rem;
+  background-color: var(--color-border-strong);
+}
+
+/* Small screens: current section and menu button on the bar; numbered rows and switch cells drop below it. */
 @media (max-width: 767.98px) {
-  :host {
-    inset-block-start: 0.75rem;
-    padding-inline: 0.75rem;
-  }
+  .site-nav {
+    --nav-pad-block: 0.5rem;
+    --nav-pad-start: 1rem;
+    --nav-pad-end: 0.6rem;
 
-  /* Leaves room for the case study's Back pill beside the bar. */
-  :host {
-    gap: 0.5rem;
-  }
-
-  .glass-nav {
-    flex: 1;
-    display: grid;
     grid-template:
-      'brand current menu' auto
+      'back current menu' auto
       'panel panel panel' auto / auto 1fr auto;
-    gap: 0 0.5rem;
-    padding: 0.4rem;
-    max-width: 30rem;
+    column-gap: 0;
   }
 
-  .nav-brand {
-    grid-area: brand;
-    display: inline-grid;
-    place-items: center;
-    min-width: 2.75rem;
-    height: 2.75rem;
-    padding-inline: 0.5rem;
-    border-radius: 0.65rem;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--color-accent);
-    transition: var(--press-transition);
+  .site-nav:has(> .story-back) {
+    --nav-pad-start: 0.6rem;
+  }
 
-    &:active {
-      scale: var(--press-scale);
-    }
+  .story-back {
+    grid-area: back;
+    margin-inline-end: 0.75rem;
   }
 
   .nav-current {
     grid-area: current;
     display: flex;
-    justify-content: center;
     min-width: 0;
   }
 
@@ -150,88 +148,18 @@
     }
   }
 
-  .nav-theme {
-    margin-block-start: 0.25rem;
-    border-block-start: 1px solid var(--color-border);
-  }
-
-  .theme-toggle {
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    padding: 0.4rem 0.75rem;
-    border-radius: 0.5rem;
-  }
-
   .nav-menu-toggle {
     grid-area: menu;
     display: inline-grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border-radius: 0.65rem;
-    border: 1px solid var(--color-border-strong);
-    background: transparent;
-    color: var(--color-text);
-    cursor: pointer;
-    transition: var(--press-transition);
-
-    &:active {
-      scale: var(--press-scale);
-    }
   }
 
-  /* Three bars that fold into a cross while open. */
-  .nav-menu-icon,
-  .nav-menu-icon::before,
-  .nav-menu-icon::after {
-    display: block;
-    width: 1.15rem;
-    height: 2px;
-    border-radius: 1px;
-    background-color: currentColor;
-    transition:
-      transform 0.3s var(--ease-out-soft),
-      background-color 0.2s ease;
-  }
-
-  .nav-menu-icon {
-    position: relative;
-
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      inset-inline-start: 0;
-    }
-
-    &::before {
-      transform: translateY(-0.35rem);
-    }
-
-    &::after {
-      transform: translateY(0.35rem);
-    }
-  }
-
-  .is-open .nav-menu-icon {
-    background-color: transparent;
-
-    &::before {
-      transform: rotate(45deg);
-    }
-
-    &::after {
-      transform: rotate(-45deg);
-    }
-  }
-
-  /* Collapsed panel stays out of the tab order and the accessibility tree. */
+  /* Collapsed panel stays out of the tab order and the accessibility tree; it bleeds to the bar's edges. */
   .nav-panel {
     grid-area: panel;
     display: grid;
     grid-template-rows: 0fr;
+    margin-inline: calc(-1 * var(--nav-pad-start)) calc(-1 * var(--nav-pad-end));
+    margin-block-end: calc(-1 * var(--nav-pad-block));
     visibility: hidden;
     transition:
       grid-template-rows 0.35s var(--ease-out-soft),
@@ -244,30 +172,86 @@
     transition-delay: 0s;
   }
 
-  .nav-links {
+  .nav-panel-body {
+    display: block;
     min-height: 0;
     overflow: hidden;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.15rem;
+  }
 
-    li:first-child {
-      margin-block-start: 0.4rem;
-      padding-block-start: 0.4rem;
-      border-block-start: 1px solid var(--color-border);
-    }
+  .nav-links {
+    display: block;
+    margin-block-start: var(--nav-pad-block);
+    padding: 0.25rem 1rem 0;
+    border-block-start: 1px solid var(--color-border);
   }
 
   .nav-link {
     /* Full-width rows: a softer press so the label barely shifts. */
     --press-scale: 0.98;
 
-    padding: 0.7rem 0.75rem;
-    font-size: 1rem;
+    gap: 1rem;
+    padding: 1rem 0.25rem;
+    border-block-end: 1px solid var(--color-border);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-text);
 
     &.is-active {
-      background-color: var(--color-accent-soft);
+      color: var(--color-accent);
+
+      .nav-index {
+        color: var(--color-accent);
+      }
+
+      /* An accent edge at the panel's side instead of an underline. */
+      &::after {
+        inset: 0.75rem auto 0.75rem -1rem;
+        width: 3px;
+        height: auto;
+        border-radius: 0 3px 3px 0;
+      }
     }
+  }
+
+  .nav-home {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .nav-index {
+    display: inline-grid;
+    width: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-text-subtle);
+  }
+
+  .nav-chevron {
+    display: block;
+    margin-inline-start: auto;
+    color: var(--color-text-subtle);
+  }
+
+  .nav-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-self: stretch;
+    gap: 0.6rem;
+    padding: 1rem;
+  }
+
+  .nav-controls-divider {
+    display: none;
+  }
+
+  .theme-toggle,
+  .lang-toggle {
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
   }
 }
 

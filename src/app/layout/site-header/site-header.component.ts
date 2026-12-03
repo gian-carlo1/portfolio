@@ -18,15 +18,16 @@ import { ActiveSectionService } from '../../core/services/active-section.service
 import { BUILD_STORY_CHAPTERS, BUILD_STORY_PATH } from '../../data/build-story-content';
 import { NAV_LINKS, NavLink, PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { LanguageToggleComponent } from '../../shared/language-toggle/language-toggle.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 import { StoryBackComponent } from '../story-back/story-back.component';
 
 const padSectionNumber = (n: number): string => String(n).padStart(2, '0');
 
-/** Floating site header: primary navigation and theme toggle (in a collapsible menu on small screens), and the develop-only badge. */
+/** Full-width site bar: case-study Back, primary navigation, language and theme switches (a collapsible menu on small screens), and the develop-only badge. */
 @Component({
   selector: 'header[appSiteHeader]',
-  imports: [RouterLink, IconComponent, StoryBackComponent, ThemeToggleComponent],
+  imports: [RouterLink, IconComponent, LanguageToggleComponent, StoryBackComponent, ThemeToggleComponent],
   templateUrl: './site-header.component.html',
   styleUrl: './site-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +67,8 @@ export class SiteHeaderComponent {
     const index = `${padSectionNumber(i + 1)} / ${padSectionNumber(links.length)}`;
     return i < 0 ? [] : [{ id: links[i].id, label: links[i].label, index }];
   });
+  /** Two-digit number shown beside a section link in the small-screen menu. */
+  protected readonly sectionNumber = (i: number): string => padSectionNumber(i + 1);
   /** Small-screen menu state; desktop always shows the links. */
   protected readonly menuOpen = signal(false);
 
