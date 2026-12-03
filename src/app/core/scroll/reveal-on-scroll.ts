@@ -1,3 +1,7 @@
+/** Share of the viewport, from the bottom, that an element must clear before it reveals. */
+const BOTTOM_TRIM = 0.12;
+const THRESHOLD = 0.1;
+
 /**
  * Adds `is-inview` to each element on first view, and `reveal-ready` to `<html>`.
  * Browser-only (call in `afterNextRender`); returns a cleanup function.
@@ -8,20 +12,40 @@ export function observeReveals(doc: Document, selector: string): () => void {
     return () => undefined;
   }
 
-  const observer = new view.IntersectionObserver(
-    (entries, obs) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-inview');
-          obs.unobserve(entry.target);
-        }
-      }
-    },
-    { rootMargin: '0px 0px -12% 0px', threshold: 0.1 }
+  const reveal = (el: Element): void => {
+    el.classList.add('is-inview');
+    trimmed.unobserve(el);
+    edge.unobserve(el);
+  };
+
+  // Near the page end, even a full scroll leaves an element inside the trimmed strip.
+  const neverClearsTrim = (el: Element): boolean => {
+    const box = el.getBoundingClientRect();
+    const maxScroll = doc.documentElement.scrollHeight - view.innerHeight;
+    const trimLine = maxScroll + view.innerHeight * (1 - BOTTOM_TRIM);
+    return box.top + view.scrollY + box.height * THRESHOLD > trimLine;
+  };
+
+  const trimmed = new view.IntersectionObserver(
+    (entries) => entries.filter((entry) => entry.isIntersecting).forEach((entry) => reveal(entry.target)),
+    { rootMargin: `0px 0px -${BOTTOM_TRIM * 100}% 0px`, threshold: THRESHOLD }
+  );
+  const edge = new view.IntersectionObserver(
+    (entries) =>
+      entries
+        .filter((entry) => entry.isIntersecting && neverClearsTrim(entry.target))
+        .forEach((entry) => reveal(entry.target)),
+    { threshold: THRESHOLD }
   );
 
   doc.documentElement.classList.add('reveal-ready');
-  doc.querySelectorAll<HTMLElement>(selector).forEach((el) => observer.observe(el));
+  doc.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+    trimmed.observe(el);
+    edge.observe(el);
+  });
 
-  return () => observer.disconnect();
+  return () => {
+    trimmed.disconnect();
+    edge.disconnect();
+  };
 }

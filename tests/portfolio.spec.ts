@@ -431,6 +431,15 @@ test.describe('Case study: how this site was built', () => {
     await expect(backToTop).toBeHidden();
   });
 
+  test('the closing links fade in on a tall screen, where they never clear the reveal line', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1600 });
+    await page.goto('/how-its-built');
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator('p.back')).toHaveClass(/is-inview/);
+    await expect(page.getByRole('link', { name: '← Back to the portfolio' })).toHaveCSS('opacity', '1');
+  });
+
   test('the case study is prerendered with its own description', async ({ request }) => {
     const html = await (await request.get('/how-its-built')).text();
 
