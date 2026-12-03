@@ -368,13 +368,7 @@ button {
 
 .bento-grid {
   display: grid;
-  gap: 1.25rem;
-}
-
-.bento-main {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  gap: 1rem 1.25rem;
 }
 
 .bio-card h3,
@@ -1210,6 +1204,12 @@ button {
   .bento-grid {
     grid-template-columns: 2fr 1fr;
   }
+
+  /* Bio and status span the row; skills and "How I work" share the next one. */
+  .bio-card,
+  .status-grid {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Phones: tighter spacing so long sections take fewer screens. */
@@ -1243,7 +1243,6 @@ button {
   }
 
   .bento-grid,
-  .bento-main,
   .bio-columns,
   .projects-grid,
   .contact-grid {

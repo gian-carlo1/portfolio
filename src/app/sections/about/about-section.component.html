@@ -4,57 +4,55 @@
   </div>
 
   <div class="bento-grid">
-    <div class="bento-main">
-      <article class="surface-card bio-card reveal" style="--i: 1">
-        <h3>Who is {{ profile.name }}?</h3>
-        <div class="bio-columns">
-          <p>{{ profile.bioPrimary }}</p>
-          <p>{{ profile.bioSecondary }}</p>
-        </div>
-      </article>
-
-      <div class="status-grid">
-        @for (item of statusItems; track item.label) {
-          <article appStatusCard [item]="item" style="--i: 2"></article>
-        }
+    <article class="surface-card bio-card reveal" style="--i: 1">
+      <h3>Who is {{ profile.name }}?</h3>
+      <div class="bio-columns">
+        <p>{{ profile.bioPrimary }}</p>
+        <p>{{ profile.bioSecondary }}</p>
       </div>
+    </article>
 
-      <article class="surface-card skills-card reveal" style="--i: 3">
-        <h3>Technologies &amp; tools</h3>
-        <div class="skill-groups">
-          @for (group of skillGroups; track group.label) {
-            <div class="skill-group" [class.is-featured]="group.featured">
-              <h4>
-                {{ group.label }}
-                @if (group.featured) {
-                  <span class="skill-group-badge">Main focus</span>
-                }
-              </h4>
-              <ul class="skills-list">
-                @for (skill of group.skills; track skill.name) {
-                  <li class="skill-pill" [class.is-core]="skill.core" [style.--j]="$index">
-                    <span class="skill-dot" aria-hidden="true"></span>
-                    <span>{{ skill.name }}</span>
-                    @if (skill.core) {
-                      <span class="visually-hidden">(core skill)</span>
-                    }
-                  </li>
-                }
-              </ul>
-            </div>
-          }
-        </div>
-        <p class="skills-legend">
-          <span class="legend-swatch" aria-hidden="true"></span> Daily drivers ·
-          <span class="languages-label">Languages:</span>
-          @for (language of languages; track language.name; let last = $last) {
-            {{ language.name }} ({{ language.level }}){{ last ? '' : ' · ' }}
-          }
-        </p>
-      </article>
+    <div class="status-grid">
+      @for (item of statusItems; track item.label) {
+        <article appStatusCard [item]="item" style="--i: 2"></article>
+      }
     </div>
 
-    <aside class="surface-card highlights-card reveal" style="--i: 1" aria-labelledby="how-i-work-heading">
+    <article class="surface-card skills-card reveal" style="--i: 3">
+      <h3>Technologies &amp; tools</h3>
+      <div class="skill-groups">
+        @for (group of skillGroups; track group.label) {
+          <div class="skill-group" [class.is-featured]="group.featured">
+            <h4>
+              {{ group.label }}
+              @if (group.featured) {
+                <span class="skill-group-badge">Main focus</span>
+              }
+            </h4>
+            <ul class="skills-list">
+              @for (skill of group.skills; track skill.name) {
+                <li class="skill-pill" [class.is-core]="skill.core" [style.--j]="$index">
+                  <span class="skill-dot" aria-hidden="true"></span>
+                  <span>{{ skill.name }}</span>
+                  @if (skill.core) {
+                    <span class="visually-hidden">(core skill)</span>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+      <p class="skills-legend">
+        <span class="legend-swatch" aria-hidden="true"></span> Daily drivers ·
+        <span class="languages-label">Languages:</span>
+        @for (language of languages; track language.name; let last = $last) {
+          {{ language.name }} ({{ language.level }}){{ last ? '' : ' · ' }}
+        }
+      </p>
+    </article>
+
+    <aside class="surface-card highlights-card reveal" style="--i: 4" aria-labelledby="how-i-work-heading">
       <h3 id="how-i-work-heading">How I work</h3>
       <ul class="highlights-list">
         @for (item of principles; track item.title) {
