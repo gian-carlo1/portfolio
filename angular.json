@@ -55,6 +55,10 @@
               "outputHashing": "all"
             },
             "develop": {
+              "assets": [
+                { "glob": "**/*", "input": "public" },
+                { "glob": "_headers", "input": "public-develop" }
+              ],
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",

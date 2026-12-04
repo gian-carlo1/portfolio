@@ -45,6 +45,7 @@ export function setPageMeta(meta: Meta, doc: Document, page: PageMeta): void {
   meta.updateTag({ name: 'twitter:description', content: page.description });
   meta.updateTag({ name: 'twitter:image', content: image });
   setAlternateLinks(doc, page.path);
+  setCanonicalLink(doc, page.path, page.lang);
 }
 
 /** `<link rel="alternate" hreflang>` for each language, plus `x-default` for English. */
@@ -61,6 +62,17 @@ function setAlternateLinks(doc: Document, path: string): void {
     // The attribute, not the property, so a relative URL stays relative in the prerendered HTML.
     link.setAttribute('href', siteUrl(localizeUrl(path, lang)));
   }
+}
+
+/** `<link rel="canonical">` to the production URL, so copies such as the develop site defer to it. */
+function setCanonicalLink(doc: Document, path: string, lang: Lang): void {
+  let link = doc.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!link) {
+    link = doc.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    doc.head.appendChild(link);
+  }
+  link.setAttribute('href', siteUrl(localizeUrl(path, lang)));
 }
 
 /** schema.org `Person` for search results; added once, so hydration keeps the prerendered copy. */
