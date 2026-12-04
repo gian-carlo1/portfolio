@@ -7,7 +7,9 @@
   "main": "./dist/portfolio/server/server.mjs",
   "assets": {
     "directory": "./dist/portfolio/browser",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // Serve pages at their slash-less canonical URLs (/cv), redirecting /cv/ to them.
+    "html_handling": "drop-trailing-slash"
   },
   "observability": {
     "enabled": true
