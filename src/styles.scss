@@ -1132,25 +1132,51 @@ button {
   gap: 0.75rem;
 }
 
-/* Contact section */
-.contact-grid {
-  display: grid;
-  gap: 1.5rem;
+/* Contact section: phone first, email and location beside it. */
+.contact-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem;
 }
 
-.contact-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.75rem;
-  padding: 2rem 1.5rem;
+/* Scoped so it overrides the generic `.contact-value` pill below. */
+.contact-strip .contact-phone {
+  gap: 0.6rem;
+  padding: 0.55rem 1.1rem;
+  color: var(--color-text-strong);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
 
-  h3 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-text-strong);
+  .contact-phone-icon {
+    color: var(--color-accent);
+  }
+}
+
+.contact-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  svg {
+    flex: none;
+    color: var(--color-accent);
   }
 }
 
@@ -1160,19 +1186,9 @@ button {
   margin-block-start: 1.5rem;
 
   @media (max-width: 767.98px) {
-    height: 41.25rem;
+    height: 43.875rem;
     margin-block-start: 1rem;
   }
-}
-
-.contact-icon {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  background-color: var(--color-surface-elevated);
-  color: var(--color-accent);
 }
 
 .contact-value {
@@ -1213,12 +1229,6 @@ button {
 .copy-icon {
   opacity: 0.4;
   transition: opacity 0.2s ease;
-}
-
-.contact-location {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.95rem;
 }
 
 /* Footer buttons */
@@ -1262,10 +1272,6 @@ button {
   }
 
   .projects-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .contact-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -1314,8 +1320,7 @@ button {
 
   .bento-grid,
   .bio-columns,
-  .projects-grid,
-  .contact-grid {
+  .projects-grid {
     gap: 1rem;
   }
 
@@ -1345,14 +1350,16 @@ button {
     font-size: 0.66rem;
   }
 
-  .contact-card {
-    padding: 1.25rem 1rem;
-    gap: 0.5rem;
+  .contact-strip {
+    justify-content: center;
   }
 
-  .contact-icon {
-    width: 2.75rem;
-    height: 2.75rem;
+  .contact-details {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--color-border);
   }
 }
 

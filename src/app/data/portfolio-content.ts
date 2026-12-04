@@ -139,9 +139,7 @@ export interface PortfolioUi {
   readonly contact: {
     readonly heading: string;
     readonly email: string;
-    readonly phone: string;
     readonly location: string;
-    readonly copyEmailValue: (email: string) => string;
     readonly copyPhoneValue: (phone: string) => string;
     readonly form: ContactFormText;
   };

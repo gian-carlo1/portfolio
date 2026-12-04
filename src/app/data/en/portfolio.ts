@@ -308,9 +308,7 @@ export const EN_PORTFOLIO: PortfolioText = {
     contact: {
       heading: 'Get in touch',
       email: 'Email',
-      phone: 'Phone',
       location: 'Location',
-      copyEmailValue: (email) => `Copy email address ${email}`,
       copyPhoneValue: (phone) => `Copy phone number ${phone}`,
       form: {
         title: 'Send a message',
