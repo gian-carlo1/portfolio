@@ -16,6 +16,12 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "giancarlo-dev.com", "custom_domain": true }],
+  // Contact form mail, locked to the owner's verified address; the sender domain must be onboarded to Email Sending.
+  "send_email": [{ "name": "CONTACT_EMAIL", "destination_address": "g.guidotti2000@gmail.com" }],
+  "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }],
+  "vars": {
+    "CONTACT_FROM": "contact@giancarlo-dev.com"
+  },
   "env": {
     // Develop worker — built with `npm run build:develop`, deployed with `--env develop`.
     // `name` must match the develop worker's name in the Cloudflare dashboard.
@@ -24,7 +30,13 @@
       // Routes are inherited, so develop must set its own or it would take over the production domain.
       "workers_dev": false,
       "preview_urls": false,
-      "routes": [{ "pattern": "dev.giancarlo-dev.com", "custom_domain": true }]
+      "routes": [{ "pattern": "dev.giancarlo-dev.com", "custom_domain": true }],
+      // Bindings and vars are not inherited; develop has its own rate limit and a sender that marks its mail.
+      "send_email": [{ "name": "CONTACT_EMAIL", "destination_address": "g.guidotti2000@gmail.com" }],
+      "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } }],
+      "vars": {
+        "CONTACT_FROM": "dev-contact@giancarlo-dev.com"
+      }
     }
   }
 }

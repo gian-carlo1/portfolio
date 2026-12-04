@@ -1,0 +1,129 @@
+:host {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+  margin: 1.5rem auto 0;
+  padding: 2rem;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--color-text-strong);
+}
+
+.contact-form-intro {
+  margin: -0.5rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.contact-form-row {
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.contact-field {
+  display: grid;
+  gap: 0.35rem;
+
+  label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    transition: border-color 0.2s ease;
+
+    &::placeholder {
+      color: var(--color-text-subtle);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 1px;
+      border-color: var(--color-accent);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--color-error);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+}
+
+.contact-field-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.contact-field-error,
+.contact-field-count,
+.contact-form-status {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.contact-field-error {
+  min-height: 1.3em;
+  color: var(--color-error);
+}
+
+.contact-field-count {
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.contact-honeypot {
+  position: absolute;
+  inset-inline-start: -9999px;
+}
+
+.contact-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+
+  button[aria-disabled='true'] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+}
+
+.contact-form-status {
+  flex: 1 1 16rem;
+
+  &[data-status='sent'] {
+    color: var(--color-accent-secondary);
+  }
+
+  &[data-status='failed'],
+  &[data-status='rate_limited'] {
+    color: var(--color-error);
+  }
+}
+
+@media (max-width: 767.98px) {
+  :host {
+    margin-block-start: 1rem;
+    padding: 1.15rem;
+  }
+}
