@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import {
   PreloadAllModules,
   provideRouter,
@@ -8,6 +8,7 @@ import {
 } from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { routes } from './app.routes';
+import { LanguageService } from './core/i18n/language.service';
 import { onPageTransition } from './core/navigation/page-transition';
 
 export const appConfig: ApplicationConfig = {
@@ -23,5 +24,7 @@ export const appConfig: ApplicationConfig = {
       withPreloading(PreloadAllModules)
     ),
     provideClientHydration(withEventReplay()),
+    // Reads the language before the first navigation, so `<html lang>` and the copy match the URL.
+    provideAppInitializer(() => void inject(LanguageService)),
   ],
 };

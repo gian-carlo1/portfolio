@@ -1,11 +1,12 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, PLATFORM_ID } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
+import { LanguageService } from '../../core/i18n/language.service';
 import { PortfolioReturnService } from '../../core/navigation/portfolio-return';
+import { addPersonJsonLd, setPageMeta } from '../../core/seo/page-meta';
 import { observeReveals } from '../../core/scroll/reveal-on-scroll';
 import { enableSectionScrolling } from '../../core/scroll/section-scrolling';
 import { ActiveSectionService } from '../../core/services/active-section.service';
-import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { SectionDotsComponent } from '../../layout/section-dots/section-dots.component';
 import { AboutSectionComponent } from '../../sections/about/about-section.component';
 import { ContactSectionComponent } from '../../sections/contact/contact-section.component';
@@ -43,7 +44,15 @@ export class HomePageComponent {
   private readonly portfolioReturn = inject(PortfolioReturnService);
 
   constructor() {
-    inject(Meta).updateTag({ name: 'description', content: PORTFOLIO_PROFILE.metaDescription });
+    const language = inject(LanguageService);
+    const { profile } = language.portfolio();
+    setPageMeta(inject(Meta), this.document, {
+      title: profile.pageTitle,
+      description: profile.metaDescription,
+      path: '/',
+      lang: language.lang(),
+    });
+    addPersonJsonLd(this.document);
 
     afterNextRender(() => {
       if (!isPlatformBrowser(this.platformId)) {
@@ -54,7 +63,7 @@ export class HomePageComponent {
       this.portfolioReturn.restore();
       const cleanups = [
         this.activeSection.observe(this.document),
-        observeReveals(this.document, '.section-block .reveal, .timeline'),
+        observeReveals(this.document, '.section-block .reveal'),
         enableSectionScrolling(this.document),
       ];
       this.destroyRef.onDestroy(() => cleanups.forEach((cleanup) => cleanup()));

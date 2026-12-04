@@ -1,0 +1,55 @@
+/* Desktop: a quiet text link at the bar's left edge. */
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    var(--press-transition);
+
+  svg {
+    flex-shrink: 0;
+    transition: translate 0.2s var(--ease-out-soft);
+  }
+}
+
+@media (hover: hover) {
+  :host(:hover) {
+    color: var(--color-accent);
+
+    svg {
+      translate: -0.15rem 0;
+    }
+  }
+}
+
+:host(:active) {
+  scale: var(--press-scale);
+}
+
+/* Small screens: an arrow-only square; the label still names it. */
+@media (max-width: 767.98px) {
+  :host {
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .story-back-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

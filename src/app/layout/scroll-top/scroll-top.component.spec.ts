@@ -4,6 +4,7 @@ import { ScrollTopComponent } from './scroll-top.component';
 describe('ScrollTopComponent', () => {
   it('should render a labelled button, hidden at the top of the page', async () => {
     const fixture = TestBed.createComponent(ScrollTopComponent);
+    fixture.detectChanges();
     await fixture.whenStable();
     const button = fixture.nativeElement as HTMLElement;
 

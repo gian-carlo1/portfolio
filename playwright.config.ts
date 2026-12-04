@@ -14,7 +14,11 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      // CHROMIUM_PATH runs the suite on a system Chromium when Playwright's own browser is not installed.
+      use: {
+        ...devices['Desktop Chrome'],
+        launchOptions: { executablePath: process.env['CHROMIUM_PATH'] || undefined },
+      },
     },
   ],
   webServer: {

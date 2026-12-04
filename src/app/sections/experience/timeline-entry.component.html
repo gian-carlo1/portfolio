@@ -13,7 +13,7 @@
 
 @if (item.highlights?.length) {
   <ul class="timeline-highlights">
-    @for (point of item.highlights; track point) {
+    @for (point of item.highlights; track $index) {
       <li>{{ point }}</li>
     }
   </ul>
@@ -24,9 +24,15 @@
 }
 
 @if (hasChildren()) {
-  <div class="timeline-children">
-    @for (child of item.children; track child.id) {
-      <article appTimelineChild [entry]="child" [style.--i]="($index % 2) + 1"></article>
-    }
-  </div>
+  <details class="timeline-details">
+    <summary class="timeline-toggle">
+      <span class="toggle-closed">{{ text().showEngagements(item.children?.length ?? 0) }}</span>
+      <span class="toggle-open">{{ text().hideEngagements }}</span>
+    </summary>
+    <div class="timeline-children">
+      @for (child of item.children; track child.id) {
+        <article appTimelineChild [entry]="child" [style.--i]="($index % 2) + 1"></article>
+      }
+    </div>
+  </details>
 }

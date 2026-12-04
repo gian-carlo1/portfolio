@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { EDUCATION_HIGHLIGHTS, PORTFOLIO_PROFILE, TECH_SKILLS } from '../../data/portfolio-content';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { LanguageService } from '../../core/i18n/language.service';
+import { PORTFOLIO_PROFILE } from '../../data/portfolio-content';
 import { SectionHeadingComponent } from '../../shared/section-heading/section-heading.component';
 import { StatusCardComponent, StatusItem } from './status-card.component';
 
-/** "01. About me": bio, current work/study status, skills, and education highlights. */
+/** "01. About me": bio, work/study status, grouped skills, languages and working style. */
 @Component({
   selector: 'section[appAboutSection]',
   imports: [SectionHeadingComponent, StatusCardComponent],
@@ -16,12 +17,13 @@ import { StatusCardComponent, StatusItem } from './status-card.component';
   },
 })
 export class AboutSectionComponent {
-  protected readonly profile = PORTFOLIO_PROFILE;
-  protected readonly techSkills = TECH_SKILLS;
-  protected readonly educationHighlights = EDUCATION_HIGHLIGHTS;
+  protected readonly content = inject(LanguageService).portfolio;
 
-  protected readonly statusItems: readonly StatusItem[] = [
-    { icon: 'laptop', label: 'Working at', value: PORTFOLIO_PROFILE.workingAt },
-    { icon: 'graduation', label: 'Studying at', value: PORTFOLIO_PROFILE.studyingAt },
-  ];
+  protected readonly statusItems = computed<readonly StatusItem[]>(() => {
+    const { profile, ui } = this.content();
+    return [
+      { icon: 'laptop', label: ui.about.workingAt, value: PORTFOLIO_PROFILE.workingAt },
+      { icon: 'graduation', label: ui.about.studyingAt, value: profile.studyingAt },
+    ];
+  });
 }

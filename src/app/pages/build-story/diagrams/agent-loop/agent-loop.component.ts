@@ -1,16 +1,16 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { AGENT_LOOP_STEPS } from '../../../../data/build-story-content';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { DIAGRAM_ICON_PATHS } from '../diagram-icons';
 import { layoutAgentLoop } from './agent-loop-layout';
+
+/** Ring geometry, which does not depend on the labels. */
+const RING = layoutAgentLoop([]);
 
 /** The loop every agent runs, around the rulebook it reads first. */
 @Component({
   selector: 'svg[appAgentLoop]',
   template: `
-    <svg:title id="agent-loop-title">
-      The agent loop: an issue or prompt, read the rules and skills, write code and tests on a feature branch, run the
-      four gates, then a human confirms the merge.
-    </svg:title>
+    <svg:title id="agent-loop-title">{{ text().title }}</svg:title>
     <svg:defs>
       <svg:marker id="loop-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
         <svg:path d="M0,0 L10,5 L0,10 z" class="arrowhead" />
@@ -28,8 +28,8 @@ import { layoutAgentLoop } from './agent-loop-layout';
       </svg:marker>
     </svg:defs>
     <svg:circle class="ring" [attr.cx]="cx" [attr.cy]="cy" [attr.r]="r" />
-    @for (node of nodes; track $index) {
-      @let toHuman = $index === nodes.length - 2;
+    @for (node of nodes(); track $index) {
+      @let toHuman = $index === nodes().length - 2;
       <svg:path
         class="arc"
         [class.to-human]="toHuman"
@@ -38,10 +38,14 @@ import { layoutAgentLoop } from './agent-loop-layout';
       />
     }
     <svg:circle class="core" [attr.cx]="cx" [attr.cy]="cy" r="74" />
-    <svg:text class="core-title" [attr.x]="cx" [attr.y]="cy - 6" text-anchor="middle">AGENTS.md</svg:text>
-    <svg:text class="core-sub" [attr.x]="cx" [attr.y]="cy + 16" text-anchor="middle">7 hard rules</svg:text>
-    <svg:text class="core-sub" [attr.x]="cx" [attr.y]="cy + 34" text-anchor="middle">every agent reads first</svg:text>
-    @for (node of nodes; track $index) {
+    <svg:text class="core-title" [attr.x]="cx" [attr.y]="cy - 6" text-anchor="middle">{{ text().coreTitle }}</svg:text>
+    <svg:text class="core-sub" [attr.x]="cx" [attr.y]="cy + 16" text-anchor="middle">
+      {{ text().coreLines[0] }}
+    </svg:text>
+    <svg:text class="core-sub" [attr.x]="cx" [attr.y]="cy + 34" text-anchor="middle">
+      {{ text().coreLines[1] }}
+    </svg:text>
+    @for (node of nodes(); track $index) {
       <svg:circle class="node" [class.human]="node.human" [attr.cx]="node.x" [attr.cy]="node.y" [attr.r]="nodeR" />
       @if (node.human) {
         <svg:path
@@ -75,12 +79,14 @@ import { layoutAgentLoop } from './agent-loop-layout';
   },
 })
 export class AgentLoopComponent {
-  private readonly layout = layoutAgentLoop(AGENT_LOOP_STEPS);
+  private readonly language = inject(LanguageService);
+  private readonly layout = computed(() => layoutAgentLoop(this.text().steps));
 
-  protected readonly nodes = this.layout.nodes;
-  protected readonly cx = this.layout.cx;
-  protected readonly cy = this.layout.cy;
-  protected readonly r = this.layout.r;
-  protected readonly nodeR = this.layout.nodeR;
+  protected readonly text = computed(() => this.language.story().agentLoop);
+  protected readonly nodes = computed(() => this.layout().nodes);
+  protected readonly cx = RING.cx;
+  protected readonly cy = RING.cy;
+  protected readonly r = RING.r;
+  protected readonly nodeR = RING.nodeR;
   protected readonly personIcon = DIAGRAM_ICON_PATHS.person;
 }

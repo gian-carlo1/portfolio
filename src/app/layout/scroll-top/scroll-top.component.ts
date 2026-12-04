@@ -7,7 +7,9 @@ import {
   inject,
   PLATFORM_ID,
   signal,
+  computed,
 } from '@angular/core';
+import { LanguageService } from '../../core/i18n/language.service';
 import { SCROLL_TO_TOP_EVENT } from '../../core/scroll/section-scroller';
 
 /** Scroll depth, in viewport heights, past which the button appears. */
@@ -26,8 +28,8 @@ const SHOW_AFTER_VIEWPORTS = 0.6;
   host: {
     type: 'button',
     class: 'scroll-top',
-    'aria-label': 'Back to top',
-    title: 'Back to top',
+    '[attr.aria-label]': 'label()',
+    '[attr.title]': 'label()',
     '[class.is-visible]': 'visible()',
     '(click)': 'scrollToTop($event)',
   },
@@ -35,8 +37,10 @@ const SHOW_AFTER_VIEWPORTS = 0.6;
 export class ScrollTopComponent {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
+  private readonly language = inject(LanguageService);
 
   protected readonly visible = signal(false);
+  protected readonly label = computed(() => this.language.portfolio().ui.scrollTop);
 
   constructor() {
     const destroyRef = inject(DestroyRef);

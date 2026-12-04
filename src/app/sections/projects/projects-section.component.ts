@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FEATURED_PROJECTS, PORTFOLIO_PROFILE } from '../../data/portfolio-content';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { LanguageService } from '../../core/i18n/language.service';
 import { SectionHeadingComponent } from '../../shared/section-heading/section-heading.component';
 import { BuildStoryCardComponent } from './build-story-card.component';
 import { ProjectCardComponent } from './project-card.component';
@@ -11,14 +11,14 @@ import { ProjectCardComponent } from './project-card.component';
   template: `
     <div class="portfolio-container">
       <div appSectionHeading [index]="3">
-        <h2 id="projects-heading">Latest projects</h2>
+        <h2 id="projects-heading">{{ content().ui.projects.heading }}</h2>
       </div>
 
-      <p class="projects-intro reveal" style="--i: 1">{{ intro }}</p>
+      <p class="projects-intro reveal" style="--i: 1">{{ content().profile.projectsIntro }}</p>
 
       <div class="projects-grid">
         <article appBuildStoryCard style="--i: 2"></article>
-        @for (project of projects; track project.id) {
+        @for (project of content().projects; track project.id) {
           <article appProjectCard [project]="project" [style.--i]="$index + 3"></article>
         }
       </div>
@@ -32,6 +32,5 @@ import { ProjectCardComponent } from './project-card.component';
   },
 })
 export class ProjectsSectionComponent {
-  protected readonly intro = PORTFOLIO_PROFILE.projectsIntro;
-  protected readonly projects = FEATURED_PROJECTS;
+  protected readonly content = inject(LanguageService).portfolio;
 }

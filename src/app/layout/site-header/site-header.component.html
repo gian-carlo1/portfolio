@@ -2,17 +2,9 @@
   <p class="dev-env-badge">DEV ENVIRONMENT</p>
 }
 
-<nav aria-label="Primary navigation" class="glass-nav" [class.is-open]="menuOpen()">
+<nav [attr.aria-label]="text().navLabel" class="site-nav" [class.is-open]="menuOpen()">
   @if (onStory()) {
-    <a routerLink="/" class="nav-brand">
-      <span aria-hidden="true">{{ initials }}</span>
-      <span class="visually-hidden">Portfolio home</span>
-    </a>
-  } @else {
-    <a href="#home" class="nav-brand" (click)="onNavClick('home', $event)">
-      <span aria-hidden="true">{{ initials }}</span>
-      <span class="visually-hidden">Home</span>
-    </a>
+    <a appStoryBack (click)="closeMenu()"></a>
   }
 
   <!-- Small screens show the current section's number here instead of above its heading. -->
@@ -25,60 +17,62 @@
     }
   </span>
 
-  <div class="nav-panel">
-    <ul id="primary-nav-links" class="nav-links">
-      <li>
-        @if (onStory()) {
-          <a routerLink="/" class="nav-link nav-home" (click)="closeMenu()">
-            <svg appIcon="home" width="16" height="16"></svg>
-            Home
-          </a>
-        } @else {
-          <a
-            href="#home"
-            class="nav-link nav-home"
-            [class.is-active]="activeSection() === 'home'"
-            [attr.aria-current]="activeSection() === 'home' ? 'location' : null"
-            (click)="onNavClick('home', $event)"
-          >
-            <svg appIcon="home" width="16" height="16"></svg>
-            Home
-          </a>
+  <div id="primary-nav-menu" class="nav-panel">
+    <div class="nav-panel-body">
+      <ul class="nav-links">
+        <li>
+          @if (onStory()) {
+            <a [routerLink]="homePath()" class="nav-link nav-home" (click)="closeMenu()">
+              <svg appIcon="home" class="nav-index" width="16" height="16"></svg>
+              <span class="nav-label">{{ text().home }}</span>
+            </a>
+          } @else {
+            <a
+              href="#home"
+              class="nav-link nav-home"
+              [class.is-active]="activeSection() === 'home'"
+              [attr.aria-current]="activeSection() === 'home' ? 'location' : null"
+              (click)="onNavClick('home', $event)"
+            >
+              <svg appIcon="home" class="nav-index" width="16" height="16"></svg>
+              <span class="nav-label">{{ text().home }}</span>
+            </a>
+          }
+        </li>
+        @for (link of navLinks(); track link.id; let i = $index) {
+          <li>
+            <a
+              [href]="link.href"
+              class="nav-link"
+              [class.is-active]="activeSection() === link.id"
+              [attr.aria-current]="activeSection() === link.id ? 'location' : null"
+              (click)="onNavClick(link.id, $event)"
+            >
+              <span class="nav-index" aria-hidden="true">{{ sectionNumber(i) }}</span>
+              <span class="nav-label">{{ link.label }}</span>
+              <svg appIcon="chevronRight" class="nav-chevron" width="18" height="18"></svg>
+            </a>
+          </li>
         }
-      </li>
-      @if (onStory()) {
-        <li>
-          <a appPortfolioReturn class="nav-link nav-back" (click)="closeMenu()">← Back</a>
-        </li>
-      }
-      @for (link of navLinks(); track link.id) {
-        <li>
-          <a
-            [href]="link.href"
-            class="nav-link"
-            [class.is-active]="activeSection() === link.id"
-            [attr.aria-current]="activeSection() === link.id ? 'location' : null"
-            (click)="onNavClick(link.id, $event)"
-          >
-            {{ link.label }}
-          </a>
-        </li>
-      }
-      <li class="nav-theme">
+      </ul>
+
+      <div class="nav-controls">
+        <button appLanguageToggle></button>
+        <span class="nav-controls-divider" aria-hidden="true"></span>
         <button appThemeToggle></button>
-      </li>
-    </ul>
+      </div>
+    </div>
   </div>
 
   <button
     #menuToggle
     type="button"
     class="nav-menu-toggle"
-    aria-controls="primary-nav-links"
+    aria-controls="primary-nav-menu"
     [attr.aria-expanded]="menuOpen()"
     (click)="toggleMenu($event)"
   >
     <span class="nav-menu-icon" aria-hidden="true"></span>
-    <span class="visually-hidden">Menu</span>
+    <span class="visually-hidden">{{ text().menu }}</span>
   </button>
 </nav>

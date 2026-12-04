@@ -38,8 +38,20 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('main h1')?.textContent).toContain('How this site was');
     expect(compiled.querySelector('#about')).toBeNull();
 
-    const navLabels = Array.from(compiled.querySelectorAll('.nav-link')).map((link) => link.textContent?.trim());
-    expect(navLabels).toEqual(['Home', '← Back', 'Setup', 'Workflow', 'CI / CD', 'Agents']);
+    const navLabels = Array.from(compiled.querySelectorAll('.nav-link .nav-label')).map((label) =>
+      label.textContent?.trim()
+    );
+    expect(navLabels).toEqual(['Home', 'Setup', 'Workflow', 'CI / CD', 'Agents']);
+    // Back takes the bar's left slot, apart from the centred links.
+    expect(compiled.querySelector('.nav-links .story-back')).toBeNull();
+    expect(compiled.querySelector('nav > .story-back')?.textContent).toContain('Back to portfolio');
+  });
+
+  it('should render the printable CV at /cv', async () => {
+    const compiled = await renderAt('/cv');
+
+    expect(compiled.querySelector('main.cv-page h1')?.textContent).toContain('Gian Carlo Guidotti');
+    expect(compiled.querySelectorAll('main').length).toBe(1);
   });
 
   it('should send unknown paths back to the portfolio', async () => {

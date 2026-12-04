@@ -130,15 +130,68 @@ test.describe('Gian Carlo Guidotti Portfolio', () => {
     const button = page.locator('.hero-actions .pill-btn-accent');
     const scale = () => button.evaluate((el) => getComputedStyle(el).scale);
 
-    expect(await page.locator('html').evaluate((el) => getComputedStyle(el).webkitTapHighlightColor)).toBe(
-      'rgba(0, 0, 0, 0)'
-    );
+    expect(
+      await page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'))
+    ).toBe('rgba(0, 0, 0, 0)');
     expect(await scale()).toBe('none');
     await button.hover();
     await page.mouse.down();
     await expect.poll(scale).toBe('0.95');
     await page.mouse.up();
     await expect.poll(scale).toBe('none');
+  });
+});
+
+test.describe('Hiring essentials', () => {
+  test('the hero CV button downloads a real PDF and the touch icon and preview image exist', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/');
+    const href = await page.locator('.hero-actions .pill-btn-accent').getAttribute('href');
+
+    const pdf = await request.get(href!);
+    expect(pdf.ok()).toBeTruthy();
+    expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF');
+    for (const asset of ['/favicon.svg', '/og-image.png', '/apple-touch-icon.png']) {
+      expect((await request.get(asset)).ok(), asset).toBeTruthy();
+    }
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og-image\.png$/);
+  });
+
+  test('the TSI engagements open from their toggle', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .getByRole('navigation', { name: 'Primary navigation' })
+      .getByRole('link', { name: 'Experience' })
+      .click();
+    const toggle = page.locator('#experience summary');
+    const firstChild = page.locator('#experience .timeline-child').first();
+
+    await expect(firstChild).toBeHidden();
+    await toggle.click();
+    await expect(firstChild).toBeVisible();
+    await expect(toggle).toHaveText(/Hide the engagements/);
+  });
+
+  test('the printable CV passes axe-core and hides the floating nav', async ({ page }) => {
+    await page.goto('/cv');
+    await expect(page.getByRole('heading', { level: 1, name: 'Gian Carlo Guidotti' })).toBeVisible();
+    await expect(page.locator('[appSiteHeader]')).toBeHidden();
+    await waitForTransitionsToSettle(page);
+
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test('the case study links every chapter to its source on GitHub', async ({ page }) => {
+    await page.goto('/how-its-built');
+    const links = page.locator('.source-link');
+
+    await expect(links).toHaveCount(4);
+    for (const href of await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')))) {
+      expect(href).toMatch(/^https:\/\/github\.com\/gian-carlo1\/portfolio\/(blob|tree)\/main\//);
+    }
   });
 });
 
@@ -202,9 +255,10 @@ test.describe('Mobile', () => {
     const hero = page.locator('.hero-actions');
 
     await expect(hero.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);
-    await expect(hero.getByRole('link', { name: /^Call / })).toHaveAttribute('href', /^tel:\+\d+$/);
     await expect(hero.getByRole('button', { name: /^Copy / })).toHaveCount(0);
-    await expect(page.locator('#contact a[href^="tel:"]')).toBeVisible();
+    // The phone lives in Contact; the hero keeps its room for the CV and profiles.
+    await expect(hero.locator('a[href^="tel:"]')).toHaveCount(0);
+    await expect(page.locator('#contact a[href^="tel:"]')).toHaveAttribute('href', /^tel:\+\d+$/);
 
     const themeColor = page.locator('meta[name="theme-color"]');
     const menu = page.getByRole('button', { name: 'Menu' });
@@ -255,11 +309,13 @@ test.describe('Mobile', () => {
     await page.goto('/');
     const cdp = await context.newCDPSession(page);
     const contactTop = await sectionTop(page, 'contact');
-    const bottom = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
 
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('link', { name: 'Contacts' }).click();
     await expect.poll(() => scrollY(page)).toBe(contactTop);
+    // The contact form is deferred, so the page reaches its full height only once Contact is in view.
+    await expect(page.locator('form.contact-form')).toBeAttached();
+    const bottom = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
 
     // Scrolls within Contact all the way down to the footer.
     for (let i = 0; i < 3 && (await scrollY(page)) < bottom; i++) {
@@ -333,7 +389,7 @@ test.describe('Case study: how this site was built', () => {
     await expect(page.locator('#agents h2')).toBeInViewport();
     await expect(nav.getByRole('link', { name: 'Agents' })).toHaveClass(/is-active/);
 
-    await nav.getByRole('link', { name: '← Back' }).click();
+    await page.getByRole('link', { name: 'Back to portfolio', exact: true }).click();
     await expect(page).toHaveURL(/\/#work$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Latest projects' })).toBeInViewport();
     await expect(page.locator('html')).toHaveClass(/section-scroll/);
@@ -352,7 +408,7 @@ test.describe('Case study: how this site was built', () => {
     await nav.getByRole('link', { name: 'Agents' }).click();
     await expect(page).toHaveURL(/#agents$/);
 
-    await nav.getByRole('link', { name: '← Back' }).click();
+    await page.getByRole('link', { name: 'Back to portfolio', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect.poll(() => scrollY(page)).toBe(left);
     await expect(nav.getByRole('link', { name: 'Experience' })).toHaveClass(/is-active/);
@@ -377,10 +433,147 @@ test.describe('Case study: how this site was built', () => {
     await expect(backToTop).toBeHidden();
   });
 
+  test('the closing links fade in on a tall screen, where they never clear the reveal line', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1600 });
+    await page.goto('/how-its-built');
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator('p.back')).toHaveClass(/is-inview/);
+    await expect(page.getByRole('link', { name: '← Back to the portfolio' })).toHaveCSS('opacity', '1');
+  });
+
   test('the case study is prerendered with its own description', async ({ request }) => {
     const html = await (await request.get('/how-its-built')).text();
 
     expect(html).toContain('How this site was');
     expect(html).toMatch(/<meta name="description" content="Case study of this portfolio/);
+  });
+});
+
+test.describe('Languages', () => {
+  test('the Italian portfolio is prerendered in Italian and passes axe-core', async ({ page, request }) => {
+    const html = await (await request.get('/it')).text();
+    expect(html).toContain('<html lang="it"');
+    expect(html).toContain('Esperienza e formazione');
+    expect(html).toMatch(/<link rel="alternate" hreflang="en" href="https:\/\/giancarlo-dev\.com\/">/);
+
+    await page.goto('/it');
+    await expect(page.getByRole('heading', { level: 2, name: 'Chi sono' })).toBeAttached();
+    await expect(page.getByRole('navigation', { name: 'Navigazione principale' })).toBeVisible();
+    await waitForTransitionsToSettle(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test('the switch opens the same section in the other language and back', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .getByRole('navigation', { name: 'Primary navigation' })
+      .getByRole('link', { name: 'Experience' })
+      .click();
+    await expect.poll(() => scrollY(page)).toBe(await sectionTop(page, 'experience'));
+
+    await page.getByRole('button', { name: 'English, switch to Italian' }).click();
+    await expect(page).toHaveURL(/\/it$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+    await expect(page).toHaveTitle(/Angular e TypeScript/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Esperienza e formazione' })).toBeInViewport();
+
+    await page.getByRole('button', { name: 'Italiano, passa all’inglese' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { level: 2, name: 'Experience & education' })).toBeInViewport();
+  });
+
+  test('the Italian hero and CV offer the Italian PDF', async ({ page, request }) => {
+    await page.goto('/it');
+    const href = await page.locator('.hero-actions .pill-btn-accent').getAttribute('href');
+    expect(href).toBe('/Gian-Carlo-Guidotti-CV-IT.pdf');
+    const pdf = await request.get(href!);
+    expect(pdf.ok()).toBeTruthy();
+    expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF');
+
+    await page.goto('/it/cv');
+    await expect(page.getByRole('heading', { level: 2, name: 'Esperienza' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Scarica il PDF' })).toHaveAttribute('href', href!);
+    await waitForTransitionsToSettle(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test('the Italian case study keeps its links in Italian', async ({ page }) => {
+    await page.goto('/it/how-its-built');
+    const nav = page.getByRole('navigation', { name: 'Navigazione principale' });
+    await expect(page.getByRole('heading', { level: 1, name: /Come è stato costruito/ })).toBeVisible();
+
+    await nav.getByRole('link', { name: 'Agenti' }).click();
+    await expect(page).toHaveURL(/\/it\/how-its-built#agents$/);
+    await waitForTransitionsToSettle(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.getByRole('link', { name: 'Torna al portfolio', exact: true }).click();
+    await expect(page).toHaveURL(/\/it#work$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Progetti recenti' })).toBeInViewport();
+  });
+});
+
+test.describe('Contact form', () => {
+  async function openForm(page: Page): Promise<Locator> {
+    await page.goto('/');
+    // Contact is the last section; at the page end its scroll-linked fade is complete.
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    const form = page.getByRole('form', { name: 'Send a message' });
+    await expect(form).toBeVisible();
+    return form;
+  }
+
+  async function fill(form: Locator): Promise<void> {
+    await form.getByLabel('Name').fill('Maria Rossi');
+    await form.getByLabel('Email').fill('maria@example.com');
+    await form.getByLabel('Message').fill('We are hiring a senior Angular developer in Rome.');
+  }
+
+  test('flags every empty field without posting, and passes axe while showing errors', async ({ page }) => {
+    let posted = false;
+    await page.route('**/api/contact', (route) => ((posted = true), route.fulfill({ status: 200, body: '{}' })));
+    const form = await openForm(page);
+
+    await form.getByRole('button', { name: 'Send message' }).click();
+
+    await expect(form.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(form.getByText('Please enter your email address.')).toBeVisible();
+    expect(posted).toBe(false);
+    expect((await new AxeBuilder({ page }).include('form.contact-form').analyze()).violations).toEqual([]);
+  });
+
+  test('posts the message as JSON, then confirms and clears the form', async ({ page }) => {
+    let body: unknown;
+    await page.route('**/api/contact', (route) => {
+      body = route.request().postDataJSON();
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
+    const form = await openForm(page);
+
+    await fill(form);
+    await form.getByRole('button', { name: 'Send message' }).click();
+
+    await expect(form.getByRole('status')).toContainText('Thanks, your message is on its way.');
+    await expect(form.getByLabel('Message')).toHaveValue('');
+    expect(body).toEqual({
+      name: 'Maria Rossi',
+      email: 'maria@example.com',
+      message: 'We are hiring a senior Angular developer in Rome.',
+      website: '',
+    });
+    expect((await new AxeBuilder({ page }).include('form.contact-form').analyze()).violations).toEqual([]);
+  });
+
+  test('keeps the message and points to email when sending fails', async ({ page }) => {
+    await page.route('**/api/contact', (route) => route.fulfill({ status: 503, body: '{"error":"not_configured"}' }));
+    const form = await openForm(page);
+
+    await fill(form);
+    await form.getByRole('button', { name: 'Send message' }).click();
+
+    await expect(form.getByRole('status')).toContainText('write to me by email');
+    await expect(form.getByLabel('Message')).toHaveValue('We are hiring a senior Angular developer in Rome.');
   });
 });
