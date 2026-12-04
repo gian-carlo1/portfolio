@@ -14,6 +14,10 @@
     <div>
       <h1 id="cv-name">{{ profile.name }}</h1>
       <p class="cv-role">{{ ui.role }}</p>
+      <a class="cv-site" [href]="siteUrl()">
+        <span class="cv-site-label">{{ ui.siteLink }}</span>
+        <span class="cv-site-url">{{ siteLabel() }}</span>
+      </a>
     </div>
     <ul class="cv-contacts" [attr.aria-label]="ui.contacts">
       <li>
