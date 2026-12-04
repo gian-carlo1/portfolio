@@ -64,6 +64,6 @@ _Canonical reference: [`angular-developer/references/angular-aria.md`](../skills
 - **Comment length:** One line per comment. Use two lines only when one cannot carry a needed caveat (e.g. "Browser-only: call inside `afterNextRender`").
 - **Comment content:** Explain why, or a non-obvious constraint. Do not restate what the code says. No bullet lists, examples, or history ("as before the split") in comments.
 - **Comment form:** `/** … */` on one line for declarations, `//` for inline notes in TS, `/* … */` in SCSS, `//` in `wrangler.jsonc`.
-- **Formatter:** Prettier is the only formatter. Its settings live in `.prettierrc.json` (120 columns, single quotes, Angular parser for templates). Do not change them, or add another formatter, unless the user asks.
+- **Formatter:** Prettier is the only formatter. Its settings live in the `prettier` key of `package.json` (120 columns, single quotes, Angular parser for templates). Do not change them, or add another formatter, unless the user asks.
 - **Before committing:** Run `npm run format`. `npm run format:check` must pass, and CI runs it on every PR.
 - **Ignored files:** `.prettierignore` skips lockfiles and the vendored skill packs in `.agents/skills/*/`. Never format those: `skills-lock.json` pins their content hashes.

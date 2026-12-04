@@ -140,7 +140,7 @@ export const EN_BUILD_STORY: BuildStoryText = {
   agentSkillGroups: [
     { label: 'House rules', skills: ['AGENTS.md', 'architecture.md'] },
     { label: 'Project skills · 3', skills: ['feature-dev', 'qa-tester', 'pr-auditor'] },
-    { label: 'Vendor skills · 13', skills: ['angular-developer', 'angular-new-app', 'bootstrap-* × 11'], vendor: true },
+    { label: 'Vendor skills · 6', skills: ['angular-developer', 'bootstrap-* × 5'], vendor: true },
   ],
   graph: {
     title: (branches, days) => `${branches} branches in ${days} days`,
