@@ -323,6 +323,7 @@ export const IT_PORTFOLIO: PortfolioText = {
         sent: 'Grazie, il messaggio è stato inviato. Ti risponderò entro un paio di giorni.',
         failed: 'Non è stato possibile inviare il messaggio. Riprova, oppure scrivimi via email.',
         rateLimited: 'Troppi messaggi in poco tempo. Attendi un minuto e riprova.',
+        captcha: 'Il controllo di sicurezza non è stato completato. Riprova, oppure scrivimi via email.',
         nameRequired: 'Inserisci il tuo nome.',
         emailRequired: 'Inserisci il tuo indirizzo email.',
         emailInvalid: 'Questo indirizzo email non sembra corretto.',

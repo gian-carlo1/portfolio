@@ -7,6 +7,7 @@ const VALID = {
   email: 'maria@example.com',
   message: 'We are hiring a senior Angular developer.',
   website: '',
+  turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX',
 };
 
 /** Request-shaped stub: browsers drop `Origin` from a constructed `Request`, but not from bare `Headers`. */
@@ -27,11 +28,18 @@ describe('contact endpoint', () => {
   let mail: jasmine.SpyObj<SendEmailBinding>;
   let limiter: jasmine.SpyObj<RateLimitBinding>;
   let env: ContactEnv;
+  let siteverify: jasmine.Spy<typeof fetch>;
 
   beforeEach(() => {
+    siteverify = spyOn(window, 'fetch').and.callFake(async () => new Response('{"success":true}'));
     mail = jasmine.createSpyObj<SendEmailBinding>('mail', { send: Promise.resolve({ messageId: '1' }) });
     limiter = jasmine.createSpyObj<RateLimitBinding>('limiter', { limit: Promise.resolve({ success: true }) });
-    env = { CONTACT_EMAIL: mail, CONTACT_LIMITER: limiter, CONTACT_FROM: 'contact@example.com' };
+    env = {
+      CONTACT_EMAIL: mail,
+      CONTACT_LIMITER: limiter,
+      CONTACT_FROM: 'contact@example.com',
+      TURNSTILE_SECRET: 'test-secret',
+    };
   });
 
   it('should only claim its own path', () => {
@@ -52,6 +60,50 @@ describe('contact endpoint', () => {
       })
     );
     expect(limiter.limit).toHaveBeenCalledWith({ key: 'unknown' });
+  });
+
+  it('should check the Turnstile token with the secret and the visitor IP before sending', async () => {
+    await handleContact(post(VALID, { 'CF-Connecting-IP': '203.0.113.7' }), env);
+
+    const [url, init] = siteverify.calls.mostRecent().args;
+    expect(url).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    expect(JSON.parse(init!.body as string)).toEqual({
+      secret: 'test-secret',
+      response: 'XXXX.DUMMY.TOKEN.XXXX',
+      remoteip: '203.0.113.7',
+    });
+    expect(mail.send).toHaveBeenCalled();
+  });
+
+  it('should answer 403 without sending when Turnstile rejects the token', async () => {
+    spyOn(console, 'warn');
+    siteverify.and.callFake(async () => new Response('{"success":false,"error-codes":["timeout-or-duplicate"]}'));
+
+    const response = await handleContact(post(VALID), env);
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'captcha_failed' });
+    expect(console.warn).toHaveBeenCalledWith('Turnstile rejected the token', ['timeout-or-duplicate']);
+    expect(mail.send).not.toHaveBeenCalled();
+  });
+
+  it('should answer 403 without asking Cloudflare when the token is missing or oversized', async () => {
+    const statuses = await Promise.all([
+      handleContact(post({ ...VALID, turnstileToken: '' }), env),
+      handleContact(post({ ...VALID, turnstileToken: 'x'.repeat(2049) }), env),
+    ]).then((responses) => responses.map((r) => r.status));
+
+    expect(statuses).toEqual([403, 403]);
+    expect(siteverify).not.toHaveBeenCalled();
+    expect(mail.send).not.toHaveBeenCalled();
+  });
+
+  it('should answer 403 when Cloudflare cannot be reached', async () => {
+    spyOn(console, 'error');
+    siteverify.and.rejectWith(new TypeError('Failed to fetch'));
+
+    expect((await handleContact(post(VALID), env)).status).toBe(403);
+    expect(mail.send).not.toHaveBeenCalled();
   });
 
   it('should pretend to accept a filled honeypot without sending', async () => {
@@ -85,11 +137,14 @@ describe('contact endpoint', () => {
     expect(mail.send).not.toHaveBeenCalled();
   });
 
-  it('should answer 503 until a sender address is configured', async () => {
-    const response = await handleContact(post(VALID), { ...env, CONTACT_FROM: '' });
+  it('should answer 503 while the sender address or the Turnstile secret is missing', async () => {
+    const responses = await Promise.all([
+      handleContact(post(VALID), { ...env, CONTACT_FROM: '' }),
+      handleContact(post(VALID), { ...env, TURNSTILE_SECRET: undefined }),
+    ]);
 
-    expect(response.status).toBe(503);
-    expect(await response.json()).toEqual({ error: 'not_configured' });
+    expect(responses.map((r) => r.status)).toEqual([503, 503]);
+    expect(await responses[1].json()).toEqual({ error: 'not_configured' });
   });
 
   it('should answer 502 when Email Service refuses the message', async () => {
