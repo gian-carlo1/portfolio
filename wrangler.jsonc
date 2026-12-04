@@ -12,11 +12,19 @@
   "observability": {
     "enabled": true
   },
+  // Served only on the custom domain; explicit false stops each deploy re-enabling workers.dev and preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "giancarlo-dev.com", "custom_domain": true }],
   "env": {
     // Develop worker — built with `npm run build:develop`, deployed with `--env develop`.
     // `name` must match the develop worker's name in the Cloudflare dashboard.
     "develop": {
-      "name": "portfolio-dev"
+      "name": "portfolio-dev",
+      // Routes are inherited, so develop must set its own or it would take over the production domain.
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "dev.giancarlo-dev.com", "custom_domain": true }]
     }
   }
 }

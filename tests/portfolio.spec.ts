@@ -453,7 +453,7 @@ test.describe('Languages', () => {
     const html = await (await request.get('/it')).text();
     expect(html).toContain('<html lang="it"');
     expect(html).toContain('Esperienza e formazione');
-    expect(html).toMatch(/<link rel="alternate" hreflang="en" href="\/">/);
+    expect(html).toMatch(/<link rel="alternate" hreflang="en" href="https:\/\/giancarlo-dev\.com\/">/);
 
     await page.goto('/it');
     await expect(page.getByRole('heading', { level: 2, name: 'Chi sono' })).toBeAttached();
