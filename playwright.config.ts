@@ -5,8 +5,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 2 : 0,
-  workers: process.env['CI'] ? 1 : undefined,
-  reporter: 'html',
+  // GitHub runners have 4 cores; two workers halve the run without starving the dev server.
+  workers: process.env['CI'] ? 2 : undefined,
+  // Never auto-opens the report, so a failing local run does not block the terminal.
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://localhost:4200',
     trace: 'on-first-retry',

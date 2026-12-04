@@ -35,12 +35,12 @@ Use this skill when implementing new features, UI components, pages, or bug fixe
    - Run `npm run format` (Prettier), then confirm `npm run format:check` passes.
    - Run `npm run build` (must pass bundle size budgets and AOT/SSR prerender).
    - Run `npm test` (`ng test --watch=false`).
-   - Run `npx playwright test`.
+   - Run `npx playwright test`. While iterating, run only the affected file (`npx playwright test tests/mobile.spec.ts`) or `npx playwright test --only-changed=origin/develop`; run the full suite before committing.
 5. **Commit & Push the Feature Branch:**
    - Commit your changes on the `feat/*` or `fix/*` branch and push it: `git push -u origin <branch-name>`. Do this after every verified change, without waiting to be asked.
    - Tell the user the change is ready and ask whether to merge it into `develop`.
 6. **Merge into `develop`. Only after the user confirms. No PR:**
-   - Follow the merge steps in [`AGENTS.md` → Branch Workflow](../../AGENTS.md#branch-workflow): fast-forward local `develop` to `origin/develop`, `git merge --no-ff <branch-name>`, re-run verification, then `git push origin develop`.
+   - Follow the merge steps in [`AGENTS.md` → Branch Workflow](../../AGENTS.md#branch-workflow): fast-forward local `develop` to `origin/develop`, `git merge --no-ff <branch-name>`, re-run verification only if the merge result differs from the verified branch (`git diff --quiet <branch-name> HEAD` fails), then `git push origin develop`.
    - Delete the merged branch right after the push: `git branch -d <branch-name>` and `git push origin --delete <branch-name>`. Start any further work on a new branch from `origin/develop`.
    - The develop Cloudflare worker redeploys automatically. Its pages show the "DEV ENVIRONMENT" badge.
 7. **Release to `main`. Only when the user explicitly asks:**
