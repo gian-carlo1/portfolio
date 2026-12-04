@@ -59,8 +59,8 @@
             },
             "develop": {
               "assets": [
-                { "glob": "**/*", "input": "public" },
-                { "glob": "_headers", "input": "deploy/develop" }
+                { "glob": "**/*", "input": "public", "ignore": ["robots.txt", "sitemap.xml"] },
+                { "glob": "{_headers,robots.txt}", "input": "deploy/develop" }
               ],
               "fileReplacements": [
                 {
