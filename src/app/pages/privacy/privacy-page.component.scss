@@ -1,0 +1,65 @@
+:host {
+  display: block;
+  padding-block: 2rem 4rem;
+}
+
+.privacy-toolbar {
+  margin-block-end: 1.5rem;
+}
+
+.privacy-sheet {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: 2.5rem;
+  line-height: 1.7;
+
+  a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  p,
+  ul {
+    margin: 0 0 0.75rem;
+  }
+
+  ul {
+    padding-inline-start: 1.25rem;
+  }
+
+  li + li {
+    margin-block-start: 0.35rem;
+  }
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.15;
+  color: var(--color-text-strong);
+}
+
+.privacy-updated {
+  margin-block: 0.35rem 1.5rem !important;
+  font-size: 0.85rem;
+  color: var(--color-text-subtle);
+}
+
+.privacy-intro {
+  font-size: 1.05rem;
+  color: var(--color-text-strong);
+}
+
+h2 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.1rem;
+  color: var(--color-text-strong);
+}
+
+@media (max-width: 767.98px) {
+  .privacy-sheet {
+    margin-inline: 1.25rem;
+    padding: 1.25rem;
+  }
+}

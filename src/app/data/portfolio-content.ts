@@ -101,6 +101,7 @@ export interface PortfolioUi {
   readonly scrollTop: string;
   readonly copyEmail: string;
   readonly copyPhone: string;
+  readonly privacyLink: string;
   readonly hero: {
     readonly downloadCv: string;
     readonly pdf: string;
@@ -173,6 +174,8 @@ export interface ContactFormText {
   readonly failed: string;
   readonly rateLimited: string;
   readonly captcha: string;
+  /** Line under the form before the privacy link. */
+  readonly privacyNote: string;
   readonly nameRequired: string;
   readonly emailRequired: string;
   readonly emailInvalid: string;

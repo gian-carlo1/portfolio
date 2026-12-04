@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { email, form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import {
   CONTACT_ENDPOINT,
@@ -24,6 +25,7 @@ import {
 import { TurnstileService } from '../../core/contact/turnstile.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { PRIVACY_PATH } from '../../data/privacy-content';
 import { IconComponent } from '../../shared/icon/icon.component';
 
 type SendStatus = 'idle' | 'sending' | 'sent' | 'failed' | 'rate_limited' | 'captcha';
@@ -33,7 +35,7 @@ const EMPTY: ContactRequest = { name: '', email: '', message: '', website: '' };
 /** Contact form that posts name, email and message to the Worker's contact endpoint. */
 @Component({
   selector: 'form[appContactForm]',
-  imports: [FormField, IconComponent],
+  imports: [FormField, IconComponent, RouterLink],
   templateUrl: './contact-form.component.html',
   styleUrl: './contact-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,7 +54,9 @@ export class ContactFormComponent {
   private readonly token = signal('');
   private widgetId?: string;
 
-  protected readonly text = computed(() => this.language.portfolio().ui.contact.form);
+  protected readonly ui = computed(() => this.language.portfolio().ui);
+  protected readonly text = computed(() => this.ui().contact.form);
+  protected readonly privacyPath = computed(() => this.language.path(PRIVACY_PATH));
   protected readonly max = MESSAGE_MAX;
   protected readonly status = signal<SendStatus>('idle');
 

@@ -19,6 +19,7 @@ export class LanguageService {
   readonly lang = this.current.asReadonly();
   readonly portfolio = computed(() => SITE_CONTENT[this.current()].portfolio);
   readonly story = computed(() => SITE_CONTENT[this.current()].story);
+  readonly privacy = computed(() => SITE_CONTENT[this.current()].privacy);
 
   constructor() {
     this.apply(this.current());
