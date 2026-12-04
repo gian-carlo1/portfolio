@@ -61,7 +61,7 @@ export const PORTFOLIO_PROFILE = {
   githubUrl: 'https://github.com/gian-carlo1',
   repoUrl: 'https://github.com/gian-carlo1/portfolio',
   /** Public site origin for link previews, e.g. `https://example.dev`; empty keeps URLs relative. */
-  siteUrl: '',
+  siteUrl: 'https://giancarlo-dev.com',
   /** Empty hides every LinkedIn link; paste the profile URL to show them. */
   linkedinUrl: '',
   footerCopyright: 'Gian Carlo Guidotti © 2026',

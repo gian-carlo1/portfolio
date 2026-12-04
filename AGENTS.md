@@ -43,10 +43,12 @@ feat/* or fix/*  ──(user confirms, merge --no-ff)──▶  develop  ──(
 
 There are no Worker preview deployments. Two Workers build from Git:
 
-| Worker                    | Branch    | Build command           | Deploy command                      | Notes                                      |
-| ------------------------- | --------- | ----------------------- | ----------------------------------- | ------------------------------------------ |
-| `portfolio` (production)  | `main`    | `npm run build`         | `npx wrangler deploy`               |                                            |
-| `portfolio-dev` (develop) | `develop` | `npm run build:develop` | `npx wrangler deploy --env develop` | Shows a "DEV ENVIRONMENT" badge, top right |
+| Worker                    | Branch    | Domain                  | Build command           | Deploy command                      | Notes                                      |
+| ------------------------- | --------- | ----------------------- | ----------------------- | ----------------------------------- | ------------------------------------------ |
+| `portfolio` (production)  | `main`    | `giancarlo-dev.com`     | `npm run build`         | `npx wrangler deploy`               |                                            |
+| `portfolio-dev` (develop) | `develop` | `dev.giancarlo-dev.com` | `npm run build:develop` | `npx wrangler deploy --env develop` | Shows a "DEV ENVIRONMENT" badge, top right |
+
+Domains are set as `custom_domain` routes in `wrangler.jsonc`, with `workers_dev` and `preview_urls` set to `false` in both Workers. Wrangler treats the config as the source of truth on every deploy: if those keys are missing it turns the `workers.dev` and preview URLs back on. Set the domains and toggles in `wrangler.jsonc`, not in the dashboard. Routes are inherited, so `env.develop` must always declare its own.
 
 The badge is controlled at build time by `src/environments/environment*.ts` through the `develop` configuration in `angular.json`. Never enable it in the default `environment.ts`.
 
