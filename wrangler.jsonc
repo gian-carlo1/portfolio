@@ -19,6 +19,7 @@
   // Contact form mail, locked to the owner's verified address; the sender domain must be onboarded to Email Sending.
   "send_email": [{ "name": "CONTACT_EMAIL", "destination_address": "g.guidotti2000@gmail.com" }],
   "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }],
+  // The Turnstile secret is not here: set it per worker with `wrangler secret put TURNSTILE_SECRET`.
   "vars": {
     "CONTACT_FROM": "contact@giancarlo-dev.com"
   },
