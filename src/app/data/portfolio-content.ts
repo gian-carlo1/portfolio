@@ -150,6 +150,7 @@ export interface PortfolioUi {
     readonly downloadPdf: string;
     readonly role: string;
     readonly contacts: string;
+    readonly siteLink: string;
     readonly experience: string;
     readonly asideLabel: string;
     readonly skills: string;
