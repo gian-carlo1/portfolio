@@ -14,8 +14,8 @@ export interface SectionScrollerOptions {
 }
 
 const DEFAULT_OPTIONS: SectionScrollerOptions = {
-  durationMs: 1000,
-  threshold: 175,
+  durationMs: 800,
+  threshold: 90,
   resistance: 0.6,
   smoothing: 110,
   touchThreshold: 110,
@@ -48,9 +48,8 @@ const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 
 
 type Easing = (t: number) => number;
 
-const easeInOutCubic: Easing = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-/** Used when re-targeting mid-flight, to keep momentum. */
-const easeOutCubic: Easing = (t) => 1 - Math.pow(1 - t, 3);
+/** Moves at once, but gently, then eases to rest. */
+const easeOutQuad: Easing = (t) => 1 - (1 - t) * (1 - t);
 
 interface Push {
   /** Edge the push started from (where a too-short push returns to). */
@@ -216,7 +215,7 @@ export class SectionScroller {
     this.steer = null;
     const next = this.nextFrame(this.animationTarget, direction);
     if (next !== null && Math.abs(next - this.animationTarget) > EDGE) {
-      this.animateTo(next, undefined, easeOutCubic);
+      this.animateTo(next);
       this.lockDirection(direction);
     }
   }
@@ -673,7 +672,7 @@ export class SectionScroller {
   };
 
   /** Timed, eased move used for section changes. */
-  private animateTo(target: number, onDone?: () => void, easing: Easing = easeInOutCubic): void {
+  private animateTo(target: number, onDone?: () => void, easing: Easing = easeOutQuad): void {
     this.win.cancelAnimationFrame(this.smoothingFrame);
     this.win.cancelAnimationFrame(this.animationFrame);
     this.stopFling();
