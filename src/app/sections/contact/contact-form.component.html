@@ -65,29 +65,29 @@
 <!-- Turnstile stays hidden unless Cloudflare needs the visitor to interact. -->
 <div #captcha class="contact-captcha"></div>
 
+<p class="contact-form-status" [attr.data-status]="status()" role="status">
+  @switch (status()) {
+    @case ('sent') {
+      {{ text().sent }}
+    }
+    @case ('failed') {
+      {{ text().failed }}
+    }
+    @case ('rate_limited') {
+      {{ text().rateLimited }}
+    }
+    @case ('captcha') {
+      {{ text().captcha }}
+    }
+  }
+</p>
+
 <div class="contact-form-footer">
+  <p class="contact-form-privacy">
+    {{ text().privacyNote }} <a [routerLink]="privacyPath()">{{ ui().privacyLink }}</a>
+  </p>
   <button type="submit" class="pill-btn pill-btn-accent" [attr.aria-disabled]="status() === 'sending'">
     <svg appIcon="email" width="18" height="18" aria-hidden="true"></svg>
     {{ status() === 'sending' ? text().sending : text().send }}
   </button>
-  <p class="contact-form-status" [attr.data-status]="status()" role="status">
-    @switch (status()) {
-      @case ('sent') {
-        {{ text().sent }}
-      }
-      @case ('failed') {
-        {{ text().failed }}
-      }
-      @case ('rate_limited') {
-        {{ text().rateLimited }}
-      }
-      @case ('captcha') {
-        {{ text().captcha }}
-      }
-    }
-  </p>
 </div>
-
-<p class="contact-form-privacy">
-  {{ text().privacyNote }} <a [routerLink]="privacyPath()">{{ ui().privacyLink }}</a>
-</p>
