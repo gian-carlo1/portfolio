@@ -1388,17 +1388,15 @@ button {
   --reveal-delay: calc(var(--i, 0) * var(--reveal-step));
   opacity: 0;
   transform: translate3d(0, 2.25rem, 0) scale(0.985);
-  filter: blur(6px);
+  /* No blur: hidden blurred items repaint every frame of a page transition. */
   transition:
     opacity 0.6s var(--ease-out-soft) var(--reveal-delay),
     transform 0.7s var(--ease-out-soft) var(--reveal-delay),
-    filter 0.6s var(--ease-out-soft) var(--reveal-delay),
     border-color 0.25s ease;
 
   &.is-inview {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -1406,7 +1404,6 @@ button {
 .reveal-ready .section-block .section-heading {
   opacity: 1;
   transform: none;
-  filter: none;
 
   .section-index,
   h2,

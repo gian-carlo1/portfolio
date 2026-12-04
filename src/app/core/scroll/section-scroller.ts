@@ -14,7 +14,7 @@ export interface SectionScrollerOptions {
 }
 
 const DEFAULT_OPTIONS: SectionScrollerOptions = {
-  durationMs: 650,
+  durationMs: 800,
   threshold: 90,
   resistance: 0.6,
   smoothing: 110,
@@ -48,8 +48,8 @@ const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 
 
 type Easing = (t: number) => number;
 
-/** Starts fast so the page answers the scroll at once, then settles. */
-const easeOutCubic: Easing = (t) => 1 - Math.pow(1 - t, 3);
+/** Moves at once, but gently, then eases to rest. */
+const easeOutQuad: Easing = (t) => 1 - (1 - t) * (1 - t);
 
 interface Push {
   /** Edge the push started from (where a too-short push returns to). */
@@ -672,7 +672,7 @@ export class SectionScroller {
   };
 
   /** Timed, eased move used for section changes. */
-  private animateTo(target: number, onDone?: () => void, easing: Easing = easeOutCubic): void {
+  private animateTo(target: number, onDone?: () => void, easing: Easing = easeOutQuad): void {
     this.win.cancelAnimationFrame(this.smoothingFrame);
     this.win.cancelAnimationFrame(this.animationFrame);
     this.stopFling();
