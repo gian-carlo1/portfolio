@@ -59,6 +59,32 @@
   color: #5b21b6;
 }
 
+.cv-site {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-block-start: 0.6rem;
+  padding: 0.3rem 0.75rem;
+  border: 1.5px solid #5b21b6;
+  border-radius: 999px;
+  background: #f5f3ff;
+  text-decoration: none;
+}
+
+.cv-site-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5b21b6;
+}
+
+.cv-site-url {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #13111c;
+}
+
 .cv-contacts {
   list-style: none;
   padding: 0;

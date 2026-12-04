@@ -23,6 +23,13 @@ export class CvPageComponent {
   protected readonly profile = PORTFOLIO_PROFILE;
   protected readonly content = this.language.portfolio;
   protected readonly homePath = computed(() => this.language.path('/'));
+  /** Production home in the CV's language, so the PDF links back to the live site. */
+  protected readonly siteUrl = computed(() => PORTFOLIO_PROFILE.siteUrl + this.homePath());
+  protected readonly siteLabel = computed(() =>
+    this.siteUrl()
+      .replace(/^https:\/\//, '')
+      .replace(/\/$/, '')
+  );
   protected readonly work = computed(() => this.content().timeline.filter((entry) => entry.kind === 'work'));
   protected readonly education = computed(() => this.content().timeline.filter((entry) => entry.kind === 'education'));
   protected readonly skillGroups = computed(() =>

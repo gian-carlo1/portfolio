@@ -22,6 +22,14 @@ describe('CvPageComponent', () => {
     expect(cv.textContent).toContain(PORTFOLIO_PROFILE.email);
   });
 
+  it('should link to the live site apart from the contacts', () => {
+    const site = render().querySelector('.cv-site');
+
+    expect(site?.getAttribute('href')).toBe(`${PORTFOLIO_PROFILE.siteUrl}/`);
+    expect(site?.closest('.cv-contacts')).toBeNull();
+    expect(site?.textContent).toContain('giancarlo-dev.com');
+  });
+
   it('should offer the PDF and set its own description', () => {
     const cv = render();
 

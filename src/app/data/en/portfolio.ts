@@ -339,6 +339,7 @@ export const EN_PORTFOLIO: PortfolioText = {
       downloadPdf: 'Download PDF',
       role: 'Senior Frontend Developer · Angular & TypeScript',
       contacts: 'Contacts',
+      siteLink: 'Live portfolio',
       experience: 'Experience',
       asideLabel: 'Skills, education and languages',
       skills: 'Skills',
