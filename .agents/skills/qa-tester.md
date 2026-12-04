@@ -35,6 +35,8 @@ Always run checks in this exact order:
   - Use `TestBed` and signal-based patterns as described in the Angular testing references.
   - Use Component Harnesses for robust interaction testing when available.
 - **Playwright Tests (`tests/*.spec.ts`):**
+  - Put each test in the spec file for its area (`home`, `hiring`, `mobile`, `case-study`, `languages`, `contact`). Import `test`, `expect` and the shared helpers from `tests/support.ts`, never from `@playwright/test` directly, so the Turnstile stub applies.
+  - Never wait a fixed time (`page.waitForTimeout`) for something to happen; only `swipe` uses one, to pace touch input. Wait for the condition instead: web-first assertions, `expect.poll`, `waitForTransitionsToSettle` or `waitForScrollToSettle`.
   - Assert meaningful user-visible outcomes (headings, navigation, filter states, keyboard focus).
   - Run `new AxeBuilder({ page }).analyze()` and assert `violations` is empty (or document any justified exclusions).
   - Check that no console errors or uncaught page errors occur during navigation.

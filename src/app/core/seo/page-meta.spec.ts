@@ -30,6 +30,18 @@ describe('page meta', () => {
     links.forEach((link) => link.remove());
   });
 
+  it('should set one canonical link to the page in its own language', () => {
+    const doc = TestBed.inject(DOCUMENT);
+    const meta = TestBed.inject(Meta);
+    setPageMeta(meta, doc, { title: 'T', description: 'D', path: '/cv', lang: 'en' });
+    setPageMeta(meta, doc, { title: 'T', description: 'D', path: '/cv', lang: 'it' });
+    const links = doc.querySelectorAll('link[rel="canonical"]');
+
+    expect(links.length).toBe(1);
+    expect(links[0].getAttribute('href')).toBe(siteUrl('/it/cv'));
+    links[0].remove();
+  });
+
   it('should keep URLs relative until a site URL is configured', () => {
     expect(siteUrl('/cv')).toBe(PORTFOLIO_PROFILE.siteUrl ? new URL('/cv', PORTFOLIO_PROFILE.siteUrl).href : '/cv');
   });

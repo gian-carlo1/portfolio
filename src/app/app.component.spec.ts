@@ -54,6 +54,14 @@ describe('AppComponent', () => {
     expect(compiled.querySelectorAll('main').length).toBe(1);
   });
 
+  it('should render the privacy notice at /privacy and link to it from the footer', async () => {
+    const compiled = await renderAt('/privacy');
+
+    expect(compiled.querySelector('main.privacy-page h1')?.textContent).toBe('Privacy notice');
+    expect(compiled.querySelectorAll('main').length).toBe(1);
+    expect(compiled.querySelector('[appSiteFooter] a')?.getAttribute('href')).toBe('/privacy');
+  });
+
   it('should send unknown paths back to the portfolio', async () => {
     await renderAt('/nope');
     expect(TestBed.inject(Router).url).toBe('/');

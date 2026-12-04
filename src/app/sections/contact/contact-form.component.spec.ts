@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { CONTACT_ENDPOINT } from '../../core/contact/contact-message';
 import { TurnstileOptions, TurnstileService } from '../../core/contact/turnstile.service';
 import { ThemeService } from '../../core/services/theme.service';
@@ -28,7 +29,9 @@ describe('ContactFormComponent', () => {
 
   beforeEach(() => {
     turnstile = new FakeTurnstile();
-    TestBed.configureTestingModule({ providers: [{ provide: TurnstileService, useValue: turnstile }] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: TurnstileService, useValue: turnstile }],
+    });
   });
 
   async function render(): Promise<HTMLFormElement> {
@@ -60,6 +63,11 @@ describe('ContactFormComponent', () => {
   }
 
   const status = (form: HTMLFormElement) => form.querySelector('.contact-form-status')?.getAttribute('data-status');
+
+  it('should link to the privacy notice under the form', async () => {
+    const link = (await render()).querySelector('.contact-form-privacy a');
+    expect(link?.getAttribute('href')).toBe('/privacy');
+  });
 
   it('should render an interaction-only Turnstile widget in the page language and theme', async () => {
     await render();

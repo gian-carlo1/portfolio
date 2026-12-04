@@ -1631,8 +1631,9 @@ button {
   }
 }
 
-/* The CV page is a standalone sheet: no floating nav, and only the sheet when printed. */
-html:has(main.cv-page) {
+/* The CV and privacy pages stand alone: no floating nav; the CV prints only its sheet. */
+html:has(main.cv-page),
+html:has(main.privacy-page) {
   scroll-snap-type: none;
 
   [appSiteHeader],
