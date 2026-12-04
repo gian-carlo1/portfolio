@@ -16,6 +16,11 @@
   margin: 0;
   font-size: 0.85rem;
   color: var(--color-text-subtle);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
 }
 
 .footer-links {

@@ -274,6 +274,7 @@ export const EN_PORTFOLIO: PortfolioText = {
     scrollTop: 'Back to top',
     copyEmail: 'Copy email address',
     copyPhone: 'Copy phone number',
+    privacyLink: 'Privacy',
     hero: { downloadCv: 'Download CV', pdf: '(PDF)', email: 'Email', scrollDown: 'Scroll to About section' },
     about: {
       heading: 'About me',
@@ -324,6 +325,7 @@ export const EN_PORTFOLIO: PortfolioText = {
         failed: 'The message could not be sent. Please try again, or write to me by email.',
         rateLimited: 'Too many messages in a short time. Please wait a minute and try again.',
         captcha: 'The security check did not complete. Please try again, or write to me by email.',
+        privacyNote: 'I will use your name and email only to reply to your message.',
         nameRequired: 'Please enter your name.',
         emailRequired: 'Please enter your email address.',
         emailInvalid: 'This email address does not look right.',

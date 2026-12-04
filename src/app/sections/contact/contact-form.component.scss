@@ -127,6 +127,17 @@ h3 {
   }
 }
 
+.contact-form-privacy {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-subtle);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
 @media (max-width: 767.98px) {
   :host {
     margin-block-start: 1rem;

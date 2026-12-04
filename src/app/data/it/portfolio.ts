@@ -274,6 +274,7 @@ export const IT_PORTFOLIO: PortfolioText = {
     scrollTop: 'Torna su',
     copyEmail: 'Copia l’indirizzo email',
     copyPhone: 'Copia il numero di telefono',
+    privacyLink: 'Privacy',
     hero: { downloadCv: 'Scarica il CV', pdf: '(PDF)', email: 'Email', scrollDown: 'Vai alla sezione Chi sono' },
     about: {
       heading: 'Chi sono',
@@ -324,6 +325,7 @@ export const IT_PORTFOLIO: PortfolioText = {
         failed: 'Non è stato possibile inviare il messaggio. Riprova, oppure scrivimi via email.',
         rateLimited: 'Troppi messaggi in poco tempo. Attendi un minuto e riprova.',
         captcha: 'Il controllo di sicurezza non è stato completato. Riprova, oppure scrivimi via email.',
+        privacyNote: 'Userò il tuo nome e la tua email solo per rispondere al tuo messaggio.',
         nameRequired: 'Inserisci il tuo nome.',
         emailRequired: 'Inserisci il tuo indirizzo email.',
         emailInvalid: 'Questo indirizzo email non sembra corretto.',
