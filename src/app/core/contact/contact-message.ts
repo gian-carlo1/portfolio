@@ -13,6 +13,11 @@ export interface ContactRequest {
   readonly website: string;
 }
 
+/** What the form sends: its fields plus the Turnstile token. */
+export interface ContactPayload extends ContactRequest {
+  readonly turnstileToken: string;
+}
+
 export interface ContactMessage {
   readonly name: string;
   readonly email: string;
@@ -20,7 +25,8 @@ export interface ContactMessage {
 }
 
 /** Error codes the endpoint answers with, so the form can say what went wrong. */
-export type ContactError = 'invalid' | 'rate_limited' | 'not_configured' | 'send_failed' | 'forbidden';
+export type ContactError =
+  'invalid' | 'rate_limited' | 'captcha_failed' | 'not_configured' | 'send_failed' | 'forbidden';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

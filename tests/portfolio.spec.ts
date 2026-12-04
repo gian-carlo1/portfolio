@@ -15,6 +15,22 @@ async function waitForTransitionsToSettle(page: Page): Promise<void> {
   );
 }
 
+const TURNSTILE_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
+
+// Stubs Turnstile's script so the suite never depends on Cloudflare or scans its iframe.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `window.turnstile = {
+        render(el, options) { setTimeout(() => options.callback('${TURNSTILE_TOKEN}')); return 'widget-1'; },
+        reset() {},
+        remove() {},
+      };`,
+    })
+  );
+});
+
 test.describe('Gian Carlo Guidotti Portfolio', () => {
   test('renders hero, landmarks, CV sections, and projects without console errors', async ({ page }) => {
     const errors: string[] = [];
@@ -562,6 +578,7 @@ test.describe('Contact form', () => {
       email: 'maria@example.com',
       message: 'We are hiring a senior Angular developer in Rome.',
       website: '',
+      turnstileToken: TURNSTILE_TOKEN,
     });
     expect((await new AxeBuilder({ page }).include('form.contact-form').analyze()).violations).toEqual([]);
   });

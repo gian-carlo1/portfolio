@@ -91,6 +91,11 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+.contact-captcha {
+  /* Overlaps the grid gap so the usually hidden widget takes no room. */
+  margin-block: -0.5rem;
+}
+
 .contact-honeypot {
   position: absolute;
   inset-inline-start: -9999px;
@@ -116,7 +121,8 @@ h3 {
   }
 
   &[data-status='failed'],
-  &[data-status='rate_limited'] {
+  &[data-status='rate_limited'],
+  &[data-status='captcha'] {
     color: var(--color-error);
   }
 }

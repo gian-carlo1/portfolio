@@ -27,11 +27,15 @@ export interface RateLimitBinding {
 export interface ContactEnv {
   readonly CONTACT_EMAIL?: SendEmailBinding;
   readonly CONTACT_LIMITER?: RateLimitBinding;
-  /** Sender address on a domain onboarded to Cloudflare Email Service; empty until there is one. */
+  /** Sender address on a domain onboarded to Cloudflare Email Service. */
   readonly CONTACT_FROM?: string;
+  /** Turnstile secret key, set with `wrangler secret put TURNSTILE_SECRET`. */
+  readonly TURNSTILE_SECRET?: string;
 }
 
 const MAX_BODY_BYTES = 10_000;
+const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const TOKEN_MAX = 2048;
 
 export function isContactRequest(request: Request): boolean {
   return new URL(request.url).pathname === CONTACT_ENDPOINT;
@@ -83,8 +87,11 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
   if (!message) {
     return fail(400, 'invalid');
   }
-  if (!env.CONTACT_EMAIL || !env.CONTACT_FROM) {
+  if (!env.CONTACT_EMAIL || !env.CONTACT_FROM || !env.TURNSTILE_SECRET) {
     return fail(503, 'not_configured');
+  }
+  if (!(await verifyTurnstile(body, ip, env.TURNSTILE_SECRET))) {
+    return fail(403, 'captcha_failed');
   }
 
   try {
@@ -94,6 +101,29 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
     return fail(502, 'send_failed');
   }
   return json(200, { ok: true });
+}
+
+/** Asks Cloudflare whether the form's Turnstile token is genuine and unused. */
+async function verifyTurnstile(body: unknown, ip: string, secret: string): Promise<boolean> {
+  const token = (body as Record<string, unknown>)['turnstileToken'];
+  if (typeof token !== 'string' || token.length === 0 || token.length > TOKEN_MAX) {
+    return false;
+  }
+  try {
+    const response = await fetch(SITEVERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret, response: token, ...(ip !== 'unknown' && { remoteip: ip }) }),
+    });
+    const result = (await response.json()) as { success?: boolean; 'error-codes'?: string[] };
+    if (!result.success) {
+      console.warn('Turnstile rejected the token', result['error-codes']);
+    }
+    return result.success === true;
+  } catch (error) {
+    console.error('Turnstile check failed', error);
+    return false;
+  }
 }
 
 function toEmail(message: ContactMessage, from: string) {
