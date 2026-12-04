@@ -36,6 +36,9 @@
             "ssr": {
               "entry": "src/server.ts",
               "platform": "neutral"
+            },
+            "security": {
+              "allowedHosts": ["giancarlo-dev.com", "www.giancarlo-dev.com", "dev.giancarlo-dev.com"]
             }
           },
           "configurations": {
