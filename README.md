@@ -13,7 +13,7 @@ AI-integrated personal CV portfolio built with **Angular** (`@angular/ssr` with 
 - **`.agents/roles/`**: Role-specific instructions (`feature-dev.md`, `qa-tester.md`, `pr-auditor.md`).
 - **`.agents/skills/`**: Vendor skill packs, installed with `npx skills add` and pinned in `skills-lock.json`.
 - **`e2e/`**: Playwright E2E and axe-core accessibility tests.
-- **`deploy/develop/`**: Files added only to the develop build (`_headers` with `noindex`).
+- **`deploy/develop/`**: Files added only to the develop build (`_headers` with `noindex`, `robots.txt` blocking all crawlers).
 - **`.github/workflows/`**:
   - `ai-implement.yml`: Issue-to-feature-branch automation triggered by the `ai-task` label.
   - `pr-verify.yml`: Runs `ng build --configuration production`, `ng test --watch=false`, `npx playwright test`, and PR audit checks.

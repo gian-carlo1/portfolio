@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://giancarlo-dev.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://giancarlo-dev.com/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://giancarlo-dev.com/it" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://giancarlo-dev.com/" />
+  </url>
+  <url>
+    <loc>https://giancarlo-dev.com/it</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://giancarlo-dev.com/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://giancarlo-dev.com/it" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://giancarlo-dev.com/" />
+  </url>
+  <url>
+    <loc>https://giancarlo-dev.com/how-its-built</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://giancarlo-dev.com/how-its-built" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://giancarlo-dev.com/it/how-its-built" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://giancarlo-dev.com/how-its-built" />
+  </url>
+  <url>
+    <loc>https://giancarlo-dev.com/it/how-its-built</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://giancarlo-dev.com/how-its-built" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://giancarlo-dev.com/it/how-its-built" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://giancarlo-dev.com/how-its-built" />
+  </url>
+  <url>
+    <loc>https://giancarlo-dev.com/cv</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://giancarlo-dev.com/cv" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://giancarlo-dev.com/it/cv" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://giancarlo-dev.com/cv" />
+  </url>
+  <url>
+    <loc>https://giancarlo-dev.com/it/cv</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://giancarlo-dev.com/cv" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://giancarlo-dev.com/it/cv" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://giancarlo-dev.com/cv" />
+  </url>
+  <url>
+    <loc>https://giancarlo-dev.com/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://giancarlo-dev.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://giancarlo-dev.com/it/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://giancarlo-dev.com/privacy" />
+  </url>
+  <url>
+    <loc>https://giancarlo-dev.com/it/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://giancarlo-dev.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://giancarlo-dev.com/it/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://giancarlo-dev.com/privacy" />
+  </url>
+</urlset>
