@@ -5,8 +5,8 @@ Use this skill when reviewing a Pull Request diff or auditing repository hygiene
 ## Prerequisites — Read Before Starting
 
 1. **Always read** `AGENTS.md` and `.agents/rules/architecture.md` for project guardrails.
-2. **Consult [`angular-developer`](angular-developer/SKILL.md)** for modern Angular patterns when evaluating code quality.
-3. **Consult the relevant Bootstrap skills** ([`bootstrap-component`](bootstrap-component/SKILL.md), [`bootstrap-color-system`](bootstrap-color-system/SKILL.md), [`bootstrap-utility-api`](bootstrap-utility-api/SKILL.md)) when evaluating UI/styling code.
+2. **Consult [`angular-developer`](../skills/angular-developer/SKILL.md)** for modern Angular patterns when evaluating code quality.
+3. **Consult the relevant Bootstrap skills** ([`bootstrap-component`](../skills/bootstrap-component/SKILL.md), [`bootstrap-color-system`](../skills/bootstrap-color-system/SKILL.md), [`bootstrap-utility-api`](../skills/bootstrap-utility-api/SKILL.md)) when evaluating UI/styling code.
 
 ## Audit Checklist
 
@@ -38,7 +38,7 @@ Use this skill when reviewing a Pull Request diff or auditing repository hygiene
 5. **Code Style & Comments:**
    - `npm run format:check` passes. Flag formatting changes inside `.agents/skills/*/` (vendored, hash-locked).
    - Flag comments longer than one line (two only if absolutely necessary), comments that restate the code, and multi-line doc blocks.
-   - Flag changes to `.prettierrc.json` / `.prettierignore`, or a new formatter, that the user did not ask for.
+   - Flag changes to the `prettier` key in `package.json` / `.prettierignore`, or a new formatter, that the user did not ask for.
 6. **Branch Flow:**
    - PRs targeting `main` must come from `develop`. Flag a PR from any other head branch.
    - Flag any change that enables the "DEV ENVIRONMENT" badge in the default `src/environments/environment.ts`.

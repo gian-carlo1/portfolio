@@ -57,7 +57,7 @@
             "develop": {
               "assets": [
                 { "glob": "**/*", "input": "public" },
-                { "glob": "_headers", "input": "public-develop" }
+                { "glob": "_headers", "input": "deploy/develop" }
               ],
               "fileReplacements": [
                 {

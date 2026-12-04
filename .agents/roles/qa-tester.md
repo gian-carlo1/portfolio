@@ -5,11 +5,11 @@ Use this skill when writing or running unit, E2E, and accessibility tests, or wh
 ## Prerequisites — Read Before Starting
 
 1. **Always read** `AGENTS.md` and `.agents/rules/architecture.md` for project guardrails.
-2. **Read the Angular testing references** in the [`angular-developer`](angular-developer/SKILL.md) skill:
-   - [`testing-fundamentals.md`](angular-developer/references/testing-fundamentals.md) — unit testing best practices, async patterns, `TestBed`.
-   - [`component-harnesses.md`](angular-developer/references/component-harnesses.md) — robust component interaction patterns.
-   - [`router-testing.md`](angular-developer/references/router-testing.md) — testing navigation with `RouterTestingHarness`.
-   - [`e2e-testing.md`](angular-developer/references/e2e-testing.md) — end-to-end test setup and patterns.
+2. **Read the Angular testing references** in the [`angular-developer`](../skills/angular-developer/SKILL.md) skill:
+   - [`testing-fundamentals.md`](../skills/angular-developer/references/testing-fundamentals.md) — unit testing best practices, async patterns, `TestBed`.
+   - [`component-harnesses.md`](../skills/angular-developer/references/component-harnesses.md) — robust component interaction patterns.
+   - [`router-testing.md`](../skills/angular-developer/references/router-testing.md) — testing navigation with `RouterTestingHarness`.
+   - [`e2e-testing.md`](../skills/angular-developer/references/e2e-testing.md) — end-to-end test setup and patterns.
 
 ## Verification Order
 
@@ -34,8 +34,8 @@ Always run checks in this exact order:
   - Test behavior and rendered DOM rather than private implementation details. Mock browser-only APIs if needed.
   - Use `TestBed` and signal-based patterns as described in the Angular testing references.
   - Use Component Harnesses for robust interaction testing when available.
-- **Playwright Tests (`tests/*.spec.ts`):**
-  - Put each test in the spec file for its area (`home`, `hiring`, `mobile`, `case-study`, `languages`, `contact`). Import `test`, `expect` and the shared helpers from `tests/support.ts`, never from `@playwright/test` directly, so the Turnstile stub applies.
+- **Playwright Tests (`e2e/*.spec.ts`):**
+  - Put each test in the spec file for its area (`home`, `hiring`, `mobile`, `case-study`, `languages`, `contact`). Import `test`, `expect` and the shared helpers from `e2e/support.ts`, never from `@playwright/test` directly, so the Turnstile stub applies.
   - Never wait a fixed time (`page.waitForTimeout`) for something to happen; only `swipe` uses one, to pace touch input. Wait for the condition instead: web-first assertions, `expect.poll`, `waitForTransitionsToSettle` or `waitForScrollToSettle`.
   - Assert meaningful user-visible outcomes (headings, navigation, filter states, keyboard focus).
   - Run `new AxeBuilder({ page }).analyze()` and assert `violations` is empty (or document any justified exclusions).
